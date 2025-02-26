@@ -8,7 +8,7 @@ def serve():
 
 @app.route('/')
 def hello_world():  # put application's code here
-    return 'Hello World!'
+    return 'Ciallo～(∠・ω< )⌒★ TOGAWA Group'
 
 
 if __name__ == '__main__':
