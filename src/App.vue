@@ -1,44 +1,62 @@
-<script setup>
-import { ref, onMounted } from 'vue';
-import axios from 'axios';
-import HelloWorld from './components/HelloWorld.vue';
-import TheWelcome from './components/TheWelcome.vue';
-import Map from './components/Map.vue';  // 引入 Map 组件
-
-// 用来保存后端返回的数据
-const message = ref('');
-
-// 在组件挂载时发送请求
-onMounted(() => {
-  axios.get('/api/data')  // 假设后端接口为 /api/data
-      .then(response => {
-        message.value = response.data.message;  // 获取数据并赋值
-      })
-      .catch(error => {
-        console.error('Error fetching data:', error);
-        message.value = 'Error loading data';  // 如果请求失败，显示错误信息
-      });
-});
-</script>
-
 <template>
   <header>
     <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
     <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+      <h1>SmartSanitation</h1>
     </div>
   </header>
 
   <main>
-    <TheWelcome />
-    <!-- 显示从后端获取的消息 -->
-    <div v-if="message">{{ message }}</div>
-    <div v-else>Loading...</div>
+    <!-- 路由视图，用来展示当前路由对应的组件 -->
+    <router-view></router-view>
 
-    <!-- 引用地图组件 -->
-    <Map />
+    <!-- 切换按钮 -->
+    <div>
+      <button @click="navigateTo('Home')">显示首页</button>
+      <button @click="navigateTo('NewPage')">显示新页面</button>
+    </div>
   </main>
 </template>
+
+<script setup>
+// 导入 Vue Router 的 useRouter 来控制路由跳转
+import { useRouter } from 'vue-router';
+
+// 使用 Vue Router 来控制页面导航
+const router = useRouter();
+
+const navigateTo = (pageName) => {
+  router.push({ name: pageName });  // 使用 push 方法跳转到指定的路由
+};
+</script>
+
+<style scoped>
+header {
+  padding: 20px;
+
+  text-align: center;
+  color: white;
+  font-size: 24px;
+}
+
+main {
+  padding: 20px;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #45a049;
+}
+</style>
+
 
 
 
