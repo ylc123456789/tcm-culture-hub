@@ -28,8 +28,12 @@ a,
   }
 
   #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
+    max-width: 100%; /* 让 #app 充满整个页面 */
+    width: 100%; /* 让 #app 占满整个页面宽度 */
+    display: flex;
+    flex-direction: column; /* 让内容按列排列 */
+    align-items: stretch; /* 确保子元素填充整个宽度 */
+    padding: 0;
   }
+
 }

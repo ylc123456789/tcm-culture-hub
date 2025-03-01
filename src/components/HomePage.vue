@@ -1,11 +1,10 @@
-<!-- HomePage.vue -->
 <template>
   <div>
+    <Map />
     <HelloWorld msg="你做到了！" />
     <TheWelcome />
     <div v-if="message">{{ message }}</div>
     <div v-else>加载中...</div>
-    <Map />
     <router-link to="/new-page">
       <button>去新页面</button>
     </router-link>
@@ -34,3 +33,4 @@ onMounted(() => {
       });
 });
 </script>
+
