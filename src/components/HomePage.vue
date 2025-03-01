@@ -1,13 +1,18 @@
 <template>
-  <div>
-    <Map />
-    <HelloWorld msg="你做到了！" />
-    <TheWelcome />
-    <div v-if="message">{{ message }}</div>
-    <div v-else>加载中...</div>
-    <router-link to="/new-page">
-      <button>去新页面</button>
-    </router-link>
+  <div class="container">
+    <div class="map-container">
+      <h2 class="map-title">地图区域</h2>
+      <Map />
+    </div>
+    <div class="content-container">
+      <HelloWorld msg="你做到了！" />
+      <TheWelcome />
+      <div v-if="message">{{ message }}</div>
+      <div v-else>加载中...</div>
+      <router-link to="/new-page">
+        <button>去新页面</button>
+      </router-link>
+    </div>
   </div>
 </template>
 
@@ -33,4 +38,27 @@ onMounted(() => {
       });
 });
 </script>
+
+<style scoped>
+.container {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+}
+
+.map-container {
+  flex: 2;
+  height: 100%;
+}
+
+.content-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+
+}
+</style>
 
