@@ -33,6 +33,14 @@ onMounted(() => {
   const defaultMarker = L.marker([39.8768, 116.4770], { icon }).addTo(map);
   defaultMarker.bindPopup('This is the start point').openPopup();
 
+  //Example to insert point by array
+  const markers = [[40.8768, 116.4770], [41.8768, 116.4770]]
+  for (let i = 0; i < markers.length; i++) {
+    L.marker([markers[i][0], markers[i][1]], { icon }).addTo(map)
+        .bindPopup('This is the auto insert point')
+        .openPopup();
+  }
+
   // 监听用户点击地图，添加标记并计算路径
   map.on('click', (event) => {
     const { lat, lng } = event.latlng;
