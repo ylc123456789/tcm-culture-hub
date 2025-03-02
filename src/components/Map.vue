@@ -9,16 +9,17 @@ const errorMessage = ref('');
 
 let startPoint = null;
 let endPoint = null;
+let map; // 地图对象
 
-onMounted(() => {
-  const map = L.map('map').setView([39.8768, 116.4770], 13);
+onMounted(async () => {
+  map = L.map('map').setView([39.8768, 116.4770], 13);
 
   // 添加瓦片图层
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
-  // 设置自定义图标
+  // 自定义图标
   const icon = new L.Icon({
     iconUrl: '/static/marker-icon.png',
     iconRetinaUrl: '/static/marker-icon-2x.png',
@@ -29,34 +30,22 @@ onMounted(() => {
     shadowSize: [41, 41],
   });
 
-  // 在地图中心添加默认标记
-  const defaultMarker = L.marker([39.8768, 116.4770], { icon }).addTo(map);
-  defaultMarker.bindPopup('This is the start point').openPopup();
+  // 1️⃣ **显示数据库中的标记点**
+  await fetchMarkers(icon);
 
-  //Example to insert point by array
-  const markers = [[40.8768, 116.4770], [41.8768, 116.4770]]
-  for (let i = 0; i < markers.length; i++) {
-    L.marker([markers[i][0], markers[i][1]], { icon }).addTo(map)
-        .bindPopup('This is the auto insert point')
-        .openPopup();
-  }
-
-  // 监听用户点击地图，添加标记并计算路径
+  // 2️⃣ **监听用户点击地图，添加标记并计算路径**
   map.on('click', (event) => {
     const { lat, lng } = event.latlng;
 
-    // 设置起点
     if (!startPoint) {
       startPoint = [lat, lng];
       L.marker([lat, lng], { icon }).addTo(map)
-          .bindPopup(`Start point: ${lat.toFixed(4)}, ${lng.toFixed(4)}`)
+          .bindPopup(`起点: ${lat.toFixed(4)}, ${lng.toFixed(4)}`)
           .openPopup();
-    }
-    // 设置终点并计算路径
-    else if (!endPoint) {
+    } else if (!endPoint) {
       endPoint = [lat, lng];
       L.marker([lat, lng], { icon }).addTo(map)
-          .bindPopup(`End point: ${lat.toFixed(4)}, ${lng.toFixed(4)}`)
+          .bindPopup(`终点: ${lat.toFixed(4)}, ${lng.toFixed(4)}`)
           .openPopup();
 
       // 计算路径
@@ -65,6 +54,34 @@ onMounted(() => {
   });
 });
 
+// **从后端获取数据库中的标记，并渲染到地图**
+async function fetchMarkers(icon) {
+  try {
+    const response = await fetch('http://127.0.0.1:5000/api/markers'); // 确保后端 API 正常
+    if (!response.ok) {
+      throw new Error(`HTTP 错误！状态码: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('数据库返回的标记数据:', data); // 调试用
+
+    if (data.markers && data.markers.length > 0) {
+      data.markers.forEach(([lat, lng]) => {
+        console.log(`在地图上添加标记: ${lat}, ${lng}`); // 调试用
+        L.marker([lat, lng], { icon })
+            .addTo(map)
+            .bindPopup(`数据库标记: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+      });
+    } else {
+      console.warn("数据库中没有标记");
+    }
+  } catch (error) {
+    logMessages.value.push(`获取数据库标记失败: ${error.message}`);
+    errorMessage.value = `获取数据库标记失败: ${error.message}`;
+  }
+}
+
+// **获取起点到终点的路径**
 async function getRoute(start, end) {
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&steps=true`;
@@ -76,36 +93,31 @@ async function getRoute(start, end) {
     }
 
     const data = await response.json();
-
     if (data.routes && data.routes.length > 0) {
       const geometry = data.routes[0].geometry;
-      const decodedPath = polyline.decode(geometry);
-      if (decodedPath && decodedPath.length > 0) {
-        return decodedPath;  // 返回解码后的路径坐标
-      }
+      return polyline.decode(geometry);  // 解码路径
     }
     return [];
   } catch (error) {
-    logMessages.value.push(`getRoute 错误: ${error.message}`);
-    errorMessage.value = `getRoute 错误: ${error.message}`;
+    logMessages.value.push(`获取路径错误: ${error.message}`);
+    errorMessage.value = `获取路径错误: ${error.message}`;
     return [];
   }
 }
 
+// **渲染路径到地图**
 async function renderRoute(start, end, map) {
   const route = await getRoute(start, end);
 
   if (route.length === 0) {
-    logMessages.value.push('没有路径可显示');
+    logMessages.value.push('没有可显示的路径');
     return;
   }
 
-  const latLngs = route.map(coord => [coord[0], coord[1]]);  // 反转顺序 [lat, lng]
-
   try {
+    const latLngs = route.map(coord => [coord[0], coord[1]]);
     const polylineLayer = L.polyline(latLngs, { color: 'blue' }).addTo(map);
-    const bounds = polylineLayer.getBounds();
-    map.fitBounds(bounds);
+    map.fitBounds(polylineLayer.getBounds());
   } catch (error) {
     logMessages.value.push(`渲染路径时发生错误: ${error.message}`);
     errorMessage.value = `渲染路径时发生错误: ${error.message}`;
@@ -131,4 +143,5 @@ async function renderRoute(start, end, map) {
   background-color: #e0e0e0;
 }
 </style>
+
 
