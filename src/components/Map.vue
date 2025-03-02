@@ -57,7 +57,13 @@ onMounted(async () => {
 // **从后端获取数据库中的标记，并渲染到地图**
 async function fetchMarkers(icon) {
   try {
-    const response = await fetch('http://127.0.0.1:5000/api/markers'); // 确保后端 API 正常
+
+    const API_BASE_URL = window.location.origin.includes('localhost')
+        ? 'http://127.0.0.1:5000'
+        : '';
+
+    // const response = await fetch('http://127.0.0.1:5000/api/markers'); // 确保后端 API 正常
+    const response = await fetch(`${API_BASE_URL}/api/markers`); // 确保后端 API 正常
     if (!response.ok) {
       throw new Error(`HTTP 错误！状态码: ${response.status}`);
     }
