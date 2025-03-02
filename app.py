@@ -1,6 +1,17 @@
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, send_from_directory, request
+from database import db, DATABASE_URI, User, Marker, init_db  # 导入数据库配置和模型
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
+
+# 配置 Flask-SQLAlchemy
+app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URI
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+# 绑定数据库对象到 Flask 应用
+db.init_app(app)
+
+# 初始化数据库（创建表 + 插入默认数据）
+init_db(app)
 
 @app.route('/')
 def serve():
@@ -17,3 +28,42 @@ if __name__ == '__main__':
 @app.route('/api/data')
 def get_data():
     return jsonify({"message": "Hello from Flask!"})
+
+@app.route('/api/markers', methods=['GET'])
+def get_markers():
+    markers = Marker().query.all()
+    return jsonify({"markers": [[m.lat, m.lng] for m in markers]})
+
+@app.route('/api/markers', methods=['POST'])
+def add_marker():
+    data = request.json  # 获取前端发送的数据
+    if not data or "lat" not in data or "lng" not in data:
+        return jsonify({"error": "缺少 lat 或 lng 参数"}), 400
+
+    # 创建并保存新 Marker
+    new_marker = Marker(lat=data["lat"], lng=data["lng"])
+    db.session.add(new_marker)
+    db.session.commit()
+
+    return jsonify({"message": "标记已添加", "marker": [new_marker.lat, new_marker.lng]}), 201
+
+@app.route('/api/marker', methods=['DELETE'])
+def delete_marker():
+    data = request.json  # 获取前端传入的数据
+    if not data or "lat" not in data or "lng" not in data:
+        return jsonify({"error": "请求格式错误，应为 {'lat': xx.xx, 'lng': xx.xx}"}), 400
+
+    try:
+        lat, lng = data["lat"], data["lng"]
+        marker = Marker.query.filter_by(lat=lat, lng=lng).first()
+
+        if marker:
+            db.session.delete(marker)
+            db.session.commit()
+            return jsonify({"message": "标记删除成功", "deleted_marker": [lat, lng]}), 200
+        else:
+            return jsonify({"error": "未找到匹配的标记"}), 404
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": f"删除时发生错误: {str(e)}"}), 500
