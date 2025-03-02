@@ -49,8 +49,8 @@ def init_db(app):
 
         if not Marker.query.first():
             default_markers = [
-                Marker(lat=40.8768, lng=116.4770),
-                Marker(lat=41.8768, lng=-116.4770),
+                Marker(lat=39.8768, lng=116.4770),
+                Marker(lat=39.8843, lng=116.4822),
             ]
             db.session.add_all(default_markers)
             db.session.commit()

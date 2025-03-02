@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, send_from_directory, request
+from flask_cors import CORS  # 导入 CORS
 from database import db, DATABASE_URI, User, Marker, init_db  # 导入数据库配置和模型
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
@@ -13,13 +14,16 @@ db.init_app(app)
 # 初始化数据库（创建表 + 插入默认数据）
 init_db(app)
 
+# 启用 CORS（允许所有来源访问 API）
+CORS(app, resources={r"/api/*": {"origins": "*"}})  # 允许所有前端访问 API
+
 @app.route('/')
 def serve():
     return send_from_directory('templates', 'index.html')
 
-@app.route('/')
-def hello_world():  # put application's code here
-    return 'Ciallo～(∠・ω< )⌒★ TOGAWA Group'
+# @app.route('/')
+# def hello_world():  # put application's code here
+#     return 'Ciallo～(∠・ω< )⌒★ TOGAWA Group'
 
 
 if __name__ == '__main__':
