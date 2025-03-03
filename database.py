@@ -1,5 +1,7 @@
 import os
 from flask_sqlalchemy import SQLAlchemy
+from flask import jsonify
+import json
 
 # 获取项目根目录
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -26,6 +28,11 @@ class Marker(db.Model):
 
     def __repr__(self):
         return f"<Marker {self.lat, self.lng}>"
+
+class Area(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    type = db.Column(db.String(80), unique=True, nullable=False)
+    coordinates = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
 
 
 # 初始化数据库并插入默认数据
@@ -55,3 +62,12 @@ def init_db(app):
             db.session.add_all(default_markers)
             db.session.commit()
             print("默认标记数据已插入！")
+
+        if not Area.query.first():
+            default_areas = [
+                Area(type="polygon", coordinates=json.dumps([[39.88, 116.47], [39.89, 116.48], [39.87, 116.49]])),
+                Area(type="rectangle", coordinates=json.dumps([[39.87, 116.46], [39.88, 116.48]]))
+            ]
+            db.session.add_all(default_areas)
+            db.session.commit()
+            print("默认区域数据已插入！")

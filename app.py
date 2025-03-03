@@ -1,6 +1,8 @@
+import json
+
 from flask import Flask, jsonify, send_from_directory, request
 from flask_cors import CORS  # 导入 CORS
-from database import db, DATABASE_URI, User, Marker, init_db  # 导入数据库配置和模型
+from database import db, DATABASE_URI, User, Marker, init_db, Area  # 导入数据库配置和模型
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 
@@ -32,6 +34,20 @@ if __name__ == '__main__':
 @app.route('/api/data')
 def get_data():
     return jsonify({"message": "Hello from Flask!"})
+
+@app.route('/api/areas', methods=['GET'])
+def get_areas():
+    areas = Area.query.all()
+    result = {
+        "areas": []
+    }
+    for area in areas:
+        coordinates = json.loads(area.coordinates)  # 反序列化为列表
+        result["areas"].append({
+            "type": area.type,
+            "coordinates": coordinates
+        })
+    return jsonify(result)
 
 @app.route('/api/markers', methods=['GET'])
 def get_markers():
