@@ -1,9 +1,12 @@
-import './assets/main.css'
-
-import { createApp } from 'vue'
-import App from './App.vue'
+import './assets/main.css';
+import { createApp } from 'vue';
+import { createPinia } from 'pinia'; // ✅ 引入 Pinia
+import App from './App.vue';
 import router from './router';  // 引入路由
 
-createApp(App)
-    .use(router)  // 使用 Vue Router
-    .mount('#app')
+const app = createApp(App);
+const pinia = createPinia();
+
+app.use(pinia); // ✅ 先注册 Pinia
+app.use(router); // ✅ 再注册 Vue Router
+app.mount('#app'); // ✅ 最后挂载 Vue 应用

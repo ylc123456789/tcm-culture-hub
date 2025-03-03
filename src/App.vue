@@ -6,6 +6,14 @@
       <nav>
         <button @click="navigateTo('Home')">首页</button>
         <button @click="navigateTo('NewPage')">新页面</button>
+
+        <!-- 未登录时显示 登录 和 注册 按钮 -->
+        <button v-if="!authStore.token" @click="navigateTo('Login')">登录</button>
+        <button v-if="!authStore.token" @click="navigateTo('Register')">注册</button>
+
+        <!-- 已登录时显示 Dashboard 和 退出 按钮 -->
+        <button v-if="authStore.token" @click="navigateTo('Dashboard')">管理系统</button>
+        <button v-if="authStore.token" @click="handleLogout">退出</button>
       </nav>
     </div>
   </header>
@@ -18,12 +26,20 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/authStore';
+import { computed } from 'vue';
 
-// 使用 Vue Router 来控制页面导航
 const router = useRouter();
+const authStore = useAuthStore();
 
 const navigateTo = (pageName) => {
   router.push({ name: pageName }); // 使用 push 方法跳转到指定的路由
+};
+
+// 退出登录
+const handleLogout = () => {
+  authStore.logout();
+  router.push('/login'); // 退出后跳转到登录页面
 };
 </script>
 
@@ -36,10 +52,10 @@ header {
   text-align: center;
   display: flex;
   align-items: center;
-  justify-content: space-between; /* 让内容水平排列 */
-  width: 100%; /* 让 header 占满整个宽度 */
-  height: 60px; /* 固定高度 */
-  position: fixed; /* 固定在顶部 */
+  justify-content: space-between;
+  width: 100%;
+  height: 60px;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
@@ -48,7 +64,7 @@ header {
 
 /* 让页面内容正常显示，不被 header 挡住 */
 main {
-  padding: 80px 20px; /* 上方留出 header 高度的空间，避免被遮挡 */
+  padding: 80px 20px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -85,7 +101,6 @@ button:hover {
   background-color: #ddd;
 }
 </style>
-
 
 
 
