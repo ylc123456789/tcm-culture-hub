@@ -69,7 +69,6 @@ def init_db(app):
                                                              [39.8781, 116.4772], [39.8749, 116.4797],
                                                              [39.8745, 116.4831], [39.8728, 116.4828],
                                                              [39.8702, 116.4797]])),
-                Area(type="rectangle", coordinates=json.dumps([[39.87, 116.46], [39.88, 116.48]]))
             ]
             db.session.add_all(default_areas)
             db.session.commit()
