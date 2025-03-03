@@ -16,7 +16,7 @@ db = SQLAlchemy()
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
+    password = db.Column(db.String(120), unique=True, nullable=False)
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -43,12 +43,12 @@ def init_db(app):
         # 避免重复插入
         if not User.query.first():
             default_users = [
-                User(username="Bicheng Li", email="bicheng.li@ucdconnect.ie"),
-                User(username="Yuchen Duan", email="yuchen.duan@ucdconnect.ie"),
-                User(username="Yilin Chen", email="yilin.chen@ucdconnect.ie"),
-                User(username="Ziqi Gao", email="ziqi.gao@ucdconnect.ie"),
-                User(username="Haochen Ma", email="haochen.ma@ucdconnect.ie"),
-                User(username="Jiayi Yang", email="jiayi.yang@ucdconnect.ie"),
+                User(username="Bicheng Li", password="bicheng.li@ucdconnect.ie"),
+                User(username="Yuchen Duan", password="yuchen.duan@ucdconnect.ie"),
+                User(username="Yilin Chen", password="yilin.chen@ucdconnect.ie"),
+                User(username="Ziqi Gao", password="ziqi.gao@ucdconnect.ie"),
+                User(username="Haochen Ma", password="haochen.ma@ucdconnect.ie"),
+                User(username="Jiayi Yang", password="jiayi.yang@ucdconnect.ie"),
             ]
             db.session.add_all(default_users)
             db.session.commit()

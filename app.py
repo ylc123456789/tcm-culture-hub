@@ -3,15 +3,20 @@ import json
 from flask import Flask, jsonify, send_from_directory, request
 from flask_cors import CORS  # 导入 CORS
 from database import db, DATABASE_URI, User, Marker, init_db, Area  # 导入数据库配置和模型
+from flask_bcrypt import Bcrypt
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 
 # 配置 Flask-SQLAlchemy
 app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URI
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config['JWT_SECRET_KEY'] = 'your_secret_key'  # 生产环境需更换更安全的密钥
 
 # 绑定数据库对象到 Flask 应用
 db.init_app(app)
+bcrypt = Bcrypt(app)
+jwt = JWTManager(app)
 
 # 初始化数据库（创建表 + 插入默认数据）
 init_db(app)
@@ -87,3 +92,53 @@ def delete_marker():
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": f"删除时发生错误: {str(e)}"}), 500
+
+# 用户注册 API
+@app.route('/api/register', methods=['POST'])
+def register():
+    data = request.get_json()
+    username = data.get('username')
+    password = data.get('password')
+
+    if not username or not password:
+        return jsonify({"msg": "用户名和密码不能为空"}), 400
+
+    # 检查是否已存在
+    existing_user = User.query.filter_by(username=username).first()
+    if existing_user:
+        return jsonify({"msg": "用户名已存在"}), 400
+
+    # 哈希加密密码
+    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+
+    # 存入数据库
+    new_user = User(username=username, password=hashed_password)
+    db.session.add(new_user)
+    db.session.commit()
+
+    return jsonify({"msg": "注册成功"}), 201
+
+# 用户登录 API
+@app.route('/api/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    username = data.get('username')
+    password = data.get('password')
+
+    if not username or not password:
+        return jsonify({"msg": "用户名和密码不能为空"}), 400
+
+    user = User.query.filter_by(username=username).first()
+    if not user or not bcrypt.check_password_hash(user.password, password):
+        return jsonify({"msg": "用户名或密码错误"}), 401
+
+    # 生成 JWT 令牌
+    access_token = create_access_token(identity=username)
+    return jsonify(access_token=access_token), 200
+
+# 受保护的 API（需要 JWT）
+@app.route('/api/profile', methods=['GET'])
+@jwt_required()
+def profile():
+    current_user = get_jwt_identity()
+    return jsonify({"msg": f"欢迎 {current_user}，这是你的个人信息"}), 200
