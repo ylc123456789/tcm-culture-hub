@@ -33,7 +33,10 @@ onMounted(async () => {
   // 1️⃣ **显示数据库中的标记点**
   await fetchMarkers(icon);
 
-  // 2️⃣ **监听用户点击地图，添加标记并计算路径**
+  // 2️⃣ **显示数据库中的区域**
+  await fetchAreas();
+
+  // 3️⃣ **监听用户点击地图，添加标记并计算路径**
   map.on('click', (event) => {
     const { lat, lng } = event.latlng;
 
@@ -54,16 +57,15 @@ onMounted(async () => {
   });
 });
 
+// **自动适配开发和生产环境的 API 根路径**
+const API_BASE_URL = window.location.origin.includes('localhost')
+    ? 'http://127.0.0.1:5000'
+    : '';
+
 // **从后端获取数据库中的标记，并渲染到地图**
 async function fetchMarkers(icon) {
   try {
-
-    const API_BASE_URL = window.location.origin.includes('localhost')
-        ? 'http://127.0.0.1:5000'
-        : '';
-
-    // const response = await fetch('http://127.0.0.1:5000/api/markers'); // 确保后端 API 正常
-    const response = await fetch(`${API_BASE_URL}/api/markers`); // 确保后端 API 正常
+    const response = await fetch(`${API_BASE_URL}/api/markers`);
     if (!response.ok) {
       throw new Error(`HTTP 错误！状态码: ${response.status}`);
     }
@@ -84,6 +86,47 @@ async function fetchMarkers(icon) {
   } catch (error) {
     logMessages.value.push(`获取数据库标记失败: ${error.message}`);
     errorMessage.value = `获取数据库标记失败: ${error.message}`;
+  }
+}
+
+// **从后端获取区域数据并在地图上显示**
+async function fetchAreas() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/areas`);
+    if (!response.ok) {
+      throw new Error(`HTTP 错误！状态码: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('后端返回的区域数据:', data);
+
+    if (data.areas && data.areas.length > 0) {
+      data.areas.forEach(area => {
+        const { type, coordinates } = area;
+
+        if (type === 'polygon') {
+          // 用多边形围住区域
+          L.polygon(coordinates, {
+            color: 'red',
+            fillColor: 'red',
+            fillOpacity: 0.3, // 半透明填充
+          }).addTo(map);
+        } else if (type === 'rectangle') {
+          // 用矩形覆盖区域
+          const bounds = [coordinates[0], coordinates[1]];
+          L.rectangle(bounds, {
+            color: 'green',
+            fillColor: 'green',
+            fillOpacity: 0.3,
+          }).addTo(map);
+        }
+      });
+    } else {
+      console.warn("数据库中没有区域数据");
+    }
+  } catch (error) {
+    logMessages.value.push(`获取区域数据失败: ${error.message}`);
+    errorMessage.value = `获取区域数据失败: ${error.message}`;
   }
 }
 
