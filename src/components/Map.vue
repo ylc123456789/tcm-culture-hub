@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { fetchMarkers, fetchAreas, getRoute, fetchWorkers } from '/src/api/map/map.js'; // ✅ 使用封装的 API
+import { fetchMarkers, fetchAreas, getRoute, fetchWorkers, fetchRoutes } from '/src/api/map/map.js'; // ✅ 引入新 API
 
 const logMessages = ref([]);
 const errorMessage = ref('');
@@ -30,7 +30,7 @@ onMounted(async () => {
 
   // ✅ 自定义员工图标
   const workerIcon = new L.Icon({
-    iconUrl: '/static/worker-icon.png', // 替换为实际的员工图标路径
+    iconUrl: '/static/worker-icon.png',
     iconRetinaUrl: '/static/worker-icon-2x.png',
     shadowUrl: '/static/marker-shadow.png',
     iconSize: [30, 40],
@@ -77,6 +77,9 @@ onMounted(async () => {
       renderRoute(startPoint, endPoint);
     }
   });
+
+  // ✅ 载入后端多条路径
+  await loadRoutesFromBackend();
 });
 
 // **渲染路径**
@@ -93,6 +96,19 @@ async function renderRoute(start, end) {
     map.fitBounds(polylineLayer.getBounds());
   } catch (error) {
     errorMessage.value = `渲染路径时发生错误: ${error.message}`;
+  }
+}
+
+// **从后端加载多条路径**
+async function loadRoutesFromBackend() {
+  try {
+    const routesData = await fetchRoutes(); // 获取后端返回的路径数据
+
+    for (const { start, end } of routesData.routes) {
+      await renderRoute(start, end);
+    }
+  } catch (error) {
+    errorMessage.value = `加载多条路径失败: ${error.message}`;
   }
 }
 </script>
