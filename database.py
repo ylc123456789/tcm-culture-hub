@@ -1,16 +1,11 @@
-import os
+from flask_bcrypt import Bcrypt
 from flask_sqlalchemy import SQLAlchemy
 from flask import jsonify
 import json
 
-# 获取项目根目录
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-
-# 定义数据库路径
-DATABASE_URI = f"sqlite:///{os.path.join(BASE_DIR, 'database.db')}"
-
 # 创建数据库对象，但不初始化 Flask
 db = SQLAlchemy()
+bcrypt = Bcrypt()
 
 # 定义模型
 class User(db.Model):
@@ -33,6 +28,21 @@ class Area(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.String(80), unique=True, nullable=False)
     coordinates = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
+
+    def __repr__(self):
+        return f"<Area {self.type, self.coordinates}>"
+
+class Worker(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(80), unique=True, nullable=False)
+    lat = db.Column(db.Float, nullable=False)
+    lng = db.Column(db.Float, nullable=False)
+    state = db.Column(db.String(80), unique=True, nullable=False)
+
+    def __repr__(self):
+        return f"<Worker {self.name, self.state}>"
+
+
 
 
 # 初始化数据库并插入默认数据
@@ -73,3 +83,12 @@ def init_db(app):
             db.session.add_all(default_areas)
             db.session.commit()
             print("默认区域数据已插入！")
+
+        if not Worker.query.first():
+            default_workers = [
+                Worker(name="张三", lat=39.877, lng=116.476, state="清扫中"),
+                Worker(name="李四", lat=39.879, lng=116.480, state="待命"),
+            ]
+            db.session.add_all(default_workers)
+            db.session.commit()
+            print("默认工人数据已插入！")
