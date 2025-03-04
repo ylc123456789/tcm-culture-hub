@@ -13,12 +13,12 @@ def get_markers():
         lat = worker.lat
         lng = worker.lng
         name = worker.name
-        state = worker.state
+        status = worker.status
         result['workers'].append({
             "lat": lat,
             "lng": lng,
             "name": name,
-            "state": state
+            "status": status
         })
 
     return jsonify(result)

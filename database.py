@@ -37,7 +37,7 @@ class Worker(db.Model):
     name = db.Column(db.String(80), unique=True, nullable=False)
     lat = db.Column(db.Float, nullable=False)
     lng = db.Column(db.Float, nullable=False)
-    state = db.Column(db.String(80), unique=True, nullable=False)
+    status = db.Column(db.String(80), unique=True, nullable=False)
 
     def __repr__(self):
         return f"<Worker {self.name, self.state}>"
@@ -83,8 +83,8 @@ def init_db(app):
 
         if not Worker.query.first():
             default_workers = [
-                Worker(name="张三", lat=39.877, lng=116.476, state="清扫中"),
-                Worker(name="李四", lat=39.879, lng=116.480, state="待命"),
+                Worker(name="张三", lat=39.877, lng=116.476, status="清扫中"),
+                Worker(name="李四", lat=39.879, lng=116.480, status="待命"),
             ]
             db.session.add_all(default_workers)
             db.session.commit()
