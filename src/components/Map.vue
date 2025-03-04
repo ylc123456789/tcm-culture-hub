@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { fetchMarkers, fetchAreas, getRoute } from '/src/api/map/map.js'; // ✅ 使用封装的 API
+import { fetchMarkers, fetchAreas, getRoute, fetchWorkers } from '/src/api/map/map.js'; // ✅ 使用封装的 API
 
 const logMessages = ref([]);
 const errorMessage = ref('');
@@ -17,6 +17,7 @@ onMounted(async () => {
     attribution: '&copy; OpenStreetMap contributors',
   }).addTo(map);
 
+  // ✅ 普通标记图标
   const icon = new L.Icon({
     iconUrl: '/static/marker-icon.png',
     iconRetinaUrl: '/static/marker-icon-2x.png',
@@ -25,6 +26,17 @@ onMounted(async () => {
     iconAnchor: [12, 41],
     popupAnchor: [1, -34],
     shadowSize: [41, 41],
+  });
+
+  // ✅ 自定义员工图标
+  const workerIcon = new L.Icon({
+    iconUrl: '/static/worker-icon.png', // 替换为实际的员工图标路径
+    iconRetinaUrl: '/static/worker-icon-2x.png',
+    shadowUrl: '/static/marker-shadow.png',
+    iconSize: [30, 40],
+    iconAnchor: [15, 40],
+    popupAnchor: [0, -35],
+    shadowSize: [40, 40],
   });
 
   // ✅ 加载数据库的标记点
@@ -42,6 +54,15 @@ onMounted(async () => {
     } else if (type === 'rectangle') {
       L.rectangle([coordinates[0], coordinates[1]], { color: 'green', fillColor: 'green', fillOpacity: 0.3 }).addTo(map);
     }
+  });
+
+  // ✅ 加载员工位置数据并显示标记
+  const workerData = await fetchWorkers();
+  workerData.workers.forEach(worker => {
+    const { lat, lng, name, status } = worker;
+    L.marker([lat, lng], { icon: workerIcon })
+        .addTo(map)
+        .bindPopup(`<b>员工: ${name}</b><br>状态: ${status}`);
   });
 
   // ✅ 监听地图点击，添加标记并计算路径
@@ -76,7 +97,6 @@ async function renderRoute(start, end) {
 }
 </script>
 
-
 <template>
   <div>
     <div id="map" style="height: 500px;"></div>
@@ -95,5 +115,6 @@ async function renderRoute(start, end) {
   background-color: #e0e0e0;
 }
 </style>
+
 
 

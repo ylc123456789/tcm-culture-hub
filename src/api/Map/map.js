@@ -19,6 +19,21 @@ export async function fetchMarkers() {
     }
 }
 
+// **获取数据库中的员工位置**
+export async function fetchWorkers() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/workers`);
+        if (!response.ok) {
+            throw new Error(`HTTP 错误！状态码: ${response.status}`);
+        }
+        return await response.json();
+    } catch (error) {
+        console.error(`获取员工位置失败: ${error.message}`);
+        return { workers: [] };
+    }
+}
+
+
 // **获取数据库中的区域**
 export async function fetchAreas() {
     try {
