@@ -66,7 +66,7 @@ export async function getRoute(start, end) {
 // **获取数据库中的多条路径**
 export async function fetchRoutes() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/routes`);
+        const response = await fetch(`${API_BASE_URL}/api/dispatch`);
         if (!response.ok) {
             throw new Error(`HTTP 错误！状态码: ${response.status}`);
         }
