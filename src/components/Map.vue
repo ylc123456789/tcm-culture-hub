@@ -10,6 +10,10 @@ let startPoint = null;
 let endPoint = null;
 let map;
 
+// 颜色列表用于区分数据库中的不同路径
+const routeColors = ['red', 'green', 'purple', 'orange', 'brown', 'black', 'pink', 'cyan', 'yellow'];
+let colorIndex = 0; // 颜色索引
+
 onMounted(async () => {
   map = L.map('map').setView([39.8768, 116.4770], 13);
 
@@ -74,7 +78,7 @@ onMounted(async () => {
     } else if (!endPoint) {
       endPoint = [lat, lng];
       L.marker([lat, lng], { icon }).addTo(map).bindPopup(`终点: ${lat.toFixed(4)}, ${lng.toFixed(4)}`).openPopup();
-      renderRoute(startPoint, endPoint);
+      renderRoute(startPoint, endPoint, 'blue'); // 用户手动点击的路径始终为蓝色
     }
   });
 
@@ -83,7 +87,7 @@ onMounted(async () => {
 });
 
 // **渲染路径**
-async function renderRoute(start, end) {
+async function renderRoute(start, end, color = 'blue') {
   const route = await getRoute(start, end);
   if (route.length === 0) {
     logMessages.value.push('没有可显示的路径');
@@ -92,7 +96,7 @@ async function renderRoute(start, end) {
 
   try {
     const latLngs = route.map(coord => [coord[0], coord[1]]);
-    const polylineLayer = L.polyline(latLngs, { color: 'blue' }).addTo(map);
+    const polylineLayer = L.polyline(latLngs, { color }).addTo(map);
     map.fitBounds(polylineLayer.getBounds());
   } catch (error) {
     errorMessage.value = `渲染路径时发生错误: ${error.message}`;
@@ -105,7 +109,9 @@ async function loadRoutesFromBackend() {
     const routesData = await fetchRoutes(); // 获取后端返回的路径数据
 
     for (const { start, end } of routesData.routes) {
-      await renderRoute(start, end);
+      const color = routeColors[colorIndex % routeColors.length]; // 选择颜色
+      await renderRoute(start, end, color);
+      colorIndex++; // 递增颜色索引
     }
   } catch (error) {
     errorMessage.value = `加载多条路径失败: ${error.message}`;
@@ -131,6 +137,7 @@ async function loadRoutesFromBackend() {
   background-color: #e0e0e0;
 }
 </style>
+
 
 
 
