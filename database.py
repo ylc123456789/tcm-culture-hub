@@ -20,6 +20,7 @@ class Marker(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     lat = db.Column(db.Float, nullable=False)
     lng = db.Column(db.Float, nullable=False)
+    require_num = db.Column(db.Integer, nullable=False, default=0)
 
     def __repr__(self):
         return f"<Marker {self.lat, self.lng}>"
@@ -63,8 +64,8 @@ def init_db(app):
 
         if not Marker.query.first():
             default_markers = [
-                Marker(lat=39.8768, lng=116.4770),
-                Marker(lat=39.8843, lng=116.4822),
+                Marker(lat=39.8768, lng=116.4770, require_num=2),
+                Marker(lat=39.8843, lng=116.4822, require_num=1),
             ]
             db.session.add_all(default_markers)
             db.session.commit()

@@ -3,10 +3,12 @@ from flask_bcrypt import Bcrypt
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from database import db, init_db
+from routes import area_route
 from routes.area_route import area_bp
 from routes.marker_route import marker_bp
 from routes.user_route import user_bp
 from routes.worker_route import worker_bp
+from routes.algorithm_route import algorithm_bp
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 app.config.from_pyfile('config.py')  # 加载配置文件
@@ -25,6 +27,7 @@ app.register_blueprint(area_bp)
 app.register_blueprint(marker_bp)
 app.register_blueprint(user_bp)
 app.register_blueprint(worker_bp)
+app.register_blueprint(algorithm_bp)
 
 @app.route('/')
 def index():
