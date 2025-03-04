@@ -42,9 +42,6 @@ class Worker(db.Model):
     def __repr__(self):
         return f"<Worker {self.name, self.state}>"
 
-
-
-
 # 初始化数据库并插入默认数据
 def init_db(app):
     with app.app_context():

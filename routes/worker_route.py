@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 from database import db, Worker
 
-worker_bp = Blueprint('marker', __name__, url_prefix='/api/markers')
+worker_bp = Blueprint('worker', __name__, url_prefix='/api/workers')
 
 @worker_bp.route('/', methods=['GET'])
 def get_markers():
