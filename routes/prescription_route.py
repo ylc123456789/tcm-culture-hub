@@ -11,9 +11,6 @@ def get_prescriptions():
         result.append({
             "id": p.id,
             "name": p.name,
-            "constitute": p.constitute,
-            "action": p.action,
-            "indication": p.indication,
         })
     return jsonify(result)
 
