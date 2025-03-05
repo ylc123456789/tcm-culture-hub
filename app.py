@@ -9,6 +9,7 @@ from routes.marker_route import marker_bp
 from routes.user_route import user_bp
 from routes.worker_route import worker_bp
 from routes.algorithm_route import algorithm_bp
+from routes.prescription_route import prescription_dp
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 app.config.from_pyfile('config.py')  # 加载配置文件
@@ -28,6 +29,7 @@ app.register_blueprint(marker_bp)
 app.register_blueprint(user_bp)
 app.register_blueprint(worker_bp)
 app.register_blueprint(algorithm_bp)
+app.register_blueprint(prescription_dp)
 
 @app.route('/')
 def index():

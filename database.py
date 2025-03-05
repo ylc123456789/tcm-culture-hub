@@ -2,6 +2,7 @@ from flask_bcrypt import Bcrypt
 from flask_sqlalchemy import SQLAlchemy
 from flask import jsonify
 import json
+import csv
 
 # 创建数据库对象，但不初始化 Flask
 db = SQLAlchemy()
@@ -42,6 +43,16 @@ class Worker(db.Model):
 
     def __repr__(self):
         return f"<Worker {self.name, self.state}>"
+
+class Prescription(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, unique=True, nullable=False)
+    constitute = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
+    action = db.Column(db.String, nullable=False)
+    indication = db.Column(db.String, nullable=False)
+
+    def __repr__(self):
+        return f"<Prescription {self.name, self.constitute, self.function}>"
 
 # 初始化数据库并插入默认数据
 def init_db(app):
@@ -90,3 +101,18 @@ def init_db(app):
             db.session.add_all(default_workers)
             db.session.commit()
             print("默认工人数据已插入！")
+
+        if not Prescription.query.first():
+            # 打开CSV文件
+            with open('herbs_data.csv', mode='r', newline='', encoding='utf-8') as file:
+                reader = csv.reader(file)
+
+                # 遍历每一行
+                for row in reader:
+                    print(row)
+                    pre = Prescription(name=row[0], constitute=row[1], action=row[2], indication=row[3])
+                    db.session.add(pre)
+                    db.session.commit()
+            print("默认处方数据已插入")
+
+
