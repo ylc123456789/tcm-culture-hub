@@ -6,6 +6,8 @@ import Register from './components/Register.vue';
 import Dashboard from './components/Dashboard.vue';
 import PrescriptionList from './components/PrescriptionList.vue'; // 药方百科主页
 import PrescriptionDetail from './components/PrescriptionDetail.vue'; // 药方详情页
+import HerbList from './components/HerbList.vue';  // 药材百科主页
+import HerbDetail from './components/HerbDetail.vue'; // 药材详情页
 import { useAuthStore } from '@/stores/authStore';
 
 const routes = [
@@ -45,7 +47,17 @@ const routes = [
         name: 'PrescriptionDetail',
         component: PrescriptionDetail, // 药方详情页
         props: true, // 允许使用路由参数
-    }
+    },
+    {
+        path: '/herbs',
+        name: 'HerbList',
+        component: HerbList
+    },
+    {
+        path: '/herbs/:id',
+        name: 'HerbDetail',
+        component: HerbDetail,
+        props: true }
 ];
 
 const router = createRouter({

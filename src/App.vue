@@ -7,6 +7,8 @@
         <button @click="navigateTo('Home')">首页</button>
         <button @click="navigateTo('NewPage')">新页面</button>
         <button @click="navigateTo('PrescriptionList')">药方百科</button>
+        <button @click="navigateTo('HerbList')">药材百科</button>
+
 
         <!-- 未登录时显示 登录 和 注册 按钮 -->
         <button v-if="!authStore.token" @click="navigateTo('Login')">登录</button>
