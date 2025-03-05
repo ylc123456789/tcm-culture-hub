@@ -1,23 +1,23 @@
-// src/router.js
 import { createRouter, createWebHistory } from 'vue-router';
-import HomePage from './components/HomePage.vue';  // 导入 HomePage 组件
-import NewPage from './components/NewPage.vue';    // 导入 NewPage 组件
-import Login from './components/Login.vue';       // 登录页面
-import Register from './components/Register.vue'; // 注册页面
-import Dashboard from './components/Dashboard.vue'; // 受保护页面
-import { useAuthStore } from '@/stores/authStore'; // 引入 Pinia 认证存储
-
+import HomePage from './components/HomePage.vue';
+import NewPage from './components/NewPage.vue';
+import Login from './components/Login.vue';
+import Register from './components/Register.vue';
+import Dashboard from './components/Dashboard.vue';
+import PrescriptionList from './components/PrescriptionList.vue'; // 药方百科主页
+import PrescriptionDetail from './components/PrescriptionDetail.vue'; // 药方详情页
+import { useAuthStore } from '@/stores/authStore';
 
 const routes = [
     {
         path: '/',
         name: 'Home',
-        component: HomePage,  // 显示首页
+        component: HomePage,
     },
     {
         path: '/new-page',
         name: 'NewPage',
-        component: NewPage,  // 显示新页面
+        component: NewPage,
     },
     {
         path: '/login',
@@ -33,8 +33,19 @@ const routes = [
         path: '/dashboard',
         name: 'Dashboard',
         component: Dashboard,
-        meta: { requiresAuth: true }, // 需要登录权限
+        meta: { requiresAuth: true },
     },
+    {
+        path: '/prescriptions',
+        name: 'PrescriptionList',
+        component: PrescriptionList, // 药方百科主页
+    },
+    {
+        path: '/prescriptions/:id',
+        name: 'PrescriptionDetail',
+        component: PrescriptionDetail, // 药方详情页
+        props: true, // 允许使用路由参数
+    }
 ];
 
 const router = createRouter({
@@ -42,16 +53,17 @@ const router = createRouter({
     routes,
 });
 
-//添加路由守卫，保护需要登录的页面
+// 认证路由守卫
 router.beforeEach((to, from, next) => {
     const authStore = useAuthStore();
 
     if (to.meta.requiresAuth && !authStore.token) {
-        next('/login'); // 未登录，跳转到登录页面
+        next('/login');
     } else {
         next();
     }
 });
 
 export default router;
+
 

@@ -2,10 +2,11 @@
   <header>
     <div class="navbar">
       <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="100" height="100" />
-      <h1>SmartSanitation</h1>
+      <h1>中药教育平台</h1>
       <nav>
         <button @click="navigateTo('Home')">首页</button>
         <button @click="navigateTo('NewPage')">新页面</button>
+        <button @click="navigateTo('PrescriptionList')">药方百科</button>
 
         <!-- 未登录时显示 登录 和 注册 按钮 -->
         <button v-if="!authStore.token" @click="navigateTo('Login')">登录</button>
@@ -27,7 +28,6 @@
 <script setup>
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
-import { computed } from 'vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -101,6 +101,7 @@ button:hover {
   background-color: #ddd;
 }
 </style>
+
 
 
 
