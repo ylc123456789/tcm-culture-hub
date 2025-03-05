@@ -13,7 +13,6 @@ class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(120), unique=True, nullable=False)
-
     def __repr__(self):
         return f"<User {self.username}>"
 
@@ -22,7 +21,6 @@ class Marker(db.Model):
     lat = db.Column(db.Float, nullable=False)
     lng = db.Column(db.Float, nullable=False)
     require_num = db.Column(db.Integer, nullable=False, default=0)
-
     def __repr__(self):
         return f"<Marker {self.lat, self.lng}>"
 
@@ -30,7 +28,6 @@ class Area(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.String(80), unique=True, nullable=False)
     coordinates = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
-
     def __repr__(self):
         return f"<Area {self.type, self.coordinates}>"
 
@@ -40,19 +37,30 @@ class Worker(db.Model):
     lat = db.Column(db.Float, nullable=False)
     lng = db.Column(db.Float, nullable=False)
     status = db.Column(db.String(80), unique=True, nullable=False)
-
     def __repr__(self):
         return f"<Worker {self.name, self.state}>"
 
 class Prescription(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, unique=True, nullable=False)
-    constitute = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
+    name = db.Column(db.String, nullable=False)
+    constitute = db.Column(db.String, nullable=False)
     action = db.Column(db.String, nullable=False)
     indication = db.Column(db.String, nullable=False)
-
     def __repr__(self):
         return f"<Prescription {self.name, self.constitute, self.function}>"
+
+class Herb(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, nullable=False)
+    category = db.Column(db.String, nullable=False)
+    origin = db.Column(db.String, nullable=False)
+    production_regions = db.Column(db.String, nullable=False)
+    properties = db.Column(db.String, nullable=False)
+    functions = db.Column(db.String, nullable=False)
+    relate_prescription = db.Column(db.String, nullable=False) # 存储为 JSON 字符串
+    classification = db.Column(db.String, nullable=True)
+    def __repr__(self):
+        return f"<Herb {self.name, self.category, self.origin}>"
 
 # 初始化数据库并插入默认数据
 def init_db(app):
@@ -106,13 +114,27 @@ def init_db(app):
             # 打开CSV文件
             with open('herbs_data.csv', mode='r', newline='', encoding='utf-8') as file:
                 reader = csv.reader(file)
-
                 # 遍历每一行
                 for row in reader:
-                    print(row)
                     pre = Prescription(name=row[0], constitute=row[1], action=row[2], indication=row[3])
                     db.session.add(pre)
                     db.session.commit()
             print("默认处方数据已插入")
 
-
+        if not Herb.query.first():
+            with open('constitutes_data.csv', mode='r', newline='', encoding='utf-8') as file:
+                reader = csv.reader(file)
+                for row in reader:
+                    prescriptions = Prescription.query.all()
+                    relate = []
+                    for prescription in prescriptions:
+                        cons = prescription.constitute
+                        result = cons.split(';')
+                        if row[0] in result:
+                            relate.append(prescription.id)
+                    relate_json = json.dumps(relate)
+                    herb = Herb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
+                                properties=row[4], functions=row[5], relate_prescription=relate_json)
+                    db.session.add(herb)
+                    db.session.commit()
+                print("默认药品已插入")
