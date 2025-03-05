@@ -16,6 +16,19 @@ def get_herbs():
         })
     return jsonify(result)
 
+@herb_dp.route('/<string:category>', methods=['GET'])
+def get_herbs_by_category(category):
+    herbs = Herb.query.filter_by(category=category).all()
+    if not herbs:
+        return jsonify({'error': 'No herbs found with category {}'.format(category)})
+    result = []
+    for herb in herbs:
+        result.append({
+            'id': herb.id,
+            'name': herb.name
+        })
+    return jsonify(result)
+
 @herb_dp.route('/<int:id>', methods=['GET'])
 def get_herb(id):
     herb = Herb.query.filter_by(id=id).first()
