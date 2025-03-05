@@ -19,5 +19,13 @@ def get_prescriptions():
 
 @prescription_dp.route('/<int:id>', methods=['GET'])
 def get_prescription(id):
-    prescription = Prescription.query.get_or_404(id)
-    return jsonify(prescription)
+    prescription = Prescription.query.filter_by(id=id).first()
+    if not prescription:
+        return jsonify({'error': 'No prescription found'}), 404
+    return jsonify({
+        "id": prescription.id,
+        "name": prescription.name,
+        "constitute": prescription.constitute,
+        "action": prescription.action,
+        "indication": prescription.indication,
+    })
