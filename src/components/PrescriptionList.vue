@@ -20,14 +20,13 @@ export default {
     const prescriptions = ref([]);
 
     onMounted(async () => {
-      prescriptions.value = await getPrescriptions();
+      prescriptions.value = await getPrescriptions(); // 只获取 id 和 name
     });
 
     return { prescriptions };
   }
 };
 </script>
-
 
 <style scoped>
 .prescription-list {
@@ -41,3 +40,4 @@ li {
   margin: 10px 0;
 }
 </style>
+

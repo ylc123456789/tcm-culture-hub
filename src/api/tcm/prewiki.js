@@ -5,18 +5,18 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
 
-// 获取所有药方
+// 获取所有药方（只获取 id 和 name）
 export const getPrescriptions = async () => {
     try {
         const response = await axios.get(`${API_BASE_URL}/prescriptions`);
-        return response.data;
+        return response.data.map(p => ({ id: p.id, name: p.name })); // 仅返回 id 和 name
     } catch (error) {
         console.error(`获取药方列表失败: ${error.message}`);
         return [];
     }
 };
 
-// 获取单个药方详情
+// 获取单个药方详情（完整数据）
 export const getPrescriptionDetail = async (id) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/prescriptions/${id}`);
@@ -26,6 +26,7 @@ export const getPrescriptionDetail = async (id) => {
         return null;
     }
 };
+
 
 // // 搜索药方（可选）
 // export const searchPrescriptions = async (query) => {
