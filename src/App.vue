@@ -8,7 +8,7 @@
         <button @click="navigateTo('NewPage')">新页面</button>
         <button @click="navigateTo('PrescriptionList')">药方百科</button>
         <button @click="navigateTo('HerbList')">药材百科</button>
-
+        <button @click="navigateTo('GamePage')">小游戏</button> <!-- 新增按钮 -->
 
         <!-- 未登录时显示 登录 和 注册 按钮 -->
         <button v-if="!authStore.token" @click="navigateTo('Login')">登录</button>
@@ -35,13 +35,13 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const navigateTo = (pageName) => {
-  router.push({ name: pageName }); // 使用 push 方法跳转到指定的路由
+  router.push({ name: pageName });
 };
 
 // 退出登录
 const handleLogout = () => {
   authStore.logout();
-  router.push('/login'); // 退出后跳转到登录页面
+  router.push('/login');
 };
 </script>
 
@@ -103,6 +103,7 @@ button:hover {
   background-color: #ddd;
 }
 </style>
+
 
 
 
