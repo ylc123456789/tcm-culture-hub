@@ -58,6 +58,7 @@ class Herb(db.Model):
     production_regions = db.Column(db.String, nullable=False)
     properties = db.Column(db.String, nullable=False)
     functions = db.Column(db.String, nullable=False)
+    image = db.Column(db.String, nullable=True)
     relate_prescription = db.Column(db.String, nullable=False) # 存储为 JSON 字符串
     classification = db.Column(db.String, nullable=True)
     def __repr__(self):
@@ -135,9 +136,11 @@ def init_db(app):
                         stander_name = row[0].strip().lower()
                         if stander_name in stander_result:
                             relate.append(prescription.id)
+                    if len(relate) == 0:
+                        print(row[0])
                     relate_json = json.dumps(relate)
                     herb = Herb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
-                                properties=row[4], functions=row[5], relate_prescription=relate_json)
+                                properties=row[4], functions=row[5], image=row[6], relate_prescription=relate_json)
                     db.session.add(herb)
                     db.session.commit()
                 print("默认药品已插入")
