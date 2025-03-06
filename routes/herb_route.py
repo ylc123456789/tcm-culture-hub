@@ -65,3 +65,21 @@ def get_category():
             categories.append(herb.category)
     result = json.dumps(categories)
     return result
+
+@herb_dp.route('/search', methods=['POST'])
+def get_herb_by_name():
+    data = request.get_json()
+    name = data.get("name")
+    if not name:
+        return jsonify({'error': 'No name provided'}), 400
+    try:
+        herbs = Herb.query.filter(Herb.name.ilike(f'%{name}%')).all()
+        result = []
+        for herb in herbs:
+            result.append({
+                'id': herb.id,
+                'name': herb.name,
+            })
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
