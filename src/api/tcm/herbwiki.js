@@ -16,11 +16,11 @@ export const getHerbCategories = async () => {
     }
 };
 
-// 获取某个分类下的药材（只获取 id 和 name）
+// 获取某个分类下的药材（获取 id, name, image）
 export const getHerbsByCategory = async (category) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/${category}`); // 直接请求 /api/herbs/<category>
-        return response.data.map(h => ({ id: h.id, name: h.name })); // 仅返回 id 和 name
+        return response.data.map(h => ({ id: h.id, name: h.name, image: h.image })); // 包括 image
     } catch (error) {
         console.error(`获取药材列表失败: ${error.message}`);
         return [];
@@ -35,5 +35,18 @@ export const getHerbDetail = async (id) => {
     } catch (error) {
         console.error(`获取药材详情失败: ${error.message}`);
         return null;
+    }
+};
+
+// 搜索药材（根据名称模糊匹配）
+export const searchHerbsByName = async (query) => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/herbs/search`, {
+            params: { name: query }
+        });
+        return response.data.map(h => ({ id: h.id, name: h.name, image: h.image }));
+    } catch (error) {
+        console.error(`搜索药材失败: ${error.message}`);
+        return [];
     }
 };

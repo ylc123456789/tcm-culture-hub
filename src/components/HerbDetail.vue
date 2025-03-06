@@ -1,6 +1,7 @@
 <template>
   <div class="herb-detail" v-if="herb">
     <h1>{{ herb.name }}</h1>
+    <img :src="herb.image" :alt="herb.name" class="herb-image" v-if="herb.image" />
     <p><strong>分类：</strong> {{ herb.category || '暂无数据' }}</p>
     <p><strong>原材料：</strong> {{ herb.origin || '暂无数据' }}</p>
     <p><strong>产地：</strong> {{ herb.production_regions || '暂无数据' }}</p>
