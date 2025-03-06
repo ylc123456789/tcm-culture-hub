@@ -12,7 +12,8 @@ def get_herbs():
     for herb in herbs:
         result.append({
             'id': herb.id,
-            'name': herb.name
+            'name': herb.name,
+            'image': herb.image
         })
     return jsonify(result)
 
@@ -25,7 +26,8 @@ def get_herbs_by_category(category):
     for herb in herbs:
         result.append({
             'id': herb.id,
-            'name': herb.name
+            'name': herb.name,
+            'image:': herb.image
         })
     return jsonify(result)
 
@@ -49,6 +51,7 @@ def get_herb(id):
         "production_regions": herb.production_regions,
         "properties": herb.properties,
         "functions": herb.functions,
+        "image": herb.image,
         "relate_prescription": relate_prescription_name,
         "classification": herb.classification,
     })
