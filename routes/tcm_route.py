@@ -13,7 +13,7 @@ def getFuzzyPrescription():
     result = []
     for hid in herbs_id:
         herb = Herb.query.filter_by(id=hid).first()
-        pre_ids = json.load(herb.relate_prescription)
+        pre_ids = json.loads(herb.relate_prescription)
         for pid in pre_ids:
             p = Prescription.query.filter_by(id=pid).first()
             pid = p.id
