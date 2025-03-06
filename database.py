@@ -46,6 +46,7 @@ class Prescription(db.Model):
     constitute = db.Column(db.String, nullable=False)
     action = db.Column(db.String, nullable=False)
     indication = db.Column(db.String, nullable=False)
+    relate_herbs = db.Column(db.String, nullable=True) # 存储为 JSON 字符串
     def __repr__(self):
         return f"<Prescription {self.name, self.constitute, self.function}>"
 
