@@ -130,7 +130,9 @@ def init_db(app):
                     for prescription in prescriptions:
                         cons = prescription.constitute
                         result = cons.split(';')
-                        if row[0] in result:
+                        stander_result = [item.strip().lower() for item in result]
+                        stander_name = row[0].strip().lower()
+                        if stander_name in stander_result:
                             relate.append(prescription.id)
                     relate_json = json.dumps(relate)
                     herb = Herb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
