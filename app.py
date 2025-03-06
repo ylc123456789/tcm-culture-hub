@@ -10,6 +10,7 @@ from routes.worker_route import worker_bp
 from routes.algorithm_route import algorithm_bp
 from routes.prescription_route import prescription_dp
 from routes.herb_route import herb_dp
+from routes.tcm_route import tcm_dp
 
 app = Flask(__name__, static_folder='static', template_folder='templates')  # 这里修改静态文件夹
 app.config.from_pyfile('config.py')  # 加载配置文件
@@ -31,6 +32,7 @@ app.register_blueprint(worker_bp)
 app.register_blueprint(algorithm_bp)
 app.register_blueprint(prescription_dp)
 app.register_blueprint(herb_dp)
+app.register_blueprint(tcm_dp)
 
 
 # ✅ 处理 Vue Router 的 history 模式，确保前端刷新不会 404
