@@ -27,20 +27,14 @@ def get_prescription(id):
         "indication": prescription.indication,
     })
 
-@prescription_dp.route('/search', methods=['POST'])
+@prescription_dp.route('/search', methods=['GET'])
 def get_prescription_by_name():
-    data = request.get_json()
-    name = data.get('name')
+    name = request.args.get('name', '').strip()  # 从查询参数获取 name
     if not name:
         return jsonify({'error': 'No name provided'}), 400
     try:
         pres = Prescription.query.filter(Prescription.name.ilike(f'%{name}%')).all()
-        result = []
-        for p in pres:
-            result.append({
-                "id": p.id,
-                "name": p.name
-            })
+        result = [{"id": p.id, "name": p.name} for p in pres]
         return jsonify(result)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
