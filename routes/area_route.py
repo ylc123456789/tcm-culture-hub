@@ -57,20 +57,26 @@ def get_herb_area(id):
             if geometry.geom_type == "Polygon":
                 # 提取外环坐标
                 coords = list(geometry.exterior.coords)
-                sampled_coords = coords[::200]
+                sampled_coords = coords[::300]
+                standard_coords = []
+                for sc in sampled_coords:
+                    standard_coords.append([sc[1], sc[0]])
                 result['areas'].append({
                     "type": "Polygon",
-                    "coordinates": sampled_coords
+                    "coordinates": standard_coords
                 })
             elif geometry.geom_type == "MultiPolygon":
                 # 提取所有子 Polygon 的坐标
                 coords = []
                 for polygon in geometry.geoms:
                     coords.extend(list(polygon.exterior.coords))
-                sampled_coords = coords[::200]
+                sampled_coords = coords[::300]
+                standard_coords = []
+                for sc in sampled_coords:
+                    standard_coords.append([sc[1], sc[0]])
                 result['areas'].append({
                     "type": "MultiPolygon",
-                    "coordinates": sampled_coords
+                    "coordinates": standard_coords
                 })
             else:
                 raise ValueError("几何类型不支持")
