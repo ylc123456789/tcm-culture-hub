@@ -39,16 +39,37 @@ def get_herb_area(id):
     # 去重并保留原始大小写（根据实际需求调整）
     unique_matches = []
     seen = set()
+    result = {
+        "areas": []
+    }
     for match in matches:
         for province in provinces:
             if province.lower() == match.lower() and province not in seen:
                 unique_matches.append(province)
                 seen.add(province)
     if unique_matches:
-        return jsonify({
-            'matches': unique_matches,
-        })
-    else:
-        return jsonify({
-            'matches': 'no relate area'
-        })
+        for province in unique_matches:
+            boundary = ox.geocode_to_gdf(province)
+            # 提取几何对象
+            geometry = boundary.geometry.iloc[0]
+
+            # 检查几何类型并提取坐标
+            if geometry.geom_type == "Polygon":
+                # 提取外环坐标
+                coords = list(geometry.exterior.coords)
+                result['areas'].append({
+                    "type": "Polygon",
+                    "coordinates": coords
+                })
+            elif geometry.geom_type == "MultiPolygon":
+                # 提取所有子 Polygon 的坐标
+                coords = []
+                for polygon in geometry.geoms:
+                    coords.extend(list(polygon.exterior.coords))
+                result['areas'].append({
+                    "type": "MultiPolygon",
+                    "coordinates": coords
+                })
+            else:
+                raise ValueError("几何类型不支持")
+    return jsonify(result)
