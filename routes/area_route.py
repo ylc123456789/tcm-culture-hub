@@ -57,7 +57,7 @@ def get_herb_area(id):
             if geometry.geom_type == "Polygon":
                 # 提取外环坐标
                 coords = list(geometry.exterior.coords)
-                sampled_coords = coords[::300]
+                sampled_coords = coords[::25]
                 standard_coords = []
                 for sc in sampled_coords:
                     standard_coords.append([sc[1], sc[0]])
@@ -70,7 +70,7 @@ def get_herb_area(id):
                 coords = []
                 for polygon in geometry.geoms:
                     coords.extend(list(polygon.exterior.coords))
-                sampled_coords = coords[::300]
+                sampled_coords = coords[::25]
                 standard_coords = []
                 for sc in sampled_coords:
                     standard_coords.append([sc[1], sc[0]])
