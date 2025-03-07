@@ -17,8 +17,8 @@
     <p><strong>性味分类：</strong> {{ herb.classification || '暂无数据' }}</p>
     <router-link to="/herbs">返回列表</router-link>
 
-    <!-- 新增产区地图 -->
-    <div id="herb-area-map" style="height: 400px; margin-top: 20px;"></div>
+    <!-- 引用地图组件，并传递药材id -->
+    <Map :herbId="herb.id" />
   </div>
   <div v-else>
     <p>加载中...</p>
@@ -26,66 +26,27 @@
 </template>
 
 <script>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted } from 'vue';
 import { getHerbDetail } from '@/api/tcm/herbwiki'; // 获取药材详情的 API
-import { fetchHerbArea } from '@/api/Map/map.js'; // 新增的获取产区边界数据的 API
 import { useRoute } from 'vue-router';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import Map from '@/components/Map.vue'; // 引入地图组件
 
 export default {
+  components: {
+    Map
+  },
   setup() {
     const herb = ref(null);
     const route = useRoute();
-    let map;
 
     onMounted(async () => {
       // 加载药材详情数据
       herb.value = await getHerbDetail(route.params.id);
-
-      // 确保 DOM 更新后再初始化地图
-      nextTick(() => {
-        // 初始化 Leaflet 地图
-        map = L.map('herb-area-map').setView([39.8768, 116.4770], 5);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-        }).addTo(map);
-
-        // 获取产区边界数据，并绘制多边形
-        fetchHerbArea(route.params.id).then(data => {
-          if (data && data.area && data.area.coordinates) {
-            // 假设 data.area.coordinates 为 [[lat, lng], [lat, lng], ...]
-            const polygonLayer = L.polygon(data.area.coordinates, {
-              color: 'blue',
-              fillColor: 'blue',
-              fillOpacity: 0.3
-            }).addTo(map);
-            // 自动调整地图视图以适应产区范围
-            map.fitBounds(polygonLayer.getBounds());
-          }
-        });
-      });
     });
 
     return { herb };
   }
 };
 </script>
-
-<style scoped>
-.herb-detail {
-  padding: 20px;
-}
-ul {
-  list-style: none;
-  padding: 0;
-}
-li {
-  margin: 5px 0;
-}
-.herb-image {
-  max-width: 100%;
-}
-</style>
 
 

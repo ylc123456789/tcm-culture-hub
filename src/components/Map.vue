@@ -2,47 +2,42 @@
 import { ref, onMounted } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { useRoute } from 'vue-router';
 import { fetchHerbArea } from '/src/api/Map/map.js'; // 新增的获取药材产区数据的 API 方法
 
 const errorMessage = ref('');
 let map;
 
-const route = useRoute();
+// 通过 props 接收父组件传递的 herbId
+const props = defineProps({
+  herbId: {
+    type: Number,
+    required: true
+  }
+});
 
 onMounted(async () => {
+  // 初始化地图
   map = L.map('herb-map').setView([39.8768, 116.4770], 5);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
   }).addTo(map);
 
-  const herbId = route.params.id;
-  const data = await fetchHerbArea(herbId);
+  // 使用 props 中的 herbId 获取产区数据
+  const data = await fetchHerbArea(props.herbId);
+  console.log(data);
 
   // 检查数据是否有效并处理
   if (data && data.areas && data.areas.length > 0) {
+    console.log("in 1");
     data.areas.forEach(area => {
-      if (area.type === 'Polygon' && area.coordinates && area.coordinates.length > 0) {
-        // 绘制单一多边形
-        const polygonLayer = L.polygon(area.coordinates, {
-          color: 'blue',
-          fillColor: 'blue',
-          fillOpacity: 0.3,
-        }).addTo(map);
-        map.fitBounds(polygonLayer.getBounds());
-      } else if (area.type === 'MultiPolygon' && area.coordinates && area.coordinates.length > 0) {
-        // 处理多个多边形
-        area.coordinates.forEach(coords => {
-          if (coords.length > 0) {
-            const polygonLayer = L.polygon(coords, {
-              color: 'blue',
-              fillColor: 'blue',
-              fillOpacity: 0.3,
-            }).addTo(map);
-            map.fitBounds(polygonLayer.getBounds());
-          }
-        });
-      }
+      console.log("in 2");
+      // 绘制单一多边形
+      const polygonLayer = L.polygon(area.coordinates, {
+        color: 'blue',
+        fillColor: 'blue',
+        fillOpacity: 0.3,
+      }).addTo(map);
+      map.fitBounds(polygonLayer.getBounds());
     });
   } else {
     errorMessage.value = '该药材没有产区数据或数据无效';
@@ -66,4 +61,5 @@ onMounted(async () => {
   height: 500px;
 }
 </style>
+
 
