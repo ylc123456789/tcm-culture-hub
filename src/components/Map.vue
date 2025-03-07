@@ -2,9 +2,8 @@
 import { ref, onMounted } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import 'leaflet-simplify';  // 引入 leaflet-simplify 插件
 import { useRoute } from 'vue-router';
-import { fetchHerbArea } from '/src/api/Map/map.js'; // 获取药材产区数据的 API 方法
+import { fetchHerbArea } from '/src/api/Map/map.js'; // 新增的获取药材产区数据的 API 方法
 
 const errorMessage = ref('');
 let map;
@@ -12,7 +11,6 @@ let map;
 const route = useRoute();
 
 onMounted(async () => {
-  // 初始化 Leaflet 地图（这里初始中心和缩放可根据实际情况调整）
   map = L.map('herb-map').setView([39.8768, 116.4770], 5);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
@@ -25,27 +23,23 @@ onMounted(async () => {
   if (data && data.areas && data.areas.length > 0) {
     data.areas.forEach(area => {
       if (area.type === 'Polygon' && area.coordinates && area.coordinates.length > 0) {
-        // 创建一个 Polygon 并应用 simplify
-        const simplifiedPolygon = L.polygon(area.coordinates, {
+        // 绘制单一多边形
+        const polygonLayer = L.polygon(area.coordinates, {
           color: 'blue',
           fillColor: 'blue',
           fillOpacity: 0.3,
-          smoothFactor: 1,  // 设置简化的平滑因子
-          noClip: true      // 防止剪裁多边形
         }).addTo(map);
-        map.fitBounds(simplifiedPolygon.getBounds());
+        map.fitBounds(polygonLayer.getBounds());
       } else if (area.type === 'MultiPolygon' && area.coordinates && area.coordinates.length > 0) {
         // 处理多个多边形
         area.coordinates.forEach(coords => {
           if (coords.length > 0) {
-            const simplifiedPolygon = L.polygon(coords, {
+            const polygonLayer = L.polygon(coords, {
               color: 'blue',
               fillColor: 'blue',
               fillOpacity: 0.3,
-              smoothFactor: 1,  // 设置简化的平滑因子
-              noClip: true      // 防止剪裁多边形
             }).addTo(map);
-            map.fitBounds(simplifiedPolygon.getBounds());
+            map.fitBounds(polygonLayer.getBounds());
           }
         });
       }
@@ -54,6 +48,7 @@ onMounted(async () => {
     errorMessage.value = '该药材没有产区数据或数据无效';
   }
 });
+
 </script>
 
 <template>
@@ -71,5 +66,4 @@ onMounted(async () => {
   height: 500px;
 }
 </style>
-
 
