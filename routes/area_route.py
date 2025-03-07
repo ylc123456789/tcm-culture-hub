@@ -66,14 +66,19 @@ def get_herb_area(id):
                     "coordinates": standard_coords
                 })
             elif geometry.geom_type == "MultiPolygon":
-                # 提取所有子 Polygon 的坐标
-                coords = []
+                # 如果是 MultiPolygon，提取所有子 Polygon 的坐标
+                polygons_coords = []
                 for polygon in geometry.geoms:
-                    coords.extend(list(polygon.exterior.coords))
-                sampled_coords = coords[::25]
+                    coords = list(polygon.exterior.coords)
+                    # 采样
+                    sampled_coords = coords[::25]
+                    polygons_coords.append(sampled_coords)
                 standard_coords = []
-                for sc in sampled_coords:
-                    standard_coords.append([sc[1], sc[0]])
+                for pc in polygons_coords:
+                    temp = []
+                    for c in pc:
+                        temp.append([c[1], c[0]])
+                    standard_coords.append(temp)
                 result['areas'].append({
                     "type": "MultiPolygon",
                     "coordinates": standard_coords
