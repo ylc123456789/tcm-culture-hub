@@ -77,3 +77,19 @@ export async function fetchRoutes() {
     }
 }
 
+export async function fetchHerbArea(herbId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/areas/herb/${herbId}`);
+        if (!response.ok) {
+            throw new Error(`HTTP 错误！状态码: ${response.status}`);
+        }
+        const data = await response.json();
+        console.log("获取的产区数据：", data);  // 打印返回的产区数据
+        return data;
+    } catch (error) {
+        console.error(`获取药材产区数据失败: ${error.message}`);
+        return null;
+    }
+}
+
+
