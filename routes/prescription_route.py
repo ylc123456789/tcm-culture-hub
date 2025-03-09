@@ -1,12 +1,16 @@
 from flask import Blueprint, jsonify, request
-from database import db, Prescription
+from database import db, Prescription, ChinesePrescription
 
 prescription_dp = Blueprint('prescription', __name__, url_prefix='/api/prescriptions')
 
-@prescription_dp.route('/', methods=['GET'])
+@prescription_dp.route('', methods=['GET'])
 def get_prescriptions():
-    prescriptions = Prescription.query.all()
+    lang = request.args.get('lang', 'zh')
     result = []
+    if lang == 'en':
+        prescriptions = Prescription.query.all()
+    else:
+        prescriptions = ChinesePrescription.query.all()
     for p in prescriptions:
         result.append({
             "id": p.id,
@@ -16,7 +20,11 @@ def get_prescriptions():
 
 @prescription_dp.route('/<int:id>', methods=['GET'])
 def get_prescription(id):
-    prescription = Prescription.query.filter_by(id=id).first()
+    lang = request.args.get('lang', 'zh')
+    if lang == 'en':
+        prescription = Prescription.query.filter_by(id=id).first()
+    else:
+        prescription = ChinesePrescription.query.filter_by(id=id).first()
     if not prescription:
         return jsonify({'error': 'No prescription found'}), 404
     return jsonify({
@@ -29,11 +37,16 @@ def get_prescription(id):
 
 @prescription_dp.route('/search', methods=['GET'])
 def get_prescription_by_name():
+    lang = request.args.get('lang', 'zh')
     name = request.args.get('name', '').strip()  # 从查询参数获取 name
     if not name:
         return jsonify({'error': 'No name provided'}), 400
+
     try:
-        pres = Prescription.query.filter(Prescription.name.ilike(f'%{name}%')).all()
+        if lang == 'en':
+            pres = Prescription.query.filter(Prescription.name.ilike(f'%{name}%')).all()
+        else:
+            pres = ChinesePrescription.query.filter(ChinesePrescription.name.ilike(f'%{name}%')).all()
         result = [{"id": p.id, "name": p.name} for p in pres]
         return jsonify(result)
     except Exception as e:

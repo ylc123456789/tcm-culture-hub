@@ -1,14 +1,18 @@
 import json
 
 from flask import Blueprint, jsonify, request
-from database import db, Herb, Prescription
+from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb
 
 herb_dp = Blueprint('herb', __name__, url_prefix='/api/herbs')
 
 @herb_dp.route('/', methods=['GET'])
 def get_herbs():
-    herbs = Herb.query.all()
+    lang = request.args.get('lang', 'zh')
     result = []
+    if lang == 'en':
+        herbs = Herb.query.all()
+    else:
+        herbs = ChineseHerb.query.all()
     for herb in herbs:
         result.append({
             'id': herb.id,
@@ -19,10 +23,14 @@ def get_herbs():
 
 @herb_dp.route('/<string:category>', methods=['GET'])
 def get_herbs_by_category(category):
-    herbs = Herb.query.filter_by(category=category).all()
+    lang = request.args.get('lang', 'zh')
+    result = []
+    if lang == 'en':
+        herbs = Herb.query.filter_by(category=category).all()
+    else:
+        herbs = ChineseHerb.query.filter_by(category=category).all()
     if not herbs:
         return jsonify({'error': 'No herbs found with category {}'.format(category)})
-    result = []
     for herb in herbs:
         result.append({
             'id': herb.id,
@@ -33,7 +41,11 @@ def get_herbs_by_category(category):
 
 @herb_dp.route('/<int:id>', methods=['GET'])
 def get_herb(id):
-    herb = Herb.query.filter_by(id=id).first()
+    lang = request.args.get('lang', 'zh')
+    if lang == 'en':
+        herb = Herb.query.filter_by(id=id).first()
+    else:
+        herb = ChineseHerb.query.filter_by(id=id).first()
     if not herb:
         return jsonify({'error': 'No prescription found'}), 404
 
@@ -58,7 +70,11 @@ def get_herb(id):
 
 @herb_dp.route('/categories', methods=['GET'])
 def get_category():
-    herbs = Herb.query.all()
+    lang = request.args.get('lang', 'zh')
+    if lang == 'en':
+        herbs = Herb.query.all()
+    else:
+        herbs = ChineseHerb.query.all()
     categories = []
     for herb in herbs:
         if herb.category not in categories:
@@ -68,11 +84,15 @@ def get_category():
 
 @herb_dp.route('/search', methods=['GET'])
 def get_herb_by_name():
+    lang = request.args.get('lang', 'zh')
     name = request.args.get("name", "").strip()
     if not name:
         return jsonify({'error': 'No name provided'}), 400
     try:
-        herbs = Herb.query.filter(Herb.name.ilike(f'%{name}%')).all()
+        if lang == 'en':
+            herbs = Herb.query.filter(Herb.name.ilike(f'%{name}%')).all()
+        else:
+            herbs = ChineseHerb.query.filter(ChineseHerb.name.ilike(f'%{name}%')).all()
         result = [{"id": herb.id, "name": herb.name, "image": herb.image} for herb in herbs]
         return jsonify(result)
     except Exception as e:

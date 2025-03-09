@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask import jsonify
 import json
 import csv
+from fuzzywuzzy import fuzz
 
 # 创建数据库对象，但不初始化 Flask
 db = SQLAlchemy()
@@ -50,6 +51,16 @@ class Prescription(db.Model):
     def __repr__(self):
         return f"<Prescription {self.name, self.constitute, self.function}>"
 
+class ChinesePrescription(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, nullable=False)
+    constitute = db.Column(db.String, nullable=False)
+    action = db.Column(db.String, nullable=False)
+    indication = db.Column(db.String, nullable=False)
+    relate_herbs = db.Column(db.String, nullable=True) # 存储为 JSON 字符串
+    def __repr__(self):
+        return f"<Chinese Prescription {self.name, self.constitute, self.function}>"
+
 class Herb(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String, nullable=False)
@@ -64,11 +75,24 @@ class Herb(db.Model):
     def __repr__(self):
         return f"<Herb {self.name, self.category, self.origin}>"
 
+class ChineseHerb(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String, nullable=False)
+    category = db.Column(db.String, nullable=False)
+    origin = db.Column(db.String, nullable=False)
+    production_regions = db.Column(db.String, nullable=False)
+    properties = db.Column(db.String, nullable=False)
+    functions = db.Column(db.String, nullable=False)
+    image = db.Column(db.String, nullable=True)
+    relate_prescription = db.Column(db.String, nullable=False) # 存储为 JSON 字符串
+    classification = db.Column(db.String, nullable=True)
+    def __repr__(self):
+        return f"<Chinese Herb {self.name, self.category, self.origin}>"
+
 # 初始化数据库并插入默认数据
 def init_db(app):
     with app.app_context():
         db.create_all()
-
         # 避免重复插入
         if not User.query.first():
             default_users = [
@@ -121,7 +145,18 @@ def init_db(app):
                     pre = Prescription(name=row[0], constitute=row[1], action=row[2], indication=row[3])
                     db.session.add(pre)
                     db.session.commit()
-            print("默认处方数据已插入")
+            print("默认en处方数据已插入")
+
+        if not ChinesePrescription.query.first():
+            # 打开CSV文件
+            with open('chinese_herbs_data.csv', mode='r', newline='', encoding='utf-8') as file:
+                reader = csv.reader(file)
+                # 遍历每一行
+                for row in reader:
+                    pre = ChinesePrescription(name=row[0], constitute=row[1], action=row[2], indication=row[3])
+                    db.session.add(pre)
+                    db.session.commit()
+            print("默认ch处方数据已插入")
 
         if not Herb.query.first():
             with open('constitutes_data.csv', mode='r', newline='', encoding='utf-8') as file:
@@ -136,11 +171,34 @@ def init_db(app):
                         stander_name = row[0].strip().lower()
                         if stander_name in stander_result:
                             relate.append(prescription.id)
-                    if len(relate) == 0:
-                        print(row[0])
                     relate_json = json.dumps(relate)
                     herb = Herb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
                                 properties=row[4], functions=row[5], image=row[6], relate_prescription=relate_json)
                     db.session.add(herb)
                     db.session.commit()
-                print("默认药品已插入")
+                print("默认en药品已插入")
+
+        if not ChineseHerb.query.first():
+            with open('chinese_constitutes_data.csv', mode='r', newline='', encoding='utf-8') as file:
+                reader = csv.reader(file)
+                for row in reader:
+                    prescriptions = ChinesePrescription.query.all()
+                    relate = []
+                    for prescription in prescriptions:
+                        cons = prescription.constitute
+                        result = cons.split(';')
+                        stander_result = [item.strip().lower() for item in result]
+                        stander_name = row[0].strip().lower()
+                        # 模糊匹配
+                        for item in stander_result:
+                            # 使用 fuzz.ratio 计算相似度（0-100）
+                            similarity = fuzz.ratio(stander_name, item)
+                            if similarity >= 80:  # 设置相似度阈值（例如 80）
+                                relate.append(prescription.id)
+                                break  # 如果匹配成功，跳出循环
+                    relate_json = json.dumps(relate)
+                    herb = ChineseHerb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
+                                properties=row[4], functions=row[5], image=row[6], relate_prescription=relate_json)
+                    db.session.add(herb)
+                    db.session.commit()
+                print("默认ch药品已插入")
