@@ -52,7 +52,10 @@ def get_herb(id):
     relate_prescription_id = json.loads(herb.relate_prescription)
     relate_prescription_name = []
     for pid in relate_prescription_id:
-        pre = Prescription.query.filter_by(id=pid).first()
+        if lang == 'en':
+            pre = Prescription.query.filter_by(id=pid).first()
+        else:
+            pre = ChinesePrescription.query.filter_by(id=pid).first()
         relate_prescription_name.append(pre.name)
 
     return jsonify({
