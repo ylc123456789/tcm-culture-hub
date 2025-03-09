@@ -9,28 +9,35 @@ from fuzzywuzzy import fuzz
 db = SQLAlchemy()
 bcrypt = Bcrypt()
 
+
 # 定义模型
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(120), unique=True, nullable=False)
+
     def __repr__(self):
         return f"<User {self.username}>"
+
 
 class Marker(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     lat = db.Column(db.Float, nullable=False)
     lng = db.Column(db.Float, nullable=False)
     require_num = db.Column(db.Integer, nullable=False, default=0)
+
     def __repr__(self):
         return f"<Marker {self.lat, self.lng}>"
+
 
 class Area(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.String(80), unique=True, nullable=False)
     coordinates = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
+
     def __repr__(self):
         return f"<Area {self.type, self.coordinates}>"
+
 
 class Worker(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -38,8 +45,10 @@ class Worker(db.Model):
     lat = db.Column(db.Float, nullable=False)
     lng = db.Column(db.Float, nullable=False)
     status = db.Column(db.String(80), unique=True, nullable=False)
+
     def __repr__(self):
         return f"<Worker {self.name, self.state}>"
+
 
 class Prescription(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -47,9 +56,11 @@ class Prescription(db.Model):
     constitute = db.Column(db.String, nullable=False)
     action = db.Column(db.String, nullable=False)
     indication = db.Column(db.String, nullable=False)
-    relate_herbs = db.Column(db.String, nullable=True) # 存储为 JSON 字符串
+    relate_herbs = db.Column(db.String, nullable=True)  # 存储为 JSON 字符串
+
     def __repr__(self):
         return f"<Prescription {self.name, self.constitute, self.function}>"
+
 
 class ChinesePrescription(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -57,9 +68,11 @@ class ChinesePrescription(db.Model):
     constitute = db.Column(db.String, nullable=False)
     action = db.Column(db.String, nullable=False)
     indication = db.Column(db.String, nullable=False)
-    relate_herbs = db.Column(db.String, nullable=True) # 存储为 JSON 字符串
+    relate_herbs = db.Column(db.String, nullable=True)  # 存储为 JSON 字符串
+
     def __repr__(self):
         return f"<Chinese Prescription {self.name, self.constitute, self.function}>"
+
 
 class Herb(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -70,10 +83,12 @@ class Herb(db.Model):
     properties = db.Column(db.String, nullable=False)
     functions = db.Column(db.String, nullable=False)
     image = db.Column(db.String, nullable=True)
-    relate_prescription = db.Column(db.String, nullable=False) # 存储为 JSON 字符串
+    relate_prescription = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
     classification = db.Column(db.String, nullable=True)
+
     def __repr__(self):
         return f"<Herb {self.name, self.category, self.origin}>"
+
 
 class ChineseHerb(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -84,10 +99,12 @@ class ChineseHerb(db.Model):
     properties = db.Column(db.String, nullable=False)
     functions = db.Column(db.String, nullable=False)
     image = db.Column(db.String, nullable=True)
-    relate_prescription = db.Column(db.String, nullable=False) # 存储为 JSON 字符串
+    relate_prescription = db.Column(db.String, nullable=False)  # 存储为 JSON 字符串
     classification = db.Column(db.String, nullable=True)
+
     def __repr__(self):
         return f"<Chinese Herb {self.name, self.category, self.origin}>"
+
 
 # 初始化数据库并插入默认数据
 def init_db(app):
@@ -198,7 +215,8 @@ def init_db(app):
                                 break  # 如果匹配成功，跳出循环
                     relate_json = json.dumps(relate)
                     herb = ChineseHerb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
-                                properties=row[4], functions=row[5], image=row[6], relate_prescription=relate_json)
+                                       properties=row[4], functions=row[5], image=row[6],
+                                       relate_prescription=relate_json)
                     db.session.add(herb)
                     db.session.commit()
                 print("默认ch药品已插入")
