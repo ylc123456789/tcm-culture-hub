@@ -4,7 +4,7 @@
 
     <!-- 搜索模式切换按钮 -->
     <button @click="toggleSearchMode" class="toggle-mode-btn">
-      {{ isSearchMode ? "返回分类模式" : "进入搜索模式" }}
+      {{ isSearchMode ? $t('prescriptions.backToCategory') : $t('prescriptions.enterSearchMode') }}
     </button>
 
     <!-- 搜索模式 -->
@@ -52,6 +52,7 @@ export default {
   setup() {
     const route = useRoute();
     const prescriptions = ref([]);
+
     const isSearchMode = ref(false);
     const searchQuery = ref('');
     const searchResults = ref([]);
@@ -67,13 +68,10 @@ export default {
       await loadPrescriptions();
     });
 
-    // 页面加载时获取数据
-    onMounted(loadPrescriptions);
-
     // 切换搜索模式
     const toggleSearchMode = () => {
       isSearchMode.value = !isSearchMode.value;
-      searchQuery.value = ''; // 清空搜索框
+      searchQuery.value = '';
       searchResults.value = [];
       searchPerformed.value = false;
     };
@@ -81,9 +79,11 @@ export default {
     // 搜索方剂
     const searchPrescriptions = async () => {
       if (!searchQuery.value.trim()) return;
-      searchResults.value = await searchPrescriptionsByName(searchQuery.value);
+      searchResults.value = await searchPrescriptionsByName(searchQuery.value, route.params.lang);
       searchPerformed.value = true;
     };
+
+    onMounted(loadPrescriptions);
 
     return {
       prescriptions,

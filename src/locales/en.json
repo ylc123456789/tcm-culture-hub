@@ -13,7 +13,12 @@
   },
   "switch_language": "Switch to Chinese",
   "prescriptions": {
-    "title": "Prescription Encyclopedia"
+    "title": "Prescription Encyclopedia",
+    "searchPlaceholder": "Enter prescription name...",
+    "enterSearchMode": "Enter Search Mode",
+    "backToCategory": "Back to Category Mode",
+    "searchButton": "Search",
+    "noResults": "No prescription found"
   },
   "herbs": {
     "title": "Herb Encyclopedia",

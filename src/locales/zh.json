@@ -16,7 +16,9 @@
     "title": "药方百科",
     "searchPlaceholder": "请输入方剂名称...",
     "searchButton": "搜索",
-    "noResults": "未找到相关方剂"
+    "noResults": "未找到相关方剂",
+    "backToCategory": "返回分类模式",
+    "enterSearchMode" : "进入搜索模式"
   },
   "herbs": {
     "title": "药材百科",

@@ -35,10 +35,10 @@ export const getPrescriptionDetail = async (id, lang = 'zh') => {
 };
 
 
-export const searchPrescriptionsByName = async (query) => {
+export const searchPrescriptionsByName = async (query, lang) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/prescriptions/search`, {
-            params: { name: query }
+            params: { name: query, lang }
         });
         return response.data;
     } catch (error) {
