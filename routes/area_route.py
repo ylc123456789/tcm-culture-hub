@@ -40,22 +40,38 @@ def get_herb_area(id):
         ]
     area_str = herb.production_regions
 
-    # 构建正则表达式模式，匹配完整的省份名称（不区分大小写）
-    # 使用非捕获组 (?:...) 处理多词名称
-    pattern = r'\b(?:' + '|'.join(re.escape(province) for province in provinces) + r')\b'
-    matches = re.findall(pattern, area_str, flags=re.IGNORECASE)
+    if lang == 'en':
+        # 构建正则表达式模式，匹配完整的省份名称（不区分大小写）
+        # 使用非捕获组 (?:...) 处理多词名称
+        pattern = r'\b(?:' + '|'.join(re.escape(province) for province in provinces) + r')\b'
+        matches = re.findall(pattern, area_str, flags=re.IGNORECASE)
 
-    # 去重并保留原始大小写（根据实际需求调整）
-    unique_matches = []
-    seen = set()
-    result = {
-        "areas": []
-    }
-    for match in matches:
-        for province in provinces:
-            if province.lower() == match.lower() and province not in seen:
-                unique_matches.append(province)
-                seen.add(province)
+        # 去重并保留原始大小写（根据实际需求调整）
+        unique_matches = []
+        seen = set()
+        result = {
+            "areas": []
+        }
+        for match in matches:
+            for province in provinces:
+                if province.lower() == match.lower() and province not in seen:
+                    unique_matches.append(province)
+                    seen.add(province)
+    else:
+        # 构建正则表达式模式，匹配完整的中文省份名称
+        pattern = r'(' + '|'.join(re.escape(province) for province in provinces) + r')'
+        matches = re.findall(pattern, area_str)
+
+        # 去重并保留原始大小写（根据实际需求调整）
+        unique_matches = []
+        seen = set()
+        result = {
+            "areas": []
+        }
+        for match in matches:
+            if match not in seen:
+                unique_matches.append(match)
+                seen.add(match)
     if unique_matches:
         for province in unique_matches:
             boundary = ox.geocode_to_gdf(province)
