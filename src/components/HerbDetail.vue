@@ -4,7 +4,9 @@
 
     <!-- 语言为英语时显示中文名称 -->
     <p v-if="route.params.lang === 'en'" class="cn-name">
-      <strong>{{ $t('herb.cnName') }}：</strong> {{ herb.cnName || $t('herb.noData') }}
+      <strong>{{ $t('herb.cnName') }}：</strong>
+      {{ herb.cnName || $t('herb.noData') }}
+      <button @click="speakText" class="speak-button">🔊</button>
     </p>
 
     <img :src="herb.image" :alt="herb.name" class="herb-image" v-if="herb.image" />
@@ -62,7 +64,17 @@ export default {
 
     onMounted(loadHerbDetail);
 
-    return { herb, route };
+    // 朗读函数
+    const speakText = () => {
+      if (herb.value && herb.value.cnName) {
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = herb.value.cnName;
+        msg.lang = "zh-CN"; // 设置朗读语言为中文
+        window.speechSynthesis.speak(msg);
+      }
+    };
+
+    return { herb, route, speakText };
   }
 };
 </script>
@@ -78,9 +90,17 @@ export default {
   font-weight: bold;
   color: #d35400;
   margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+/* 朗读按钮样式 */
+.speak-button {
+  margin-left: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2em;
 }
 </style>
-
-
-
 
