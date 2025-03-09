@@ -4,7 +4,9 @@
 
     <!-- 语言为英语时显示中文名称 -->
     <p v-if="route.params.lang === 'en'" class="cn-name">
-      <strong>{{ $t('prescription.cnName') }}：</strong> {{ prescription.cnName || $t('prescription.noData') }}
+      <strong>{{ $t('prescription.cnName') }}：</strong>
+      {{ prescription.cnName || $t('prescription.noData') }}
+      <button @click="speakText" class="speak-button">🔊</button>
     </p>
 
     <p><strong>{{ $t('prescription.constitute') }}：</strong> {{ prescription.constitute || $t('prescription.noData') }}</p>
@@ -44,7 +46,17 @@ export default {
     // 页面加载时获取数据
     onMounted(loadPrescriptionDetail);
 
-    return { prescription, route };
+    // 朗读函数
+    const speakText = () => {
+      if (prescription.value && prescription.value.cnName) {
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = prescription.value.cnName;
+        msg.lang = "zh-CN"; // 设置为中文
+        window.speechSynthesis.speak(msg);
+      }
+    };
+
+    return { prescription, route, speakText };
   }
 };
 </script>
@@ -60,7 +72,16 @@ export default {
   font-weight: bold;
   color: #d35400;
   margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
+
+/* 朗读按钮样式 */
+.speak-button {
+  margin-left: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2em;
 }
 </style>
-
-
