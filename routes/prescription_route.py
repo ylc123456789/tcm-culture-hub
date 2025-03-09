@@ -37,17 +37,21 @@ def get_prescription(id):
 
 @prescription_dp.route('/search', methods=['GET'])
 def get_prescription_by_name():
-    lang = request.args.get('lang', 'zh')
-    name = request.args.get('name', '').strip()  # 从查询参数获取 name
+    name = request.args.get('name', '').strip()
+    lang = request.args.get('lang', 'zh')  # 默认中文
+
     if not name:
         return jsonify({'error': 'No name provided'}), 400
 
     try:
         if lang == 'en':
-            pres = Prescription.query.filter(Prescription.name.ilike(f'%{name}%')).all()
+            prescriptions = Prescription.query.filter(Prescription.name.ilike(f'%{name}%')).all()
+        elif lang == 'zh':
+            prescriptions = ChinesePrescription.query.filter(ChinesePrescription.name.ilike(f'%{name}%')).all()
         else:
-            pres = ChinesePrescription.query.filter(ChinesePrescription.name.ilike(f'%{name}%')).all()
-        result = [{"id": p.id, "name": p.name} for p in pres]
+            prescriptions = []  # 其他语言暂不支持
+
+        result = [{"id": p.id, "name": p.name} for p in prescriptions]
         return jsonify(result)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
