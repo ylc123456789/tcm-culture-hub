@@ -61,7 +61,7 @@ def get_herb(id):
     return jsonify({
         "id": herb.id,
         "name": herb.name,
-        'cnName': ChinesePrescription.query.filter_by(id=herb.id).first().name,
+        'cnName': ChineseHerb.query.filter_by(id=herb.id).first().name,
         "category": herb.category,
         "origin": herb.origin,
         "production_regions": herb.production_regions,
