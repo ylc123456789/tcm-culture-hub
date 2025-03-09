@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { getPrescriptionDetail } from '@/api/tcm/prewiki';
 import { useRoute } from 'vue-router';
 
@@ -25,10 +25,18 @@ export default {
     const prescription = ref(null);
     const route = useRoute();
 
-    onMounted(async () => {
-      // 传递当前语言到 API，确保后端返回正确语言数据
+    // 封装加载数据的方法
+    const loadPrescriptionDetail = async () => {
       prescription.value = await getPrescriptionDetail(route.params.id, route.params.lang);
+    };
+
+    // 监听语言变化，重新获取数据
+    watch(() => route.params.lang, async () => {
+      await loadPrescriptionDetail();
     });
+
+    // 页面加载时获取数据
+    onMounted(loadPrescriptionDetail);
 
     return { prescription, route };
   }

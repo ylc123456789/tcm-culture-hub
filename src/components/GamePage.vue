@@ -16,24 +16,26 @@
     <div v-if="currentMode === 'herb'" class="herb-game">
       <h2>{{ $t('game.selectHerb') }}</h2>
 
-      <!-- 分类导航栏 -->
+      <!-- 分类导航 -->
       <div class="categories">
         <button
             v-for="cat in categories"
             :key="cat"
             @click="selectCategory(cat)"
-            :class="{ active: cat === selectedCategory }">
+            :class="{ active: cat === selectedCategory }"
+        >
           {{ cat }}
         </button>
       </div>
 
-      <!-- 当前分类的药材列表 -->
+      <!-- 药材列表 -->
       <div class="herb-list">
         <button
             v-for="herb in herbs"
             :key="herb.id"
             :class="{ selected: selectedHerbs.includes(herb.id) }"
-            @click="toggleHerb(herb.id)">
+            @click="toggleHerb(herb.id)"
+        >
           {{ herb.name }}
         </button>
       </div>
@@ -53,7 +55,8 @@
             v-for="prescription in prescriptions"
             :key="prescription.id"
             :class="{ active: prescription.id === selectedPrescriptionId }"
-            @click="selectPrescription(prescription.id)">
+            @click="selectPrescription(prescription.id)"
+        >
           {{ prescription.name }}
         </button>
       </div>
@@ -61,13 +64,14 @@
       <div v-if="selectedPrescriptionId" class="prescription-herbs">
         <h3>{{ $t('game.selectPrescriptionHerbs') }}</h3>
 
-        <!-- 分类导航栏 -->
+        <!-- 分类导航 -->
         <div class="categories">
           <button
               v-for="cat in categories"
               :key="cat"
               @click="selectCategory(cat)"
-              :class="{ active: cat === selectedCategory }">
+              :class="{ active: cat === selectedCategory }"
+          >
             {{ cat }}
           </button>
         </div>
@@ -77,7 +81,8 @@
               v-for="herb in herbs"
               :key="herb.id"
               :class="{ selected: selectedPrescriptionHerbs.includes(herb.id) }"
-              @click="togglePrescriptionHerb(herb.id)">
+              @click="togglePrescriptionHerb(herb.id)"
+          >
             {{ herb.name }}
           </button>
         </div>
@@ -92,13 +97,10 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
-// 游戏相关 API
 import { getFuzzyPrescription, checkHerbSelection } from '@/api/tcm/gameApi';
-// 药材接口
 import { getHerbCategories, getHerbsByCategory } from '@/api/tcm/herbwiki';
-// 药方接口
 import { getPrescriptions, getPrescriptionDetail } from '@/api/tcm/prewiki';
 
 export default {
@@ -116,11 +118,14 @@ export default {
 
     const prescriptions = ref([]);
     const selectedPrescriptionId = ref(null);
-    const prescriptionDetail = ref(null);
     const selectedPrescriptionHerbs = ref([]);
     const prescriptionGameResult = ref(null);
 
-    const loadPrescriptions = async () => {
+    const loadGameData = async () => {
+      categories.value = await getHerbCategories(route.params.lang);
+      if (categories.value.length > 0) {
+        await selectCategory(categories.value[0]);
+      }
       prescriptions.value = await getPrescriptions(route.params.lang);
     };
 
@@ -129,12 +134,10 @@ export default {
       herbs.value = await getHerbsByCategory(category, route.params.lang);
     };
 
-    onMounted(async () => {
-      categories.value = await getHerbCategories(route.params.lang);
-      if (categories.value.length > 0) {
-        await selectCategory(categories.value[0]);
-      }
-      await loadPrescriptions();
+    onMounted(loadGameData);
+
+    watch(() => route.params.lang, async () => {
+      await loadGameData();
     });
 
     const switchMode = (mode) => {
@@ -142,15 +145,13 @@ export default {
       selectedHerbs.value = [];
       herbGameResult.value = null;
       selectedPrescriptionId.value = null;
-      prescriptionDetail.value = null;
       selectedPrescriptionHerbs.value = [];
       prescriptionGameResult.value = null;
     };
 
     const toggleHerb = (id) => {
-      const index = selectedHerbs.value.indexOf(id);
-      if (index >= 0) {
-        selectedHerbs.value.splice(index, 1);
+      if (selectedHerbs.value.includes(id)) {
+        selectedHerbs.value = selectedHerbs.value.filter(herbId => herbId !== id);
       } else {
         selectedHerbs.value.push(id);
       }
@@ -158,9 +159,10 @@ export default {
 
     const submitHerbGame = async () => {
       if (selectedHerbs.value.length === 0) {
-        alert('请选择至少一种药材');
+        alert("请选择至少一种药材");
         return;
       }
+      console.log("调用 getFuzzyPrescription，当前语言:", route.params.lang);
       const result = await getFuzzyPrescription(selectedHerbs.value, route.params.lang);
       herbGameResult.value = result.error ? result.error : JSON.stringify(result);
     };
@@ -169,13 +171,11 @@ export default {
       selectedPrescriptionId.value = id;
       selectedPrescriptionHerbs.value = [];
       prescriptionGameResult.value = null;
-      prescriptionDetail.value = await getPrescriptionDetail(id, route.params.lang);
     };
 
     const togglePrescriptionHerb = (id) => {
-      const index = selectedPrescriptionHerbs.value.indexOf(id);
-      if (index >= 0) {
-        selectedPrescriptionHerbs.value.splice(index, 1);
+      if (selectedPrescriptionHerbs.value.includes(id)) {
+        selectedPrescriptionHerbs.value = selectedPrescriptionHerbs.value.filter(herbId => herbId !== id);
       } else {
         selectedPrescriptionHerbs.value.push(id);
       }
@@ -183,13 +183,14 @@ export default {
 
     const submitPrescriptionGame = async () => {
       if (!selectedPrescriptionId.value) {
-        alert('请先选择一个药方');
+        alert("请先选择一个药方");
         return;
       }
       if (selectedPrescriptionHerbs.value.length === 0) {
-        alert('请选择至少一种药材');
+        alert("请选择至少一种药材");
         return;
       }
+      console.log("调用 checkHerbSelection，当前语言:", route.params.lang);
       const result = await checkHerbSelection(selectedPrescriptionId.value, selectedPrescriptionHerbs.value, route.params.lang);
       prescriptionGameResult.value = result.error ? result.error : JSON.stringify(result);
     };

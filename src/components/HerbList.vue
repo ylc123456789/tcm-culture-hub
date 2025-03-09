@@ -54,7 +54,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getHerbCategories, getHerbsByCategory, searchHerbsByName } from '@/api/tcm/herbwiki';
 
@@ -71,18 +71,23 @@ export default {
     const searchPerformed = ref(false);
 
     // 加载分类
-    onMounted(async () => {
-      categories.value = await getHerbCategories(route.params.lang); // 传入当前语言
+    const loadCategories = async () => {
+      categories.value = await getHerbCategories(route.params.lang);
       if (categories.value.length > 0) {
-        selectCategory(categories.value[0]);
+        await selectCategory(categories.value[0]);
       }
-    });
+    };
 
     // 选择分类并加载对应药材
     const selectCategory = async (category) => {
       selectedCategory.value = category;
       herbs.value = await getHerbsByCategory(category, route.params.lang);
     };
+
+    // 监听语言变化，重新加载数据
+    watch(() => route.params.lang, async () => {
+      await loadCategories();
+    });
 
     // 切换搜索模式
     const toggleSearchMode = () => {
@@ -99,6 +104,8 @@ export default {
       searchPerformed.value = true;
     };
 
+    onMounted(loadCategories);
+
     return {
       categories, selectedCategory, herbs, selectCategory,
       isSearchMode, toggleSearchMode,
@@ -108,6 +115,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 .herb-list {

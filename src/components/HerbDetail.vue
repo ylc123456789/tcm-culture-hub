@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { getHerbDetail } from '@/api/tcm/herbwiki';
 import { useRoute } from 'vue-router';
 import Map from '@/components/Map.vue';
@@ -44,15 +44,23 @@ export default {
     const herb = ref(null);
     const route = useRoute();
 
-    onMounted(async () => {
-      // 传递当前语言到 API，确保后端返回正确语言数据
+    // 获取药材详情
+    const loadHerbDetail = async () => {
       herb.value = await getHerbDetail(route.params.id, route.params.lang);
+    };
+
+    // 监听语言变化，重新加载数据
+    watch(() => route.params.lang, async () => {
+      await loadHerbDetail();
     });
+
+    onMounted(loadHerbDetail);
 
     return { herb, route };
   }
 };
 </script>
+
 
 <style scoped>
 .herb-detail {

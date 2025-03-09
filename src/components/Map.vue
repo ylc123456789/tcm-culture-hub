@@ -1,13 +1,18 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { fetchHerbArea } from '/src/api/Map/map.js'; // 获取药材产区数据的 API 方法
+import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+
+const route = useRoute();
+const { t } = useI18n();
 
 const errorMessage = ref('');
-const loading = ref(true);  // 控制加载状态
-
+const loading = ref(true); // 控制加载状态
 let map;
+let polygonLayers = [];
 
 // 通过 props 接收父组件传递的 herbId
 const props = defineProps({
@@ -17,51 +22,66 @@ const props = defineProps({
   }
 });
 
-onMounted(async () => {
-  // 初始化地图
-  map = L.map('herb-map').setView([39.8768, 116.4770], 5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(map);
+// 加载地图数据的方法
+const loadHerbArea = async () => {
+  loading.value = true;
+  errorMessage.value = '';
 
-  // 使用 props 中的 herbId 获取产区数据
-  const data = await fetchHerbArea(props.herbId);
-  console.log(data);
+  // 如果地图已初始化，则清除已有的多边形图层
+  polygonLayers.forEach(layer => map.removeLayer(layer));
+  polygonLayers = [];
 
-  // 检查数据是否有效并处理
+  // 请求 API，获取药材产区数据，传递当前语言
+  const data = await fetchHerbArea(props.herbId, route.params.lang);
+  console.log("获取的产区数据：", data);
+
   if (data && data.areas && data.areas.length > 0) {
-    console.log("in 1");
     data.areas.forEach(area => {
-      console.log("in 2");
-      // 绘制单一多边形
       const polygonLayer = L.polygon(area.coordinates, {
         color: 'blue',
         fillColor: 'blue',
         fillOpacity: 0.3,
       }).addTo(map);
+      polygonLayers.push(polygonLayer);
       map.fitBounds(polygonLayer.getBounds());
     });
-    loading.value = false;  // 数据加载完成，隐藏加载动画
+    errorMessage.value = '';
   } else {
-    errorMessage.value = '该药材没有产区数据或数据无效';
-    loading.value = false;
+    errorMessage.value = t('map.noData'); // 支持国际化
   }
+
+  loading.value = false;
+};
+
+// 组件挂载后初始化地图
+onMounted(() => {
+  map = L.map('herb-map').setView([39.8768, 116.4770], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+  }).addTo(map);
+
+  loadHerbArea();
+});
+
+// 监听 `route.params.lang`，当语言切换时重新加载地图数据
+watch(() => route.params.lang, async () => {
+  await loadHerbArea();
 });
 </script>
 
 <template>
   <div>
     <!-- 地图容器 -->
-    <div id="herb-map-container" style="position: relative;">
+    <div id="herb-map-container">
       <div v-if="loading" class="loading-overlay">
         <div class="loading-spinner"></div>
-        <p>加载中...</p>
+        <p>{{ $t('loading') }}</p>
       </div>
-      <div id="herb-map" style="height: 500px;"></div>
+      <div id="herb-map"></div>
     </div>
 
     <!-- 错误信息展示 -->
-    <div v-if="errorMessage" style="color: red; margin-top: 10px;">{{ errorMessage }}</div>
+    <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
   </div>
 </template>
 
@@ -86,6 +106,7 @@ onMounted(async () => {
   bottom: 0;
   background: rgba(255, 255, 255, 0.8);
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   z-index: 9999;
@@ -100,11 +121,16 @@ onMounted(async () => {
   animation: spin 1s linear infinite;
 }
 
+.error-message {
+  color: red;
+  text-align: center;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
 /* 旋转动画 */
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 </style>
-
-

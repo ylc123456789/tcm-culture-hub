@@ -6,9 +6,11 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     : '/api';
 
 // 获取所有药材分类
-export const getHerbCategories = async () => {
+export const getHerbCategories = async (lang = 'zh') => {
     try {
-        const response = await axios.get(`${API_BASE_URL}/herbs/categories`);
+        const response = await axios.get(`${API_BASE_URL}/herbs/categories`, {
+            params: { lang }  // 传递语言参数
+        });
         return response.data; // 例: ["根茎类", "叶类", "花类"]
     } catch (error) {
         console.error(`获取药材分类失败: ${error.message}`);
@@ -17,10 +19,16 @@ export const getHerbCategories = async () => {
 };
 
 // 获取某个分类下的药材（获取 id, name, image）
-export const getHerbsByCategory = async (category) => {
+export const getHerbsByCategory = async (category, lang = 'zh') => {
     try {
-        const response = await axios.get(`${API_BASE_URL}/herbs/${category}`); // 直接请求 /api/herbs/<category>
-        return response.data.map(h => ({ id: h.id, name: h.name, image: h.image })); // 包括 image
+        const response = await axios.get(`${API_BASE_URL}/herbs/${category}`, {
+            params: { lang }  // 传递语言参数
+        });
+        return response.data.map(h => ({
+            id: h.id,
+            name: h.name,  // API 返回不同语言的 name
+            image: h.image
+        }));
     } catch (error) {
         console.error(`获取药材列表失败: ${error.message}`);
         return [];
@@ -28,9 +36,11 @@ export const getHerbsByCategory = async (category) => {
 };
 
 // 获取单个药材详情（完整数据）
-export const getHerbDetail = async (id) => {
+export const getHerbDetail = async (id, lang = 'zh') => {
     try {
-        const response = await axios.get(`${API_BASE_URL}/herbs/${id}`);
+        const response = await axios.get(`${API_BASE_URL}/herbs/${id}`, {
+            params: { lang }  // 传递语言参数
+        });
         return response.data;
     } catch (error) {
         console.error(`获取药材详情失败: ${error.message}`);
@@ -39,12 +49,16 @@ export const getHerbDetail = async (id) => {
 };
 
 // 搜索药材（根据名称模糊匹配）
-export const searchHerbsByName = async (query) => {
+export const searchHerbsByName = async (query, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/search`, {
-            params: { name: query }
+            params: { name: query, lang }  // 传递语言参数
         });
-        return response.data.map(h => ({ id: h.id, name: h.name, image: h.image }));
+        return response.data.map(h => ({
+            id: h.id,
+            name: h.name,  // API 返回不同语言的 name
+            image: h.image
+        }));
     } catch (error) {
         console.error(`搜索药材失败: ${error.message}`);
         return [];

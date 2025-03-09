@@ -64,5 +64,8 @@
   "dashboard": {
     "welcome": "欢迎来到管理系统",
     "logout": "退出登录"
+  },
+  "map": {
+    "noData": "该药材没有产区数据或数据无效"
   }
 }

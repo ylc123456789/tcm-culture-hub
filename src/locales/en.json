@@ -64,5 +64,8 @@
   "dashboard": {
     "welcome": "Welcome to the Admin Dashboard",
     "logout": "Logout"
+  },
+  "map": {
+    "noData": "No region data available for this herb."
   }
 }
