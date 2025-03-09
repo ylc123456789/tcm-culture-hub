@@ -1,21 +1,28 @@
 import json
 
 from flask import Blueprint, jsonify, request
-from database import db, Prescription, Herb
+from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription
 
 tcm_dp = Blueprint('tcm_dp', __name__, url_prefix='/api/tcm')
 
 @tcm_dp.route('/getFuzzyPrescription', methods=['POST'])
 def getFuzzyPrescription():
+    lang = request.args.get('lang', 'zh')
     data = request.get_json()
     herbs_id = data.get('herbs', [])
     prescriptions_id = []
     result = []
     for hid in herbs_id:
-        herb = Herb.query.filter_by(id=hid).first()
+        if lang == 'en':
+            herb = Herb.query.filter_by(id=hid).first()
+        else:
+            herb = ChineseHerb.query.filter_by(id=hid).first()
         pre_ids = json.loads(herb.relate_prescription)
         for pid in pre_ids:
-            p = Prescription.query.filter_by(id=pid).first()
+            if lang == 'en':
+                p = Prescription.query.filter_by(id=pid).first()
+            else:
+                p = ChinesePrescription.query.filter_by(id=pid).first()
             pid = p.id
             pName = p.name
             if pid not in prescriptions_id:
@@ -28,10 +35,14 @@ def getFuzzyPrescription():
 
 @tcm_dp.route('/checkHerbSelection', methods=['POST'])
 def checkHerbSelection():
+    lang = request.args.get('lang', 'zh')
     data = request.get_json()  # 获取请求体
     prescription_id = data.get('prescriptionId')  # 获取药方 ID
     selected_herbs = data.get('selectedHerbs', [])  # 获取用户选择的药材 ID 数组
-    prescription = Prescription.query.filter_by(id=prescription_id).first()
+    if lang == 'en':
+        prescription = Prescription.query.filter_by(id=prescription_id).first()
+    else:
+        prescription = ChinesePrescription.query.filter_by(id=prescription_id).first()
     cons = prescription.constitute
     cons_array = cons.split(';')
     stander_cons = []
@@ -39,9 +50,14 @@ def checkHerbSelection():
         if constitute.startswith(" "):
             c = constitute[1:]
             stander_cons.append(c)
+        else:
+            stander_cons.append(constitute)
     herbs_name = []
     for hid in selected_herbs:
-        herb = Herb.query.filter_by(id=hid).first()
+        if lang == 'en':
+            herb = Herb.query.filter_by(id=hid).first()
+        else:
+            herb = ChineseHerb.query.filter_by(id=hid).first()
         hName = herb.name
         if hName not in herbs_name:
             herbs_name.append(hName)

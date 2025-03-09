@@ -1,5 +1,5 @@
-from flask import Blueprint, jsonify
-from database import db, Area, Herb
+from flask import Blueprint, jsonify, request
+from database import db, Area, Herb, ChineseHerb
 import json
 import re
 import osmnx as ox
@@ -22,14 +22,23 @@ def get_areas():
 
 @area_bp.route('/herb/<int:id>', methods=['GET'])
 def get_herb_area(id):
-    herb = Herb.query.filter_by(id=id).first()
+    lang = request.args.get('lang', 'zh')
+    if lang == 'en':
+        herb = Herb.query.filter_by(id=id).first()
+        provinces = [
+            'Anhui', 'Beijing', 'Chongqing', 'Fujian', 'Gansu', 'Guangdong', 'Guangxi', 'Guizhou', 'Hainan', 'Hebei',
+            'Heilongjiang', 'Henan', 'Hong Kong', 'Hubei', 'Hunan', 'Inner Mongolia', 'Jiangsu', 'Jiangxi', 'Jilin',
+            'Liaoning', 'Macau', 'Ningxia', 'Qinghai', 'Shaanxi', 'Shandong', 'Shanghai', 'Shanxi', 'Sichuan',
+            'Tianjin', 'Tibet', 'Xinjiang', 'Yunnan', 'Zhejiang'
+        ]
+    else:
+        herb = ChineseHerb.query.filter_by(id=id).first()
+        provinces = [
+            '安徽', '北京', '重庆', '福建', '甘肃', '广东', '广西', '贵州', '海南', '河北', '黑龙江', '河南', '香港', '湖北', '湖南',
+            '内蒙古', '江苏', '江西', '吉林', '辽宁', '澳门', '宁夏', '青海', '陕西', '山东', '上海', '山西', '四川', '天津', '台湾',
+            '新疆', '云南', '浙江'
+        ]
     area_str = herb.production_regions
-    provinces = [
-        'Anhui', 'Beijing', 'Chongqing', 'Fujian', 'Gansu', 'Guangdong', 'Guangxi', 'Guizhou', 'Hainan', 'Hebei',
-        'Heilongjiang', 'Henan', 'Hong Kong', 'Hubei', 'Hunan', 'Inner Mongolia', 'Jiangsu', 'Jiangxi', 'Jilin',
-        'Liaoning', 'Macau', 'Ningxia', 'Qinghai', 'Shaanxi', 'Shandong', 'Shanghai', 'Shanxi', 'Sichuan', 'Tianjin',
-        'Tibet', 'Xinjiang', 'Yunnan', 'Zhejiang'
-    ]
 
     # 构建正则表达式模式，匹配完整的省份名称（不区分大小写）
     # 使用非捕获组 (?:...) 处理多词名称
