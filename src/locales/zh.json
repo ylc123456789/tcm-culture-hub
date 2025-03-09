@@ -13,7 +13,10 @@
   },
   "switch_language": "切换到英文",
   "prescriptions": {
-    "title": "药方百科"
+    "title": "药方百科",
+    "searchPlaceholder": "请输入方剂名称...",
+    "searchButton": "搜索",
+    "noResults": "未找到相关方剂"
   },
   "herbs": {
     "title": "药材百科",

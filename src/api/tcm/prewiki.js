@@ -35,13 +35,14 @@ export const getPrescriptionDetail = async (id, lang = 'zh') => {
 };
 
 
-// // 搜索药方（可选）
-// export const searchPrescriptions = async (query) => {
-//     try {
-//         const response = await axios.get(`${API_BASE_URL}/prescriptions`, { params: { search: query } });
-//         return response.data;
-//     } catch (error) {
-//         console.error(`搜索药方失败: ${error.message}`);
-//         return [];
-//     }
-// };
+export const searchPrescriptionsByName = async (query) => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/prescriptions/search`, {
+            params: { name: query }
+        });
+        return response.data;
+    } catch (error) {
+        console.error(`搜索方剂失败: ${error.message}`);
+        return [];
+    }
+};
