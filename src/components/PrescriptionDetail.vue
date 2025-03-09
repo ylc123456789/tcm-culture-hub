@@ -1,12 +1,18 @@
 <template>
   <div class="prescription-detail" v-if="prescription">
     <h1>{{ prescription.name }}</h1>
-    <p><strong>{{ $t('prescription.constitute') }}：</strong> {{ prescription.constitute }}</p>
-    <p><strong>{{ $t('prescription.action') }}：</strong> {{ prescription.action }}</p>
-    <p><strong>{{ $t('prescription.indication') }}：</strong> {{ prescription.indication }}</p>
+
+    <!-- 语言为英语时显示中文名称 -->
+    <p v-if="route.params.lang === 'en'" class="cn-name">
+      <strong>{{ $t('prescription.cnName') }}：</strong> {{ prescription.cnName || $t('prescription.noData') }}
+    </p>
+
+    <p><strong>{{ $t('prescription.constitute') }}：</strong> {{ prescription.constitute || $t('prescription.noData') }}</p>
+    <p><strong>{{ $t('prescription.action') }}：</strong> {{ prescription.action || $t('prescription.noData') }}</p>
+    <p><strong>{{ $t('prescription.indication') }}：</strong> {{ prescription.indication || $t('prescription.noData') }}</p>
 
     <!-- 返回列表的按钮，确保带上 :lang -->
-    <router-link :to="`/${$route.params.lang}/prescriptions`">
+    <router-link :to="`/${route.params.lang}/prescriptions`">
       {{ $t('prescription.backToList') }}
     </router-link>
   </div>
@@ -25,7 +31,7 @@ export default {
     const prescription = ref(null);
     const route = useRoute();
 
-    // 封装加载数据的方法
+    // 获取药方详情
     const loadPrescriptionDetail = async () => {
       prescription.value = await getPrescriptionDetail(route.params.id, route.params.lang);
     };
@@ -47,5 +53,14 @@ export default {
 .prescription-detail {
   padding: 20px;
 }
+
+/* 仅在英文模式下显示的中文名称样式 */
+.cn-name {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #d35400;
+  margin-bottom: 10px;
+}
 </style>
+
 

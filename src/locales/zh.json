@@ -38,9 +38,11 @@
     "related_prescriptions": "相关药方",
     "classification": "性味分类",
     "noData": "暂无数据",
-    "backToList": "返回药材列表"
+    "backToList": "返回药材列表",
+    "cnName": "中文名"
   },
   "prescription": {
+    "cnName": "中文名",
     "constitute": "组成",
     "action": "功效",
     "indication": "适应症",

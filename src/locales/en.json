@@ -38,9 +38,11 @@
     "related_prescriptions": "Related Prescriptions",
     "classification": "Classification",
     "noData": "No data available",
-    "backToList": "Back to Herbs List"
+    "backToList": "Back to Herbs List",
+    "cnName": "Chinese Name"
   },
   "prescription": {
+    "cnName": "Chinese Name",
     "constitute": "Composition",
     "action": "Effects",
     "indication": "Indications",
