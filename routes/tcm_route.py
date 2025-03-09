@@ -5,12 +5,13 @@ from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription
 
 tcm_dp = Blueprint('tcm_dp', __name__, url_prefix='/api/tcm')
 
-@tcm_dp.route('/getFuzzyPrescription', methods=['GET'])
+@tcm_dp.route('/getFuzzyPrescription', methods=['POST'])
 def getFuzzyPrescription():
-    lang = request.args.get('lang', 'zh')
-    herbs_id = request.args.get('herbs')
-    # data = request.get_json()
-    # herbs_id = data.get('herbs', [])
+    # lang = request.args.get('lang', 'zh')
+    # herbs_id = request.args.get('herbs')
+    data = request.get_json()
+    herbs_id = data.get('herbs', [])
+    lang = data.get('lang')
     prescriptions_id = []
     result = []
     for hid in herbs_id:
@@ -34,14 +35,15 @@ def getFuzzyPrescription():
                 })
     return jsonify(result)
 
-@tcm_dp.route('/checkHerbSelection', methods=['GET'])
+@tcm_dp.route('/checkHerbSelection', methods=['POST'])
 def checkHerbSelection():
-    lang = request.args.get('lang', 'zh')
-    prescription_id = request.args.get('prescriptionId')
-    selected_herbs = request.args.get('selectedHerbs')
-    # data = request.get_json()  # 获取请求体
-    # prescription_id = data.get('prescriptionId')  # 获取药方 ID
-    # selected_herbs = data.get('selectedHerbs', [])  # 获取用户选择的药材 ID 数组
+    # lang = request.args.get('lang', 'zh')
+    # prescription_id = request.args.get('prescriptionId')
+    # selected_herbs = request.args.get('selectedHerbs')
+    data = request.get_json()  # 获取请求体
+    lang = data.get('lang')
+    prescription_id = data.get('prescriptionId')  # 获取药方 ID
+    selected_herbs = data.get('selectedHerbs', [])  # 获取用户选择的药材 ID 数组
     if lang == 'en':
         prescription = Prescription.query.filter_by(id=prescription_id).first()
     else:
