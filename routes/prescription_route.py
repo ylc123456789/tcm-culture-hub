@@ -30,6 +30,7 @@ def get_prescription(id):
     return jsonify({
         "id": prescription.id,
         "name": prescription.name,
+        "cnName": ChinesePrescription.query.filter_by(id=prescription.id).first().name,
         "constitute": prescription.constitute,
         "action": prescription.action,
         "indication": prescription.indication,
