@@ -136,8 +136,17 @@ export default {
 
     onMounted(loadGameData);
 
+    // 当切换语言时，重新加载数据并重新提交已有选择
     watch(() => route.params.lang, async () => {
       await loadGameData();
+      // 如果 herb 模式下已提交且有选择，则重新请求 herb 游戏结果
+      if (herbGameResult.value && selectedHerbs.value.length > 0) {
+        await submitHerbGame();
+      }
+      // 如果 prescription 模式下已提交且有选择，则重新请求 prescription 游戏结果
+      if (prescriptionGameResult.value && selectedPrescriptionId.value && selectedPrescriptionHerbs.value.length > 0) {
+        await submitPrescriptionGame();
+      }
     });
 
     const switchMode = (mode) => {
@@ -290,5 +299,3 @@ export default {
   font-weight: bold;
 }
 </style>
-
-
