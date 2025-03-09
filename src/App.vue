@@ -2,51 +2,60 @@
   <header>
     <div class="navbar">
       <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="100" height="100" />
-      <h1>中药教育平台</h1>
+      <h1>{{ $t('title') }}</h1>
       <nav>
-        <button @click="navigateTo('Home')">首页</button>
-        <button @click="navigateTo('NewPage')">新页面</button>
-        <button @click="navigateTo('PrescriptionList')">药方百科</button>
-        <button @click="navigateTo('HerbList')">药材百科</button>
-        <button @click="navigateTo('GamePage')">小游戏</button> <!-- 新增按钮 -->
+        <button @click="navigateTo('Home')">{{ $t('nav.home') }}</button>
+        <button @click="navigateTo('NewPage')">{{ $t('nav.newPage') }}</button>
+        <button @click="navigateTo('PrescriptionList')">{{ $t('nav.prescriptions') }}</button>
+        <button @click="navigateTo('HerbList')">{{ $t('nav.herbs') }}</button>
+        <button @click="navigateTo('GamePage')">{{ $t('nav.game') }}</button>
 
-        <!-- 未登录时显示 登录 和 注册 按钮 -->
-        <button v-if="!authStore.token" @click="navigateTo('Login')">登录</button>
-        <button v-if="!authStore.token" @click="navigateTo('Register')">注册</button>
+        <button v-if="!authStore.token" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
+        <button v-if="!authStore.token" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>
 
-        <!-- 已登录时显示 Dashboard 和 退出 按钮 -->
-        <button v-if="authStore.token" @click="navigateTo('Dashboard')">管理系统</button>
-        <button v-if="authStore.token" @click="handleLogout">退出</button>
+        <button v-if="authStore.token" @click="navigateTo('Dashboard')">{{ $t('nav.dashboard') }}</button>
+        <button v-if="authStore.token" @click="handleLogout">{{ $t('nav.logout') }}</button>
+
+        <!-- 语言切换 -->
+        <button @click="switchLanguage">{{ $t('switch_language') }}</button>
       </nav>
     </div>
   </header>
 
   <main>
-    <!-- 路由视图，用来展示当前路由对应的组件 -->
     <router-view></router-view>
   </main>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/authStore';
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
+import { useI18n } from 'vue-i18n'
 
-const router = useRouter();
-const authStore = useAuthStore();
+const router = useRouter()
+const route = useRoute()
+const authStore = useAuthStore()
+const { locale } = useI18n()
 
 const navigateTo = (pageName) => {
-  router.push({ name: pageName });
-};
+  router.push({ name: pageName, params: { lang: locale.value } })
+}
 
 // 退出登录
 const handleLogout = () => {
-  authStore.logout();
-  router.push('/login');
-};
+  authStore.logout()
+  router.push(`/${locale.value}/login`)
+}
+
+// 切换语言
+const switchLanguage = () => {
+  const newLang = locale.value === 'zh' ? 'en' : 'zh'
+  locale.value = newLang
+  router.push({ path: `/${newLang}${route.path.substring(3)}` }) // 保持当前路径，但切换语言
+}
 </script>
 
 <style scoped>
-/* 确保 header 只是一个顶部导航栏 */
 header {
   background-color: #2a2f2a;
   padding: 15px;
@@ -64,7 +73,6 @@ header {
   z-index: 1000;
 }
 
-/* 让页面内容正常显示，不被 header 挡住 */
 main {
   padding: 80px 20px;
   display: flex;
@@ -73,7 +81,6 @@ main {
   flex-direction: column;
 }
 
-/* 调整导航栏内的布局 */
 .navbar {
   display: flex;
   align-items: center;
@@ -103,10 +110,3 @@ button:hover {
   background-color: #ddd;
 }
 </style>
-
-
-
-
-
-
-

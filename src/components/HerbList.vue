@@ -1,29 +1,31 @@
 <template>
   <div class="herb-list">
-    <h1>药材百科</h1>
+    <h1>{{ $t('herbs.title') }}</h1>
+
     <!-- 搜索模式切换按钮 -->
     <button @click="toggleSearchMode" class="toggle-mode-btn">
-      {{ isSearchMode ? "返回分类模式" : "进入搜索模式" }}
+      {{ isSearchMode ? $t('herbs.backToCategory') : $t('herbs.enterSearchMode') }}
     </button>
+
     <!-- 搜索模式 -->
     <div v-if="isSearchMode" class="search-mode">
       <input
           type="text"
           v-model="searchQuery"
-          placeholder="请输入药材名称..."
+          :placeholder="$t('herbs.searchPlaceholder')"
           class="search-input"
       />
-      <button @click="searchHerbs" class="search-btn">搜索</button>
+      <button @click="searchHerbs" class="search-btn">{{ $t('herbs.search') }}</button>
 
       <!-- 搜索结果 -->
       <ul v-if="searchResults.length > 0">
         <li v-for="herb in searchResults" :key="herb.id" class="herb-item">
-          <router-link :to="`/herbs/${herb.id}`">
+          <router-link :to="`/${$route.params.lang}/herbs/${herb.id}`">
             {{ herb.name }}
           </router-link>
         </li>
       </ul>
-      <p v-else-if="searchPerformed">未找到相关药材</p>
+      <p v-else-if="searchPerformed">{{ $t('herbs.noResults') }}</p>
     </div>
 
     <div v-else>
@@ -41,7 +43,7 @@
       <!-- 当前分类的药材列表 -->
       <ul>
         <li v-for="herb in herbs" :key="herb.id" class="herb-item">
-          <router-link :to="`/herbs/${herb.id}`">
+          <router-link :to="`/${$route.params.lang}/herbs/${herb.id}`">
             {{ herb.name }}
           </router-link>
         </li>
@@ -53,37 +55,39 @@
 
 <script>
 import { ref, onMounted } from 'vue';
-import { getHerbCategories, getHerbsByCategory, searchHerbsByName } from '@/api/tcm/herbwiki'; // 引入 API 逻辑
+import { useRoute } from 'vue-router';
+import { getHerbCategories, getHerbsByCategory, searchHerbsByName } from '@/api/tcm/herbwiki';
 
 export default {
   setup() {
+    const route = useRoute();
     const categories = ref([]);
     const selectedCategory = ref('');
     const herbs = ref([]);
 
-    const isSearchMode = ref(false); // 是否处于搜索模式
-    const searchQuery = ref(''); // 搜索输入框的值
-    const searchResults = ref([]); // 搜索结果
-    const searchPerformed = ref(false); // 是否进行了搜索
+    const isSearchMode = ref(false);
+    const searchQuery = ref('');
+    const searchResults = ref([]);
+    const searchPerformed = ref(false);
 
     // 加载分类
     onMounted(async () => {
-      categories.value = await getHerbCategories();
+      categories.value = await getHerbCategories(route.params.lang); // 传入当前语言
       if (categories.value.length > 0) {
-        selectCategory(categories.value[0]); // 默认选择第一个分类
+        selectCategory(categories.value[0]);
       }
     });
 
     // 选择分类并加载对应药材
     const selectCategory = async (category) => {
       selectedCategory.value = category;
-      herbs.value = await getHerbsByCategory(category);
+      herbs.value = await getHerbsByCategory(category, route.params.lang);
     };
 
     // 切换搜索模式
     const toggleSearchMode = () => {
       isSearchMode.value = !isSearchMode.value;
-      searchQuery.value = ''; // 清空搜索框
+      searchQuery.value = '';
       searchResults.value = [];
       searchPerformed.value = false;
     };
@@ -91,14 +95,15 @@ export default {
     // 执行搜索
     const searchHerbs = async () => {
       if (!searchQuery.value.trim()) return;
-      searchResults.value = await searchHerbsByName(searchQuery.value);
-      searchPerformed.value = true; // 标记已进行搜索
+      searchResults.value = await searchHerbsByName(searchQuery.value, route.params.lang);
+      searchPerformed.value = true;
     };
 
     return {
       categories, selectedCategory, herbs, selectCategory,
       isSearchMode, toggleSearchMode,
-      searchQuery, searchResults, searchPerformed, searchHerbs
+      searchQuery, searchResults, searchPerformed, searchHerbs,
+      route
     };
   }
 };

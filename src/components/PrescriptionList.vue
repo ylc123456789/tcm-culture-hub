@@ -1,9 +1,9 @@
 <template>
   <div class="prescription-list">
-    <h1>药方百科</h1>
+    <h1>{{ $t('prescriptions.title') }}</h1>
     <ul>
       <li v-for="prescription in prescriptions" :key="prescription.id">
-        <router-link :to="`/prescriptions/${prescription.id}`">
+        <router-link :to="`/${$route.params.lang}/prescriptions/${prescription.id}`">
           {{ prescription.name }}
         </router-link>
       </li>
@@ -13,17 +13,19 @@
 
 <script>
 import { ref, onMounted } from 'vue';
-import { getPrescriptions } from '@/api/tcm/prewiki'; // 更新引入路径
+import { useRoute } from 'vue-router';
+import { getPrescriptions } from '@/api/tcm/prewiki'; // API 逻辑
 
 export default {
   setup() {
+    const route = useRoute();
     const prescriptions = ref([]);
 
     onMounted(async () => {
-      prescriptions.value = await getPrescriptions(); // 只获取 id 和 name
+      prescriptions.value = await getPrescriptions(route.params.lang); // 传入当前语言
     });
 
-    return { prescriptions };
+    return { prescriptions, route };
   }
 };
 </script>

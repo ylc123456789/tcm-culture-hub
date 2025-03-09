@@ -1,18 +1,19 @@
 <template>
   <div>
-    <h2>欢迎来到管理系统</h2>
+    <h2>{{ $t('dashboard.welcome') }}</h2>
     <p>{{ authStore.user }}</p>
-    <button @click="handleLogout">退出登录</button>
+    <button @click="handleLogout">{{ $t('dashboard.logout') }}</button>
   </div>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { onMounted } from 'vue';
 
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 
 onMounted(() => {
   authStore.fetchProfile(); // 加载用户信息
@@ -20,6 +21,7 @@ onMounted(() => {
 
 const handleLogout = () => {
   authStore.logout();
-  router.push('/login');
+  router.push(`/${route.params.lang}/login`);
 };
 </script>
+

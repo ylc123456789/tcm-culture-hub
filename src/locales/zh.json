@@ -1,0 +1,68 @@
+{
+  "title": "中药教育平台",
+  "nav": {
+    "home": "首页",
+    "newPage": "新页面",
+    "prescriptions": "药方百科",
+    "herbs": "药材百科",
+    "game": "小游戏",
+    "login": "登录",
+    "register": "注册",
+    "dashboard": "管理系统",
+    "logout": "退出"
+  },
+  "switch_language": "切换到英文",
+  "prescriptions": {
+    "title": "药方百科"
+  },
+  "herbs": {
+    "title": "药材百科",
+    "enterSearchMode": "进入搜索模式",
+    "backToCategory": "返回分类模式",
+    "searchPlaceholder": "请输入药材名称...",
+    "search": "搜索",
+    "noResults": "未找到相关药材"
+  },
+  "loading": "加载中...",
+  "herb": {
+    "category": "分类",
+    "origin": "原材料",
+    "production_regions": "产地",
+    "properties": "性味",
+    "functions": "功效",
+    "related_prescriptions": "相关药方",
+    "classification": "性味分类",
+    "noData": "暂无数据",
+    "backToList": "返回药材列表"
+  },
+  "prescription": {
+    "constitute": "组成",
+    "action": "功效",
+    "indication": "适应症",
+    "backToList": "返回药方列表"
+  },
+  "game": {
+    "title": "中药小游戏",
+    "herbMode": "药材选择模式",
+    "prescriptionMode": "药方选择模式",
+    "selectHerb": "请选择药材",
+    "selectPrescription": "请选择一个药方",
+    "selectPrescriptionHerbs": "请按照药方要求选择药材",
+    "submit": "提交选择",
+    "result": "结果"
+  },
+  "auth": {
+    "login": "登录",
+    "register": "注册",
+    "username": "用户名",
+    "password": "密码",
+    "confirmPassword": "确认密码",
+    "passwordMismatch": "两次输入的密码不一致",
+    "noAccount": "没有账号？",
+    "haveAccount": "已有账号？"
+  },
+  "dashboard": {
+    "welcome": "欢迎来到管理系统",
+    "logout": "退出登录"
+  }
+}

@@ -1,23 +1,27 @@
 <template>
   <div class="register-container">
     <div class="register-box">
-      <h2>注册</h2>
+      <h2>{{ $t('auth.register') }}</h2>
       <form @submit.prevent="handleRegister">
-        <input v-model="username" type="text" placeholder="用户名" required />
-        <input v-model="password" type="password" placeholder="密码" required />
-        <input v-model="confirmPassword" type="password" placeholder="确认密码" required />
+        <input v-model="username" type="text" :placeholder="$t('auth.username')" required />
+        <input v-model="password" type="password" :placeholder="$t('auth.password')" required />
+        <input v-model="confirmPassword" type="password" :placeholder="$t('auth.confirmPassword')" required />
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-        <button type="submit">注册</button>
+        <button type="submit">{{ $t('auth.register') }}</button>
       </form>
-      <p>已有账号？<router-link to="/login">登录</router-link></p>
+      <p>
+        {{ $t('auth.haveAccount') }}
+        <router-link :to="`/${$route.params.lang}/login`">{{ $t('auth.login') }}</router-link>
+      </p>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
+import { useI18n } from 'vue-i18n';
 
 const username = ref('');
 const password = ref('');
@@ -25,16 +29,18 @@ const confirmPassword = ref('');
 const errorMessage = ref('');
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
+const { t } = useI18n();
 
 const handleRegister = async () => {
   if (password.value !== confirmPassword.value) {
-    errorMessage.value = '两次输入的密码不一致';
+    errorMessage.value = t('auth.passwordMismatch');
     return;
   }
 
   errorMessage.value = ''; // 清除错误信息
   await authStore.registerUser(username.value, password.value);
-  router.push('/login'); // 注册成功后跳转
+  router.push(`/${route.params.lang}/login`);
 };
 </script>
 

@@ -1,31 +1,35 @@
 <template>
   <div class="login-container">
     <div class="login-box">
-      <h2>登录</h2>
+      <h2>{{ $t('auth.login') }}</h2>
       <form @submit.prevent="handleLogin">
-        <input v-model="username" type="text" placeholder="用户名" required />
-        <input v-model="password" type="password" placeholder="密码" required />
-        <button type="submit">登录</button>
+        <input v-model="username" type="text" :placeholder="$t('auth.username')" required />
+        <input v-model="password" type="password" :placeholder="$t('auth.password')" required />
+        <button type="submit">{{ $t('auth.login') }}</button>
       </form>
-      <p>没有账号？<router-link to="/register">注册</router-link></p>
+      <p>
+        {{ $t('auth.noAccount') }}
+        <router-link :to="`/${$route.params.lang}/register`">{{ $t('auth.register') }}</router-link>
+      </p>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 
 const username = ref('');
 const password = ref('');
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 
 const handleLogin = async () => {
   await authStore.loginUser(username.value, password.value);
   if (authStore.token) {
-    router.push('/dashboard'); // 登录成功后跳转
+    router.push(`/${route.params.lang}/dashboard`);
   }
 };
 </script>

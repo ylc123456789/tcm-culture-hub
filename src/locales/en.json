@@ -1,0 +1,68 @@
+{
+  "title": "Chinese Medicine Education",
+  "nav": {
+    "home": "Home",
+    "newPage": "New Page",
+    "prescriptions": "Prescription List",
+    "herbs": "Herb Encyclopedia",
+    "game": "Mini Game",
+    "login": "Login",
+    "register": "Register",
+    "dashboard": "Dashboard",
+    "logout": "Logout"
+  },
+  "switch_language": "Switch to Chinese",
+  "prescriptions": {
+    "title": "Prescription Encyclopedia"
+  },
+  "herbs": {
+    "title": "Herb Encyclopedia",
+    "enterSearchMode": "Enter Search Mode",
+    "backToCategory": "Back to Category Mode",
+    "searchPlaceholder": "Enter herb name...",
+    "search": "Search",
+    "noResults": "No herbs found"
+  },
+  "loading": "Loading...",
+  "herb": {
+    "category": "Category",
+    "origin": "Origin",
+    "production_regions": "Production Regions",
+    "properties": "Properties",
+    "functions": "Functions",
+    "related_prescriptions": "Related Prescriptions",
+    "classification": "Classification",
+    "noData": "No data available",
+    "backToList": "Back to Herbs List"
+  },
+  "prescription": {
+    "constitute": "Composition",
+    "action": "Effects",
+    "indication": "Indications",
+    "backToList": "Back to Prescription List"
+  },
+  "game": {
+    "title": "Chinese Medicine Game",
+    "herbMode": "Herb Selection Mode",
+    "prescriptionMode": "Prescription Selection Mode",
+    "selectHerb": "Please select herbs",
+    "selectPrescription": "Please select a prescription",
+    "selectPrescriptionHerbs": "Select herbs according to the prescription",
+    "submit": "Submit Selection",
+    "result": "Result"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "username": "Username",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "passwordMismatch": "Passwords do not match",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?"
+  },
+  "dashboard": {
+    "welcome": "Welcome to the Admin Dashboard",
+    "logout": "Logout"
+  }
+}
