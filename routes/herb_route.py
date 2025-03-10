@@ -114,7 +114,7 @@ def get_classification():
     classifications = []
     for herb in herbs:
         if herb.classification not in classifications:
-            classifications.append(herb.category)
+            classifications.append(herb.classification)
     result = json.dumps(classifications)
     return result
 
