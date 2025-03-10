@@ -2,12 +2,23 @@
   <div class="prescription-detail" v-if="prescription">
     <h1>{{ prescription.name }}</h1>
 
-    <!-- 语言为英语时显示中文名称 -->
-    <p v-if="route.params.lang === 'en'" class="cn-name">
-      <strong>{{ $t('prescription.cnName') }}：</strong>
-      {{ prescription.cnName || $t('prescription.noData') }}
-      <button @click="speakText" class="speak-button">🔊</button>
-    </p>
+    <!-- 语言为英语时显示中文名称和拼音 -->
+    <div v-if="route.params.lang === 'en'" class="cn-name-container">
+      <div class="cn-label"><strong>{{ $t('prescription.cnName') }}：</strong></div>
+      <div class="cn-name">
+        <div class="pinyin-text">
+          <span v-for="(py, index) in pinyinArray" :key="'pinyin-' + index" class="pinyin-item">
+            {{ py }}
+          </span>
+        </div>
+        <div class="chinese-text">
+          <span v-for="(char, index) in prescription.cnName" :key="'char-' + index" class="chinese-item">
+            {{ char }}
+          </span>
+          <button @click="speakText" class="speak-button">🔊</button>
+        </div>
+      </div>
+    </div>
 
     <p><strong>{{ $t('prescription.constitute') }}：</strong> {{ prescription.constitute || $t('prescription.noData') }}</p>
     <p><strong>{{ $t('prescription.action') }}：</strong> {{ prescription.action || $t('prescription.noData') }}</p>
@@ -24,9 +35,10 @@
 </template>
 
 <script>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { getPrescriptionDetail } from '@/api/tcm/prewiki';
 import { useRoute } from 'vue-router';
+import { pinyin } from 'pinyin-pro';
 
 export default {
   setup() {
@@ -46,17 +58,23 @@ export default {
     // 页面加载时获取数据
     onMounted(loadPrescriptionDetail);
 
+    // 计算拼音，确保与每个汉字对齐
+    const pinyinArray = computed(() => {
+      if (!prescription.value || !prescription.value.cnName) return [];
+      return pinyin(prescription.value.cnName, { toneType: 'none', type: 'array' });
+    });
+
     // 朗读函数
     const speakText = () => {
       if (prescription.value && prescription.value.cnName) {
         const msg = new SpeechSynthesisUtterance();
         msg.text = prescription.value.cnName;
-        msg.lang = "zh-CN"; // 设置为中文
+        msg.lang = "zh-CN"; // 朗读中文
         window.speechSynthesis.speak(msg);
       }
     };
 
-    return { prescription, route, speakText };
+    return { prescription, route, speakText, pinyinArray };
   }
 };
 </script>
@@ -66,17 +84,47 @@ export default {
   padding: 20px;
 }
 
-/* 仅在英文模式下显示的中文名称样式 */
-.cn-name {
+/* 英文模式下的药方名称 */
+.cn-name-container {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+/* "Chinese name:" 文字样式 */
+.cn-label {
   font-size: 1.2em;
   font-weight: bold;
   color: #d35400;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
+  margin-right: 10px;
 }
 
-/* 朗读按钮样式 */
+/* 拼音和中文采用表格布局 */
+.cn-name {
+  display: table;
+}
+
+/* 拼音与汉字严格对齐 */
+.pinyin-text,
+.chinese-text {
+  display: table-row;
+}
+
+/* 让每个拼音和汉字都对齐 */
+.pinyin-item,
+.chinese-item {
+  display: table-cell;
+  padding: 0 3px;
+  text-align: center;
+  font-size: 1em;
+}
+
+.pinyin-item {
+  color: #3498db; /* 拼音颜色 */
+  font-weight: bold;
+}
+
+/* 朗读按钮 */
 .speak-button {
   margin-left: 10px;
   background: none;

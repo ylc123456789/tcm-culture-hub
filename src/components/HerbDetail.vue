@@ -2,12 +2,23 @@
   <div class="herb-detail" v-if="herb">
     <h1>{{ herb.name }}</h1>
 
-    <!-- 语言为英语时显示中文名称 -->
-    <p v-if="route.params.lang === 'en'" class="cn-name">
-      <strong>{{ $t('herb.cnName') }}：</strong>
-      {{ herb.cnName || $t('herb.noData') }}
-      <button @click="speakText" class="speak-button">🔊</button>
-    </p>
+    <!-- 语言为英语时显示中文名称和拼音 -->
+    <div v-if="route.params.lang === 'en'" class="cn-name-container">
+      <div class="cn-label"><strong>{{ $t('herb.cnName') }}：</strong></div>
+      <div class="cn-name">
+        <div class="pinyin-text">
+          <span v-for="(py, index) in pinyinArray" :key="'pinyin-' + index" class="pinyin-item">
+            {{ py }}
+          </span>
+        </div>
+        <div class="chinese-text">
+          <span v-for="(char, index) in herb.cnName" :key="'char-' + index" class="chinese-item">
+            {{ char }}
+          </span>
+          <button @click="speakText" class="speak-button">🔊</button>
+        </div>
+      </div>
+    </div>
 
     <img :src="herb.image" :alt="herb.name" class="herb-image" v-if="herb.image" />
 
@@ -39,9 +50,10 @@
 </template>
 
 <script>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { getHerbDetail } from '@/api/tcm/herbwiki';
 import { useRoute } from 'vue-router';
+import { pinyin } from 'pinyin-pro';
 import Map from '@/components/Map.vue';
 
 export default {
@@ -64,17 +76,23 @@ export default {
 
     onMounted(loadHerbDetail);
 
+    // 计算拼音，确保与每个汉字对齐
+    const pinyinArray = computed(() => {
+      if (!herb.value || !herb.value.cnName) return [];
+      return pinyin(herb.value.cnName, { toneType: 'none', type: 'array' });
+    });
+
     // 朗读函数
     const speakText = () => {
       if (herb.value && herb.value.cnName) {
         const msg = new SpeechSynthesisUtterance();
         msg.text = herb.value.cnName;
-        msg.lang = "zh-CN"; // 设置朗读语言为中文
+        msg.lang = "zh-CN"; // 朗读中文
         window.speechSynthesis.speak(msg);
       }
     };
 
-    return { herb, route, speakText };
+    return { herb, route, speakText, pinyinArray };
   }
 };
 </script>
@@ -84,17 +102,47 @@ export default {
   padding: 20px;
 }
 
-/* 仅在英文模式下显示的中文名称样式 */
-.cn-name {
+/* 英文模式下的中药名称 */
+.cn-name-container {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+/* "Chinese name:" 文字样式 */
+.cn-label {
   font-size: 1.2em;
   font-weight: bold;
   color: #d35400;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
+  margin-right: 10px;
 }
 
-/* 朗读按钮样式 */
+/* 拼音和中文采用表格布局 */
+.cn-name {
+  display: table;
+}
+
+/* 拼音与汉字严格对齐 */
+.pinyin-text,
+.chinese-text {
+  display: table-row;
+}
+
+/* 让每个拼音和汉字都对齐 */
+.pinyin-item,
+.chinese-item {
+  display: table-cell;
+  padding: 0 3px;
+  text-align: center;
+  font-size: 1em;
+}
+
+.pinyin-item {
+  color: #3498db; /* 拼音颜色 */
+  font-weight: bold;
+}
+
+/* 朗读按钮 */
 .speak-button {
   margin-left: 10px;
   background: none;
@@ -103,4 +151,3 @@ export default {
   font-size: 1.2em;
 }
 </style>
-

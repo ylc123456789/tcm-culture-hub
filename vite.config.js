@@ -2,12 +2,13 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
+import Inspect from 'vite-plugin-inspect' // 引入 vite-plugin-inspect
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    Inspect(), // 启用 Vite Inspect 插件
   ],
   resolve: {
     alias: {
