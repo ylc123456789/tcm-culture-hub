@@ -190,13 +190,14 @@ def init_db(app):
                             relate.append(prescription.id)
                     relate_json = json.dumps(relate)
                     herb = Herb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
-                                properties=row[4], functions=row[5], image=row[6], relate_prescription=relate_json)
+                                properties=row[4], functions=row[5], image=row[6], relate_prescription=relate_json,
+                                classification=row[7])
                     db.session.add(herb)
                     db.session.commit()
                 print("默认en药品已插入")
 
         if not ChineseHerb.query.first():
-            with open('chinese_constitutes_data_remove_duplicate.csv', mode='r', newline='', encoding='utf-8') as file:
+            with open('chinese_constitutes_data_updated.csv', mode='r', newline='', encoding='utf-8') as file:
                 reader = csv.reader(file)
                 for row in reader:
                     prescriptions = ChinesePrescription.query.all()
@@ -216,7 +217,7 @@ def init_db(app):
                     relate_json = json.dumps(relate)
                     herb = ChineseHerb(name=row[0], category=row[1], origin=row[2], production_regions=row[3],
                                        properties=row[4], functions=row[5], image=row[6],
-                                       relate_prescription=relate_json)
+                                       relate_prescription=relate_json, classification=row[7])
                     db.session.add(herb)
                     db.session.commit()
                 print("默认ch药品已插入")

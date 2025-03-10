@@ -39,6 +39,24 @@ def get_herbs_by_category(category):
         })
     return jsonify(result)
 
+@herb_dp.route('/classification/<string:classification>', methods=['GET'])
+def get_herbs_by_category(classification):
+    lang = request.args.get('lang', 'zh')
+    result = []
+    if lang == 'en':
+        herbs = Herb.query.filter_by(classification=classification).all()
+    else:
+        herbs = ChineseHerb.query.filter_by(classification=classification).all()
+    if not herbs:
+        return jsonify({'error': 'No herbs found with category {}'.format(classification)})
+    for herb in herbs:
+        result.append({
+            'id': herb.id,
+            'name': herb.name,
+            'image:': herb.image
+        })
+    return jsonify(result)
+
 @herb_dp.route('/<int:id>', methods=['GET'])
 def get_herb(id):
     lang = request.args.get('lang', 'zh')
@@ -84,6 +102,20 @@ def get_category():
         if herb.category not in categories:
             categories.append(herb.category)
     result = json.dumps(categories)
+    return result
+
+@herb_dp.route('/classifications', methods=['GET'])
+def get_category():
+    lang = request.args.get('lang', 'zh')
+    if lang == 'en':
+        herbs = Herb.query.all()
+    else:
+        herbs = ChineseHerb.query.all()
+    classifications = []
+    for herb in herbs:
+        if herb.classification not in classifications:
+            classifications.append(herb.category)
+    result = json.dumps(classifications)
     return result
 
 @herb_dp.route('/search', methods=['GET'])
