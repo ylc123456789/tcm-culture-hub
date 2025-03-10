@@ -26,7 +26,9 @@
     "backToCategory": "Back to Category Mode",
     "searchPlaceholder": "Enter herb name...",
     "search": "Search",
-    "noResults": "No herbs found"
+    "noResults": "No herbs found",
+    "backToCategoryMode": "Category Mode",
+    "enterClassificationMode": "Classification Mode"
   },
   "loading": "Loading...",
   "herb": {

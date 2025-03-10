@@ -4,7 +4,12 @@
 
     <!-- 搜索模式切换按钮 -->
     <button @click="toggleSearchMode" class="toggle-mode-btn">
-      {{ isSearchMode ? $t('herbs.backToCategory') : $t('herbs.enterSearchMode') }}
+      {{ isSearchMode ? $t('herbs.backToGroup') : $t('herbs.enterSearchMode') }}
+    </button>
+
+    <!-- 分组模式切换按钮，仅在非搜索模式下显示 -->
+    <button @click="toggleDisplayMode" class="toggle-mode-btn" v-if="!isSearchMode">
+      {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
     </button>
 
     <!-- 搜索模式 -->
@@ -18,7 +23,7 @@
       <button @click="searchHerbs" class="search-btn">{{ $t('herbs.search') }}</button>
 
       <!-- 搜索结果 -->
-      <ul v-if="searchResults.length > 0">
+      <ul v-if="searchResults.length > 0" class="herb-items">
         <li v-for="herb in searchResults" :key="herb.id" class="herb-item">
           <router-link :to="`/${$route.params.lang}/herbs/${herb.id}`">
             {{ herb.name }}
@@ -28,20 +33,21 @@
       <p v-else-if="searchPerformed">{{ $t('herbs.noResults') }}</p>
     </div>
 
+    <!-- 分组展示模式 -->
     <div v-else>
-      <!-- 分类导航栏 -->
-      <div class="categories">
+      <!-- 分组导航（根据当前模式显示分类或性味分类） -->
+      <div class="groups">
         <button
-            v-for="cat in categories"
-            :key="cat"
-            @click="selectCategory(cat)"
-            :class="{ active: cat === selectedCategory }">
-          {{ cat }}
+            v-for="group in groups"
+            :key="group"
+            @click="selectGroup(group)"
+            :class="{ active: group === selectedGroup }">
+          {{ group }}
         </button>
       </div>
 
-      <!-- 当前分类的药材列表 -->
-      <ul>
+      <!-- 当前分组的药材列表，采用居中布局 -->
+      <ul class="herb-items">
         <li v-for="herb in herbs" :key="herb.id" class="herb-item">
           <router-link :to="`/${$route.params.lang}/herbs/${herb.id}`">
             {{ herb.name }}
@@ -49,45 +55,78 @@
         </li>
       </ul>
     </div>
-
   </div>
 </template>
 
 <script>
 import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { getHerbCategories, getHerbsByCategory, searchHerbsByName } from '@/api/tcm/herbwiki';
+import {
+  getHerbCategories,
+  getHerbClassifications,
+  getHerbsByCategory,
+  getHerbsByClassification,
+  searchHerbsByName
+} from '@/api/tcm/herbwiki';
 
 export default {
   setup() {
     const route = useRoute();
-    const categories = ref([]);
-    const selectedCategory = ref('');
+
+    // 用于存放分组数据（可能为分类或性味分类）
+    const groups = ref([]);
+    const selectedGroup = ref('');
     const herbs = ref([]);
 
+    // 搜索模式相关
     const isSearchMode = ref(false);
     const searchQuery = ref('');
     const searchResults = ref([]);
     const searchPerformed = ref(false);
 
-    // 加载分类
+    // 分组方式控制：false 为默认按 category，true 为按 classification
+    const isClassificationMode = ref(false);
+
+    // 加载分类数据（默认按 category）
     const loadCategories = async () => {
-      categories.value = await getHerbCategories(route.params.lang);
-      if (categories.value.length > 0) {
-        await selectCategory(categories.value[0]);
+      groups.value = await getHerbCategories(route.params.lang);
+      if (groups.value.length > 0) {
+        await selectGroup(groups.value[0]);
       }
     };
 
-    // 选择分类并加载对应药材
-    const selectCategory = async (category) => {
-      selectedCategory.value = category;
-      herbs.value = await getHerbsByCategory(category, route.params.lang);
+    // 加载性味分类数据
+    const loadClassifications = async () => {
+      groups.value = await getHerbClassifications(route.params.lang);
+      if (groups.value.length > 0) {
+        await selectGroup(groups.value[0]);
+      }
     };
 
-    // 监听语言变化，重新加载数据
-    watch(() => route.params.lang, async () => {
-      await loadCategories();
-    });
+    // 切换分组显示模式（分类或性味分类）
+    const toggleDisplayMode = async () => {
+      isClassificationMode.value = !isClassificationMode.value;
+      // 重置搜索数据
+      searchQuery.value = '';
+      searchResults.value = [];
+      searchPerformed.value = false;
+      // 根据当前模式加载数据
+      if (isClassificationMode.value) {
+        await loadClassifications();
+      } else {
+        await loadCategories();
+      }
+    };
+
+    // 根据当前分组加载药材数据
+    const selectGroup = async (group) => {
+      selectedGroup.value = group;
+      if (isClassificationMode.value) {
+        herbs.value = await getHerbsByClassification(group, route.params.lang);
+      } else {
+        herbs.value = await getHerbsByCategory(group, route.params.lang);
+      }
+    };
 
     // 切换搜索模式
     const toggleSearchMode = () => {
@@ -104,18 +143,38 @@ export default {
       searchPerformed.value = true;
     };
 
-    onMounted(loadCategories);
+    // 初次加载时默认加载分类数据
+    onMounted(async () => {
+      await loadCategories();
+    });
+
+    // 监听语言变化，重新加载数据
+    watch(() => route.params.lang, async () => {
+      if (isClassificationMode.value) {
+        await loadClassifications();
+      } else {
+        await loadCategories();
+      }
+    });
 
     return {
-      categories, selectedCategory, herbs, selectCategory,
-      isSearchMode, toggleSearchMode,
-      searchQuery, searchResults, searchPerformed, searchHerbs,
+      groups,
+      selectedGroup,
+      herbs,
+      selectGroup,
+      isSearchMode,
+      toggleSearchMode,
+      isClassificationMode,
+      toggleDisplayMode,
+      searchQuery,
+      searchResults,
+      searchPerformed,
+      searchHerbs,
       route
     };
   }
 };
 </script>
-
 
 <style scoped>
 .herb-list {
@@ -131,12 +190,24 @@ export default {
   cursor: pointer;
 }
 
-.categories {
+/* 优化后的分组导航布局 */
+.groups {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 20px;
 }
 
+/* Herb Items 居中显示 */
+.herb-items {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* 按钮样式 */
 button {
   padding: 8px 15px;
   background-color: white;
@@ -172,15 +243,10 @@ button.active {
   cursor: pointer;
 }
 
-ul {
-  list-style: none;
-  padding: 0;
-}
-
 .herb-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 10px 0;
+  margin: 10px;
 }
 </style>

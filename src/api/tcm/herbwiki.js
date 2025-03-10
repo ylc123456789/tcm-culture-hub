@@ -18,10 +18,40 @@ export const getHerbCategories = async (lang = 'zh') => {
     }
 };
 
+// 获取所有药材性味分类
+export const getHerbClassifications = async (lang = 'zh') => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/herbs/classifications`, {
+            params: { lang }  // 传递语言参数
+        });
+        return response.data; // 例: ["解表药", "解热药", "泻下药"]
+    } catch (error) {
+        console.error(`获取药材性味分类失败: ${error.message}`);
+        return [];
+    }
+};
+
 // 获取某个分类下的药材（获取 id, name, image）
 export const getHerbsByCategory = async (category, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/${category}`, {
+            params: { lang }  // 传递语言参数
+        });
+        return response.data.map(h => ({
+            id: h.id,
+            name: h.name,  // API 返回不同语言的 name
+            image: h.image
+        }));
+    } catch (error) {
+        console.error(`获取药材列表失败: ${error.message}`);
+        return [];
+    }
+};
+
+// 获取某个分类下的药材（获取 id, name, image）
+export const getHerbsByClassification = async (classification, lang = 'zh') => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/herbs/classification/${classification}`, {
             params: { lang }  // 传递语言参数
         });
         return response.data.map(h => ({
