@@ -176,7 +176,7 @@ def init_db(app):
             print("默认ch处方数据已插入")
 
         if not Herb.query.first():
-            with open('constitutes_data.csv', mode='r', newline='', encoding='utf-8') as file:
+            with open('constitutes_data_remove_duplicate.csv', mode='r', newline='', encoding='utf-8') as file:
                 reader = csv.reader(file)
                 for row in reader:
                     prescriptions = Prescription.query.all()
@@ -196,7 +196,7 @@ def init_db(app):
                 print("默认en药品已插入")
 
         if not ChineseHerb.query.first():
-            with open('chinese_constitutes_data.csv', mode='r', newline='', encoding='utf-8') as file:
+            with open('chinese_constitutes_data_remove_duplicate.csv', mode='r', newline='', encoding='utf-8') as file:
                 reader = csv.reader(file)
                 for row in reader:
                     prescriptions = ChinesePrescription.query.all()
