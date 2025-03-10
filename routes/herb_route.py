@@ -40,7 +40,7 @@ def get_herbs_by_category(category):
     return jsonify(result)
 
 @herb_dp.route('/classification/<string:classification>', methods=['GET'])
-def get_herbs_by_category(classification):
+def get_herbs_by_classification(classification):
     lang = request.args.get('lang', 'zh')
     result = []
     if lang == 'en':
@@ -105,7 +105,7 @@ def get_category():
     return result
 
 @herb_dp.route('/classifications', methods=['GET'])
-def get_category():
+def get_classification():
     lang = request.args.get('lang', 'zh')
     if lang == 'en':
         herbs = Herb.query.all()
