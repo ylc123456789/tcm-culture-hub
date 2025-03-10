@@ -176,7 +176,7 @@ def init_db(app):
             print("默认ch处方数据已插入")
 
         if not Herb.query.first():
-            with open('constitutes_data_remove_duplicate.csv', mode='r', newline='', encoding='utf-8') as file:
+            with open('Updated_Constitutes_Data.csv', mode='r', newline='', encoding='utf-8') as file:
                 reader = csv.reader(file)
                 for row in reader:
                     prescriptions = Prescription.query.all()
