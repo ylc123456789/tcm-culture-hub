@@ -1,4 +1,5 @@
 import json
+import random
 
 from flask import Blueprint, jsonify, request
 from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription
@@ -76,4 +77,45 @@ def checkHerbSelection():
         return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的'})
     else:
         return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的并且缺少药材{miss}'})
+
+@tcm_dp.route('/herb-ids', methods=['GET'])
+def getHerbIds():
+    herb_ids = []
+    while len(herb_ids) < 5:
+        num = random.randint(1, 217)
+        if num not in herb_ids:
+            herb_ids.append(num)
+    return jsonify({
+        'ids': herb_ids
+    })
+
+@tcm_dp.route('/herb-detail/<int:id>', methods=['GET'])
+def getHerbDetail(id):
+    lang = request.args.get('lang', 'zh')
+    option_id = []
+    option_name = []
+    position = random.randint(1, 4)
+    while len(option_id) < 4:
+        if len(option_id) == position - 1:
+            option_id.append(id)
+        else:
+            num = random.randint(1, 217)
+            if num not in option_id:
+                option_id.append(num)
+
+    if lang == 'en':
+        herb = Herb.query.filter_by(id=id).first()
+        for oid in option_id:
+            option_name.append(Herb.query.filter_by(id=oid).first().name)
+    else:
+        herb = ChineseHerb.query.filter_by(id=id).first()
+        for oid in option_id:
+            option_name.append(ChineseHerb.query.filter_by(id=oid).first().name)
+
+    return jsonify({
+        'imageUrl': herb.image,
+        'name': herb.name,
+        'options': option_name
+    })
+
 
