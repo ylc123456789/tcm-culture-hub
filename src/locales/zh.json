@@ -60,6 +60,18 @@
     "submit": "提交选择",
     "result": "结果"
   },
+  "quiz": {
+    "startQuiz": "开始 测试",
+    "loading": "加载...",
+    "resultTitle": "测试 结果",
+    "herbId": "药材 ID",
+    "correct": "正确",
+    "incorrect": "错误",
+    "restart": "重新开始",
+    "noData": "无可用药材信息",
+    "answerCorrect": "正确!",
+    "answerIncorrect": "错误! 正确答案是: {correctAnswer}"
+  },
   "auth": {
     "login": "登录",
     "register": "注册",

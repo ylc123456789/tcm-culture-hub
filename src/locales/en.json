@@ -6,6 +6,7 @@
     "prescriptions": "Prescription List",
     "herbs": "Herb Encyclopedia",
     "game": "Mini Game",
+    "quiz": "Quiz",
     "login": "Login",
     "register": "Register",
     "dashboard": "Dashboard",
@@ -59,6 +60,18 @@
     "selectPrescriptionHerbs": "Select herbs according to the prescription",
     "submit": "Submit Selection",
     "result": "Result"
+  },
+  "quiz": {
+    "startQuiz": "Start Quiz",
+    "loading": "Loading...",
+    "resultTitle": "Quiz Results",
+    "herbId": "Herb ID",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "restart": "Restart",
+    "noData": "No herb data available",
+    "answerCorrect": "Correct!",
+    "answerIncorrect": "Incorrect! The correct answer is: {correctAnswer}"
   },
   "auth": {
     "login": "Login",

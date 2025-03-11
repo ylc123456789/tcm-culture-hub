@@ -9,6 +9,7 @@ import PrescriptionDetail from './components/PrescriptionDetail.vue'
 import HerbList from './components/HerbList.vue'
 import HerbDetail from './components/HerbDetail.vue'
 import GamePage from './components/GamePage.vue'
+import QuizPage from './components/QuizPage.vue'; // 新增的刷题页面
 import { useAuthStore } from '@/stores/authStore'
 import i18n from './i18n'
 
@@ -23,6 +24,8 @@ const routes = [
     { path: '/:lang/herbs', name: 'HerbList', component: HerbList },
     { path: '/:lang/herbs/:id', name: 'HerbDetail', component: HerbDetail, props: true },
     { path: '/:lang/game', name: 'GamePage', component: GamePage },
+    // 新增的刷题页面路由
+    { path: '/:lang/quiz', name: 'QuizPage', component: QuizPage },
 
     // 处理根路径，默认重定向到 `/zh/home`
     { path: '/', redirect: '/zh/home' },

@@ -9,6 +9,7 @@
         <button @click="navigateTo('PrescriptionList')">{{ $t('nav.prescriptions') }}</button>
         <button @click="navigateTo('HerbList')">{{ $t('nav.herbs') }}</button>
         <button @click="navigateTo('GamePage')">{{ $t('nav.game') }}</button>
+        <button @click="navigateTo('QuizPage')">{{ $t('nav.quiz') }}</button>
 
         <button v-if="!authStore.token" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
         <button v-if="!authStore.token" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>
