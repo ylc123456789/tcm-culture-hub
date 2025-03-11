@@ -29,7 +29,7 @@ import { sendUserMessage } from '@/api/ai/chatApi';
 
 // 用于存放用户输入的内容
 const userInput = ref('');
-// 用于存储对话消息，格式为 { type: 'user' | 'ai', content: '消息内容' }
+// 用于存储对话消息，格式为 { type: 'user' | 'ai' | 'loading', content: '消息内容' }
 const messages = ref([]);
 
 // 从 authStore 中获取当前用户信息
@@ -41,24 +41,34 @@ const username = computed(() => authStore.user ? authStore.user.username : '');
 const handleSend = async () => {
   if (!userInput.value.trim()) return;
 
+  // 保存当前用户输入的内容
+  const inputMessage = userInput.value;
+
   // 添加用户消息到对话列表
-  messages.value.push({ type: 'user', content: userInput.value });
+  messages.value.push({ type: 'user', content: inputMessage });
+
+  // 立即清空输入框
+  userInput.value = '';
+
+  // 添加一个"正在加载"的占位消息，并记录它在数组中的位置
+  messages.value.push({ type: 'loading', content: '正在加载...' });
+  const loadingIndex = messages.value.length - 1;
 
   try {
     // 将用户输入和用户名发送给后端
-    const response = await sendUserMessage(username.value, userInput.value);
-    // 根据后端返回的格式 { message: 'AI回复的内容' } 读取数据
+    const response = await sendUserMessage(username.value, inputMessage);
+    // 根据后端返回的格式 { message: 'AI回复的内容' } 更新加载消息为实际回复
     if (response.data && response.data.message) {
-      messages.value.push({ type: 'ai', content: response.data.message });
+      messages.value[loadingIndex] = { type: 'ai', content: response.data.message };
     }
   } catch (error) {
     console.error('发送消息失败：', error);
-  } finally {
-    // 发送完毕后，清空输入框
-    userInput.value = '';
+    // 若出现错误，则将加载消息更新为错误提示
+    messages.value[loadingIndex] = { type: 'ai', content: '回复失败，请重试' };
   }
 };
 </script>
+
 
 <style scoped>
 .chat-container {
@@ -66,8 +76,8 @@ const handleSend = async () => {
   padding: 10px;
   width: 350px;
   margin: 20px;
-  background-color: #fff; /* 白色背景 */
-  color: #000;           /* 黑色文字 */
+  background-color: #fff;
+  color: #000;
 }
 .chat-messages {
   max-height: 200px;
@@ -78,7 +88,7 @@ const handleSend = async () => {
   margin: 5px 0;
   padding: 8px;
   border-radius: 5px;
-  color: #000; /* 确保文字颜色为黑色 */
+  color: #000;
 }
 .chat-message.user {
   background-color: #daf5d4;
@@ -88,6 +98,12 @@ const handleSend = async () => {
   background-color: #f0f0f0;
   text-align: left;
 }
+.chat-message.loading {
+  background-color: #f0f0f0;
+  text-align: left;
+  font-style: italic;
+  color: #555;
+}
 .chat-input {
   display: flex;
 }
@@ -96,8 +112,8 @@ const handleSend = async () => {
   padding: 8px;
   border: 1px solid #ccc;
   border-radius: 4px;
-  background-color: #fff; /* 白色背景 */
-  color: #000;           /* 黑色文字 */
+  background-color: #fff;
+  color: #000;
 }
 .chat-input button {
   margin-left: 5px;
@@ -105,7 +121,8 @@ const handleSend = async () => {
   border: none;
   border-radius: 4px;
   background-color: #007bff;
-  color: #fff;           /* 按钮文字保持白色 */
+  color: #fff;
   cursor: pointer;
 }
 </style>
+
