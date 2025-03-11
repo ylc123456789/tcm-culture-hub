@@ -4,7 +4,7 @@
 
     <!-- 搜索模式切换按钮 -->
     <button @click="toggleSearchMode" class="toggle-mode-btn">
-      {{ isSearchMode ? $t('herbs.backToGroup') : $t('herbs.enterSearchMode') }}
+      {{ isSearchMode ? $t('herbs.backToCategory') : $t('herbs.enterSearchMode') }}
     </button>
 
     <!-- 分组模式切换按钮，仅在非搜索模式下显示 -->

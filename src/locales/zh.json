@@ -29,7 +29,7 @@
     "search": "搜索",
     "noResults": "未找到相关药材",
     "backToCategoryMode": "普通分类模式",
-    "enterClassificationMode": "性味分类模式"
+    "enterClassificationMode": "功能分类模式"
   },
   "loading": "加载中...",
   "herb": {
@@ -39,7 +39,7 @@
     "properties": "性味",
     "functions": "功效",
     "related_prescriptions": "相关药方",
-    "classification": "性味分类",
+    "classification": "功能分类",
     "noData": "暂无数据",
     "backToList": "返回药材列表",
     "cnName": "中文名"
