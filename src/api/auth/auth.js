@@ -18,3 +18,10 @@ export const getProfile = (token) => {
         headers: { Authorization: `Bearer ${token}` },
     });
 };
+
+// 新写的方法，用于获取用户所有信息（完整信息）
+export const getUserInfo = (token) => {
+    return axios.get(`${API_BASE_URL}/user/info`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+};

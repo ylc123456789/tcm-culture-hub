@@ -29,6 +29,8 @@ const route = useRoute();
 const handleLogin = async () => {
   await authStore.loginUser(username.value, password.value);
   if (authStore.token) {
+    // 登录成功后，调用 fetchProfile 更新 authStore 中的 user 信息
+    await authStore.fetchUserInfo();
     router.push(`/${route.params.lang}/dashboard`);
   }
 };
@@ -116,3 +118,4 @@ a:hover {
   text-decoration: underline;
 }
 </style>
+
