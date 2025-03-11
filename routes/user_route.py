@@ -48,3 +48,13 @@ def login():
 def profile():
     current_user = get_jwt_identity()
     return jsonify({"msg": f"欢迎 {current_user}，这是你的个人信息"}), 200
+
+@user_bp.route('/user/info', methods=['GET'])
+@jwt_required()
+def user_info():
+    current_user = get_jwt_identity()
+    user = User.query.filter_by(username=current_user).first()
+    return jsonify({
+        "id": user.id,
+        "username": user.username,
+        }), 200

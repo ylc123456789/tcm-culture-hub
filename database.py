@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from flask_bcrypt import Bcrypt
 from flask_sqlalchemy import SQLAlchemy
 from flask import jsonify
@@ -14,7 +16,7 @@ bcrypt = Bcrypt()
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
-    password = db.Column(db.String(120), unique=True, nullable=False)
+    password = db.Column(db.String(120), unique=False, nullable=False)
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -104,6 +106,21 @@ class ChineseHerb(db.Model):
 
     def __repr__(self):
         return f"<Chinese Herb {self.name, self.category, self.origin}>"
+
+class ChatHistory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    role = db.Column(db.Enum('user', 'assistant'), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "content": self.content,
+            "role": self.role,
+            "created_at": self.created_at.isoformat(),
+        }
 
 
 # 初始化数据库并插入默认数据
