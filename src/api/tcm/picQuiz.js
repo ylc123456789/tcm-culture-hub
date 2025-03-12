@@ -41,3 +41,24 @@ export const getHerbDetail = async (id, lang = 'zh') => {
     }
 };
 
+/**
+ * 提交 Quiz 测试结果
+ * 只提交 quiz 的正确率和当前用户的 username
+ * @param {Number} accuracy 正确率（百分比）
+ * @param {String} username 当前用户的用户名
+ * @param {String} lang 语言（默认 'zh'）
+ */
+export const submitQuizScore = async (accuracy, username, lang = 'zh') => {
+    try {
+        const response = await axios.post(`${API_BASE_URL}/tcm/quiz-result`, {
+            accuracy,
+            username,
+            lang
+        });
+        return response.data;
+    } catch (error) {
+        console.error('提交 Quiz 结果失败：', error);
+        return { error: error.message };
+    }
+};
+

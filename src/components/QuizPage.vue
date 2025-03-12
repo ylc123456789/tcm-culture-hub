@@ -41,10 +41,12 @@
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { getHerbIds, getHerbDetail } from '@/api/tcm/picQuiz.js'; // 根据实际项目路径调整
+import { getHerbIds, getHerbDetail, submitQuizScore } from '@/api/tcm/picQuiz.js'; // 根据实际项目路径调整
+import { useAuthStore } from '@/stores/authStore';
 
 const { t, locale } = useI18n();
 const route = useRoute();
+const authStore = useAuthStore();
 
 const quizState = ref('notStarted'); // 状态：notStarted, inProgress, finished
 const herbIds = ref([]);
@@ -69,11 +71,19 @@ const startQuiz = async () => {
 const loadNextQuestion = async () => {
   if (currentIndex.value >= herbIds.value.length) {
     quizState.value = 'finished';
+    // 计算正确率
+    const total = results.value.length;
+    const correctCount = results.value.filter(result => result.correct).length;
+    const accuracy = total ? (correctCount / total) * 100 : 0;
+    // 若用户未登录，则传空字符串作为 username
+    const username = authStore.user ? authStore.user.username : "";
+    // 提交测试结果：正确率和当前用户的 username
+    const res = await submitQuizScore(accuracy, username, route.params.lang);
+    console.log('Quiz result submitted:', res);
     return;
   }
   const id = herbIds.value[currentIndex.value];
   currentDetail.value = await getHerbDetail(id, route.params.lang);
-  // console.log(route.params.lang);
   feedback.value = '';
   // 若获取详情失败，则直接标记错误并跳过该题
   if (!currentDetail.value) {
@@ -118,7 +128,6 @@ watch(
     async (newLang, oldLang) => {
       if (quizState.value === 'inProgress' && currentDetail.value) {
         const id = herbIds.value[currentIndex.value];
-        // 重新调用 API 方法获取当前题目的详情
         currentDetail.value = await getHerbDetail(id, newLang);
       }
     }
@@ -133,7 +142,8 @@ watch(
   padding: 20px;
 }
 
-.start-screen, .result-screen {
+.start-screen,
+.result-screen {
   margin-top: 100px;
 }
 
