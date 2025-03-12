@@ -2,7 +2,7 @@ import json
 import random
 
 from flask import Blueprint, jsonify, request
-from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription
+from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription, Rank
 
 tcm_dp = Blueprint('tcm_dp', __name__, url_prefix='/api/tcm')
 
@@ -117,5 +117,21 @@ def getHerbDetail(id):
         'name': herb.name,
         'options': option_name
     })
+
+@tcm_dp.route('/quiz-result', methods=['POST'])
+def quizResultInput():
+    data = request.get_json()
+    username = data.get('username')
+    accuracy = data.get('accuracy')
+    rank = Rank.query.filter_by(username=username).first()
+    if not rank:
+        new_rank = Rank(username=username, accuracy=accuracy, time=1)
+        db.session.add(new_rank)
+    else:
+        accuracy = (rank.accuracy * rank.time + accuracy) / (rank.time + 1)
+        rank.time += 1
+        rank.accuracy = accuracy
+    db.session.commit()
+    return
 
 

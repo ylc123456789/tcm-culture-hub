@@ -122,6 +122,14 @@ class ChatHistory(db.Model):
             "created_at": self.created_at.isoformat(),
         }
 
+class Rank(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String, nullable=False)
+    accuracy = db.Column(db.Integer, nullable=False)
+    time = db.Column(db.Integer, nullable=False)
+    def __repr__(self):
+        return f"<Rank {self.username}>"
+
 
 # 初始化数据库并插入默认数据
 def init_db(app):
