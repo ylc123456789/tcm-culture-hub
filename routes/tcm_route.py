@@ -136,4 +136,19 @@ def quizResultInput():
     db.session.commit()
     return jsonify({'message': 'Input succeed'})
 
+@tcm_dp.route('/ranking', methods=['GET'])
+def getRanking():
+    ranks = Rank.query.order_by(Rank.accuracy).all()
+    data = []
+    for i in range(0,10):
+        if len(ranks) >= i + 1:
+            data.append({
+                "username": ranks[i].username,
+                "accuracy": ranks[i].accuracy,
+            })
+        i += 1
+    return jsonify({
+        "status": "success",
+        "data": data
+    })
 
