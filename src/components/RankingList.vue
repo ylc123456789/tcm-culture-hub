@@ -1,6 +1,6 @@
 <template>
   <div class="ranking-list">
-    <h2>用户排名</h2>
+    <h2>{{ $t('ranking.title') }}</h2>
     <ul v-if="rankingData.length">
       <li v-for="(user, index) in rankingData" :key="user.username">
         <span class="rank">{{ index + 1 }}</span>
@@ -8,7 +8,9 @@
         <span class="accuracy">{{ user.accuracy }}%</span>
       </li>
     </ul>
-    <p v-else>暂无数据</p>
+    <p v-else>
+      {{ $t('ranking.noData') }}
+    </p>
   </div>
 </template>
 

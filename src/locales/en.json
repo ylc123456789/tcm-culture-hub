@@ -89,5 +89,9 @@
   },
   "map": {
     "noData": "No region data available for this herb."
+  },
+  "ranking": {
+    "title": "User Ranking",
+    "noData": "No available ranking data"
   }
 }
