@@ -37,15 +37,30 @@ export default {
 </script>
 
 <style scoped>
+/* 默认（浅色模式） */
 .ranking-list {
   width: 100%;
   max-width: 400px;
   margin: auto;
-  background: #303030;
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  background-color: #f5f5f5; /* 默认浅灰色 */
+  color: #333; /* 默认文字颜色 */
 }
+
+/* 深色模式 */
+@media (prefers-color-scheme: dark) {
+  .ranking-list {
+    background-color: #4a4a4a; /* 更亮一些的灰色 */
+    color: #fff; /* 让文字变白，提高对比度 */
+  }
+
+  li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* 让分割线也更适合深色模式 */
+  }
+}
+
 h2 {
   text-align: center;
   margin-bottom: 10px;
