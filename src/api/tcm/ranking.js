@@ -1,0 +1,12 @@
+import axios from 'axios';
+
+export const fetchRankingData = async () => {
+    try {
+        const response = await axios.get('/api/tcm/ranking');
+        console.log("API 响应数据:", response.data); // 打印 API 返回的完整数据
+        return response.data.data; // 确保返回的是 data 数组
+    } catch (error) {
+        console.error('获取排名数据失败:', error);
+        return [];
+    }
+};
