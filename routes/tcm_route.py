@@ -122,6 +122,8 @@ def getHerbDetail(id):
 def quizResultInput():
     data = request.get_json()
     username = data.get('username')
+    if not username:
+        return jsonify({'message': 'No available user'})
     accuracy = data.get('accuracy')
     rank = Rank.query.filter_by(username=username).first()
     if not rank:
@@ -132,6 +134,6 @@ def quizResultInput():
         rank.time += 1
         rank.accuracy = accuracy
     db.session.commit()
-    return
+    return jsonify({'message': 'Input succeed'})
 
 
