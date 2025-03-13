@@ -63,6 +63,12 @@
   },
   "quiz": {
     "title": "Quiz",
+    "prescriptionTitle": "Prescription Name",
+    "questionId": "Question ID",
+    "difficulty": "Difficulty",
+    "imageHerbQuiz": "Image Herb Quiz",
+    "prescriptionQuiz": "Prescription Quiz",
+    "submit": "Submit",
     "startQuiz": "Start Quiz",
     "loading": "Loading...",
     "resultTitle": "Quiz Results",

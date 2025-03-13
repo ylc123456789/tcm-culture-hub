@@ -63,6 +63,12 @@
   },
   "quiz": {
     "title": "小测",
+    "prescriptionTitle": "药方名",
+    "questionId": "问题 ID",
+    "difficulty": "难度",
+    "imageHerbQuiz": "药材图片小测",
+    "prescriptionQuiz": "药方小测",
+    "submit": "提交",
     "startQuiz": "开始 测试",
     "loading": "加载...",
     "resultTitle": "测试 结果",

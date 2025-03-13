@@ -1,3 +1,4 @@
+// herbwiki.js
 import axios from 'axios';
 
 // 自动适配开发和生产环境
