@@ -98,7 +98,8 @@
     "noData": "该药材没有产区数据或数据无效"
   },
   "ranking": {
-    "title": "用户排名",
-    "noData": "无可用排名数据"
+    "title": "药材图片测试排名",
+    "noData": "无可用排名数据",
+    "prescriptionTitle": "药方组成测试排名"
   }
 }

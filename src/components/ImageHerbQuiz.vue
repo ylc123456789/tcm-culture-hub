@@ -41,7 +41,7 @@
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { getHerbIds, getHerbDetail, submitQuizScore } from '@/api/tcm/picQuiz.js';
+import { getHerbIds, getHerbDetail, submitQuizScore } from '@/api/tcm/quiz.js';
 import { useAuthStore } from '@/stores/authStore';
 
 const { t, locale } = useI18n();

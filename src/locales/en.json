@@ -98,7 +98,8 @@
     "noData": "No region data available for this herb."
   },
   "ranking": {
-    "title": "User Ranking",
-    "noData": "No available ranking data"
+    "title": "Image Herb Quiz Ranking",
+    "noData": "No available ranking data",
+    "prescriptionTitle": "Prescription Quiz Ranking"
   }
 }

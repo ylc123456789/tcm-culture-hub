@@ -4,6 +4,7 @@
       <h2 class="map-title">地图区域</h2>
       <Map />
       <RankingList /> <!-- 在地图下方添加排名组件 -->
+      <PrescriptionRankingList />  <!-- 新增的药方小测排行榜组件 -->
     </div>
     <div class="content-container">
       <HelloWorld msg="你做到了！" />
@@ -20,6 +21,7 @@ import HelloWorld from './HelloWorld.vue';
 import TheWelcome from './TheWelcome.vue';
 import Map from './Map.vue';
 import RankingList from './RankingList.vue'; // 引入排名组件
+import PrescriptionRankingList from './PrescriptionRankingList.vue'; //药方测试排名
 </script>
 
 <style scoped>

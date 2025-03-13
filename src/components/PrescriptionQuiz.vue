@@ -95,7 +95,7 @@ import {
   getHerbClassifications,
   getHerbsByClassification
 } from '@/api/tcm/herbwiki';
-import { getPrescriptionQuestion, submitPrescriptionQuizScore } from '@/api/tcm/preQuiz';
+import { getPrescriptionQuestion, submitPrescriptionQuizScore } from '@/api/tcm/quiz.js';
 
 // 多语言
 const { t, locale } = useI18n();

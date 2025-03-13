@@ -11,3 +11,12 @@ export const fetchRankingData = async () => {
         return [];
     }
 };
+export const fetchPrescriptionRankingData = async () => {
+    try {
+        const response = await axios.get('/api/tcm/ranking/prescription');
+        return response.data.data;
+    } catch (error) {
+        console.error('获取药方小测排名数据失败:', error);
+        return [];
+    }
+};
