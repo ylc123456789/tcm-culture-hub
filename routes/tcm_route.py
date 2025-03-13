@@ -156,11 +156,18 @@ def getRanking():
 def getQuizQuestion():
     lang = request.args.get('lang', 'zh')
     difficulty = request.args.get('difficulty')
+    print(difficulty)
     doneQuestionIds = []
     print(request.args.get('doneQuestionIds'))
     if request.args.get('doneQuestionIds') != '':
         for id in request.args.get('doneQuestionIds').split(','):
-            doneQuestionIds.append(int(id))
+            if id.startswith(" "):
+                sid = int(id[1:])
+            else:
+                sid = int(id)
+            doneQuestionIds.append(sid)
+            print(doneQuestionIds)
+            # doneQuestionIds.append(int(id))
 
     if lang == 'en':
         difficulty_rank = Prescription.query.order_by(Prescription.constituteNumber).all()
@@ -171,13 +178,12 @@ def getQuizQuestion():
     questions_2 = difficulty_rank[len(difficulty_rank)//3: 2 * len(difficulty_rank)//3]
     questions_3 = difficulty_rank[2 * len(difficulty_rank)//3:]
 
-
-    if difficulty == 1:
+    if difficulty == '1':
         num = random.randint(1, len(questions_1))
         while num in doneQuestionIds:
             num = random.randint(1, len(questions_1))
         question = questions_1[num]
-    elif difficulty == 2:
+    elif difficulty == '2':
         num = random.randint(1, len(questions_2))
         while num in doneQuestionIds:
             num = random.randint(1, len(questions_2))
@@ -195,6 +201,8 @@ def getQuizQuestion():
         if constitute.startswith(" "):
             c = constitute[1:]
             stander_cons.append(c)
+        else:
+            stander_cons.append(constitute)
     return jsonify({
         "id": pid,
         "prescriptionName": prescriptionName,
