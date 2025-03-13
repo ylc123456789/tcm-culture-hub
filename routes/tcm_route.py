@@ -157,16 +157,21 @@ def getQuizQuestion():
     lang = request.args.get('lang', 'zh')
     difficulty = request.args.get('difficulty')
     doneQuestionIds = []
-    for id in request.args.get('doneQuestionIds').split(','):
-        doneQuestionIds.append(int(id))
+    print(request.args.get('doneQuestionIds'))
+    if request.args.get('doneQuestionIds') != '':
+        for id in request.args.get('doneQuestionIds').split(','):
+            doneQuestionIds.append(int(id))
 
     if lang == 'en':
         difficulty_rank = Prescription.query.order_by(Prescription.constituteNumber).all()
     else:
         difficulty_rank = ChinesePrescription.query.order_by(ChinesePrescription.constituteNumber).all()
-    questions_1 = difficulty_rank[1:len(difficulty_rank)/3]
-    questions_2 = difficulty_rank[len(difficulty_rank)/3: 2 * len(difficulty_rank)/3]
-    questions_3 = difficulty_rank[2 * len(difficulty_rank)/3:]
+
+    questions_1 = difficulty_rank[1:len(difficulty_rank)//3]
+    questions_2 = difficulty_rank[len(difficulty_rank)//3: 2 * len(difficulty_rank)//3]
+    questions_3 = difficulty_rank[2 * len(difficulty_rank)//3:]
+
+
     if difficulty == 1:
         num = random.randint(1, len(questions_1))
         while num in doneQuestionIds:
