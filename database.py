@@ -58,7 +58,7 @@ class Prescription(db.Model):
     constitute = db.Column(db.String, nullable=False)
     action = db.Column(db.String, nullable=False)
     indication = db.Column(db.String, nullable=False)
-    relate_herbs = db.Column(db.String, nullable=True)  # 存储为 JSON 字符串
+    constituteNumber = db.Column(db.Integer, nullable=False)
 
     def __repr__(self):
         return f"<Prescription {self.name, self.constitute, self.function}>"
@@ -70,7 +70,7 @@ class ChinesePrescription(db.Model):
     constitute = db.Column(db.String, nullable=False)
     action = db.Column(db.String, nullable=False)
     indication = db.Column(db.String, nullable=False)
-    relate_herbs = db.Column(db.String, nullable=True)  # 存储为 JSON 字符串
+    constituteNumber = db.Column(db.Integer, nullable=False)
 
     def __repr__(self):
         return f"<Chinese Prescription {self.name, self.constitute, self.function}>"
@@ -122,6 +122,7 @@ class ChatHistory(db.Model):
             "created_at": self.created_at.isoformat(),
         }
 
+# Herb Quiz score
 class Rank(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String, nullable=False)
@@ -130,6 +131,14 @@ class Rank(db.Model):
     def __repr__(self):
         return f"<Rank {self.username}>"
 
+# Prescription Quiz score
+class Score(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String, nullable=False)
+    accuracy = db.Column(db.Integer, nullable=False)
+    time = db.Column(db.Integer, nullable=False)
+    def __repr__(self):
+        return f"<Score {self.username}>"
 
 # 初始化数据库并插入默认数据
 def init_db(app):
@@ -184,7 +193,9 @@ def init_db(app):
                 reader = csv.reader(file)
                 # 遍历每一行
                 for row in reader:
-                    pre = Prescription(name=row[0], constitute=row[1], action=row[2], indication=row[3])
+                    constituteNumber = len(row[1].split(';'))
+                    pre = Prescription(name=row[0], constitute=row[1], action=row[2], indication=row[3],
+                                       constituteNumber=constituteNumber)
                     db.session.add(pre)
                     db.session.commit()
             print("默认en处方数据已插入")
@@ -195,7 +206,9 @@ def init_db(app):
                 reader = csv.reader(file)
                 # 遍历每一行
                 for row in reader:
-                    pre = ChinesePrescription(name=row[0], constitute=row[1], action=row[2], indication=row[3])
+                    constituteNumber = len(row[1].split(';'))
+                    pre = ChinesePrescription(name=row[0], constitute=row[1], action=row[2], indication=row[3],
+                                              constituteNumber=constituteNumber)
                     db.session.add(pre)
                     db.session.commit()
             print("默认ch处方数据已插入")

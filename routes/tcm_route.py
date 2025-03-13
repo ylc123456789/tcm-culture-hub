@@ -2,7 +2,7 @@ import json
 import random
 
 from flask import Blueprint, jsonify, request
-from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription, Rank
+from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription, Rank, Score
 
 tcm_dp = Blueprint('tcm_dp', __name__, url_prefix='/api/tcm')
 
@@ -151,4 +151,69 @@ def getRanking():
         "status": "success",
         "data": data
     })
+
+@tcm_dp.route('/prescriptionQuiz/question', methods=['GET'])
+def getQuizQuestion():
+    lang = request.args.get('lang', 'zh')
+    difficulty = request.args.get('difficulty')
+    doneQuestionIds = []
+    for id in request.args.get('doneQuestionIds').split(','):
+        doneQuestionIds.append(int(id))
+
+    if lang == 'en':
+        difficulty_rank = Prescription.query.order_by(Prescription.constituteNumber).all()
+    else:
+        difficulty_rank = ChinesePrescription.query.order_by(ChinesePrescription.constituteNumber).all()
+    questions_1 = difficulty_rank[1:len(difficulty_rank)/3]
+    questions_2 = difficulty_rank[len(difficulty_rank)/3: 2 * len(difficulty_rank)/3]
+    questions_3 = difficulty_rank[2 * len(difficulty_rank)/3:]
+    if difficulty == 1:
+        num = random.randint(1, len(questions_1))
+        while num in doneQuestionIds:
+            num = random.randint(1, len(questions_1))
+        question = questions_1[num]
+    elif difficulty == 2:
+        num = random.randint(1, len(questions_2))
+        while num in doneQuestionIds:
+            num = random.randint(1, len(questions_2))
+        question = questions_2[num]
+    else:
+        num = random.randint(1, len(questions_3))
+        while num in doneQuestionIds:
+            num = random.randint(1, len(questions_3))
+        question = questions_3[num]
+    pid = question.id
+    prescriptionName = question.name
+    constituteList = question.constitute.split(';')
+    stander_cons = []
+    for constitute in constituteList:
+        if constitute.startswith(" "):
+            c = constitute[1:]
+            stander_cons.append(c)
+    return jsonify({
+        "id": pid,
+        "prescriptionName": prescriptionName,
+        "correctHerbIds": stander_cons,
+        "difficulty": difficulty
+    })
+
+@tcm_dp.route('/score', methods=['POST'])
+def prescriptionScore():
+    data = request.get_json()
+    username = data.get('username')
+    if not username:
+        return jsonify({'message': 'No available user'})
+    accuracy = data.get('accuracy')
+    score = Score.query.filter_by(username=username).first()
+    if not score:
+        new_score = Score(username=username, accuracy=accuracy, time=1)
+        db.session.add(new_score)
+    else:
+        accuracy = (score.accuracy * score.time + accuracy) / (score.time + 1)
+        score.time += 1
+        score.accuracy = accuracy
+    db.session.commit()
+    return jsonify({'message': 'Input succeed'})
+
+
 
