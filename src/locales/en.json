@@ -62,6 +62,7 @@
     "result": "Result"
   },
   "quiz": {
+    "title": "Quiz",
     "startQuiz": "Start Quiz",
     "loading": "Loading...",
     "resultTitle": "Quiz Results",

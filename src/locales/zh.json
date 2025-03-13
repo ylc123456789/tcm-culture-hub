@@ -62,6 +62,7 @@
     "result": "结果"
   },
   "quiz": {
+    "title": "小测",
     "startQuiz": "开始 测试",
     "loading": "加载...",
     "resultTitle": "测试 结果",
