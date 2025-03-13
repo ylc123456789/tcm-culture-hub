@@ -152,6 +152,22 @@ def getRanking():
         "data": data
     })
 
+@tcm_dp.route('/ranking/prescription', methods=['GET'])
+def getRankingPrescription():
+    scores = Score.query.order_by(Score.accuracy.desc()).all()
+    data = []
+    for i in range(0,10):
+        if len(scores) >= i + 1:
+            data.append({
+                "username": scores[i].username,
+                "accuracy": int(scores[i].accuracy),
+            })
+        i += 1
+    return jsonify({
+        "status": "success",
+        "data": data
+    })
+
 @tcm_dp.route('/prescriptionQuiz/question', methods=['GET'])
 def getQuizQuestion():
     lang = request.args.get('lang', 'zh')
