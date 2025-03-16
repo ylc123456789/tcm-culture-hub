@@ -92,6 +92,7 @@
   },
   "dashboard": {
     "welcome": "欢迎来到管理系统",
+    "update": "更新",
     "logout": "退出登录"
   },
   "map": {

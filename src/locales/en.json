@@ -92,6 +92,7 @@
   },
   "dashboard": {
     "welcome": "Welcome to the Admin Dashboard",
+    "update": "Update",
     "logout": "Logout"
   },
   "map": {
