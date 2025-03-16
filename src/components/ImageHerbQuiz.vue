@@ -7,7 +7,19 @@
     <!-- 答题进行中 -->
     <div v-else-if="quizState === 'inProgress'" class="quiz-container">
       <div class="question" v-if="currentDetail">
-        <img :src="currentDetail.imageUrl" alt="Herb Image" />
+        <!-- 图片加载区域 -->
+        <div class="image-wrapper">
+          <img
+              v-show="!imageLoading"
+              :src="currentDetail.imageUrl"
+              alt="Herb Image"
+              @load="imageLoading = false"
+          />
+          <div v-show="imageLoading" class="spinner">
+            <!-- 简单旋转动画，可以用 CSS 动画 -->
+            <div class="loader"></div>
+          </div>
+        </div>
         <div class="options">
           <button
               v-for="option in currentDetail.options"
@@ -54,6 +66,7 @@ const currentIndex = ref(0);
 const currentDetail = ref(null);
 const results = ref([]);
 const feedback = ref('');
+const imageLoading = ref(true); // 新增：图片加载状态
 
 const startQuiz = async () => {
   // 根据当前语言获取药材 id 数组
@@ -82,6 +95,8 @@ const loadNextQuestion = async () => {
     console.log('Quiz result submitted:', res);
     return;
   }
+  // 每次加载题目前将图片加载状态重置为 true
+  imageLoading.value = true;
   const id = herbIds.value[currentIndex.value];
   currentDetail.value = await getHerbDetail(id, route.params.lang);
   feedback.value = '';
@@ -122,7 +137,6 @@ const resetQuiz = () => {
   feedback.value = '';
 };
 
-// 监听语言切换，如果在答题过程中切换语言，则重新获取当前题目的详情数据
 watch(
     () => locale.value,
     async (newLang) => {
@@ -150,6 +164,39 @@ watch(
 .quiz-container .question img {
   max-width: 100%;
   height: auto;
+}
+
+/* 图片加载区域 */
+.image-wrapper {
+  position: relative;
+  min-height: 200px; /* 根据需要设置一个合适的高度 */
+}
+
+/* Spinner 样式 */
+.spinner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.loader {
+  border: 6px solid #f3f3f3;
+  border-top: 6px solid #3498db;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+
+/* Spinner 动画 */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .options {
