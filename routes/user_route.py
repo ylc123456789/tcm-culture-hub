@@ -54,7 +54,43 @@ def profile():
 def user_info():
     current_user = get_jwt_identity()
     user = User.query.filter_by(username=current_user).first()
-    return jsonify({
+    data = {
         "id": user.id,
         "username": user.username,
+        "height": user.height,
+        "weight": user.weight,
+        "age": user.age,
+    }
+    return jsonify({
+        "code": 0,
+        "data": data,
+        "message": "Success"
         }), 200
+
+@user_bp.route('/user/info', methods=['PUT'])
+@jwt_required()
+def update_info():
+    data = request.get_json()
+    username = get_jwt_identity()
+    height = data.get('height')
+    weight = data.get('weight')
+    age = data.get('age')
+    user = User.query.filter_by(username=username).first()
+    user.height = height
+    user.weight = weight
+    user.age = age
+    db.session.commit()
+    user = User.query.filter_by(username=username).first()
+    data = {
+        "id": user.id,
+        "username": user.username,
+        "height": user.height,
+        "weight": user.weight,
+        "age": user.age,
+    }
+    return jsonify({
+        "code": 0,
+        "data": data,
+        "message": "Profile updated successfully!"
+    }), 200
+
