@@ -92,6 +92,9 @@
   },
   "dashboard": {
     "welcome": "Welcome to the Admin Dashboard",
+    "height": "Height:",
+    "weight": "Weight:",
+    "age": "Age:",
     "update": "Update",
     "logout": "Logout"
   },

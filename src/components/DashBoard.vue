@@ -9,15 +9,15 @@
     <!-- 新增：显示并编辑身高、体重、年龄 -->
     <div>
       <p>
-        身高:
+        {{ $t('dashboard.height') }}
         <input v-model="height" type="number" placeholder="请输入身高" />
       </p>
       <p>
-        体重:
+        {{ $t('dashboard.weight') }}
         <input v-model="weight" type="number" placeholder="请输入体重" />
       </p>
       <p>
-        年龄:
+        {{ $t('dashboard.age') }}
         <input v-model="age" type="number" placeholder="请输入年龄" />
       </p>
       <button @click="handleUpdate">{{ $t('dashboard.update') }}</button>
