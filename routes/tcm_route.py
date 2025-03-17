@@ -157,7 +157,7 @@ def getRanking():
 
 @tcm_dp.route('/ranking/prescription', methods=['GET'])
 def getRankingPrescription():
-    scores = Score.query.order_by((Score.accuracy - 0.23 * Score.totalTime).desc()).all()
+    scores = Score.query.order_by((Score.accuracy - 0.13 * Score.totalTime).desc()).all()
     data = []
     for i in range(0, 10):
         if len(scores) >= i + 1:
