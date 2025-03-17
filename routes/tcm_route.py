@@ -125,22 +125,25 @@ def quizResultInput():
     if not username:
         return jsonify({'message': 'No available user'})
     accuracy = data.get('accuracy')
+    totalTime = data.get('totalTime')
     rank = Rank.query.filter_by(username=username).first()
     if not rank:
-        new_rank = Rank(username=username, accuracy=accuracy, time=1)
+        new_rank = Rank(username=username, accuracy=accuracy, time=1, totalTime=totalTime)
         db.session.add(new_rank)
     else:
         accuracy = (rank.accuracy * rank.time + accuracy) / (rank.time + 1)
+        totalTime = (rank.totalTime * rank.time + totalTime) / (rank.time + 1)
         rank.time += 1
         rank.accuracy = accuracy
+        rank.totalTime = totalTime
     db.session.commit()
     return jsonify({'message': 'Input succeed'})
 
 @tcm_dp.route('/ranking', methods=['GET'])
 def getRanking():
-    ranks = Rank.query.order_by(Rank.accuracy.desc()).all()
+    ranks = Rank.query.order_by((Rank.accuracy - 0.23 * Rank.totalTime).desc()).all()
     data = []
-    for i in range(0,10):
+    for i in range(0, 10):
         if len(ranks) >= i + 1:
             data.append({
                 "username": ranks[i].username,
@@ -154,9 +157,9 @@ def getRanking():
 
 @tcm_dp.route('/ranking/prescription', methods=['GET'])
 def getRankingPrescription():
-    scores = Score.query.order_by(Score.accuracy.desc()).all()
+    scores = Score.query.order_by((Score.accuracy - 0.23 * Score.totalTime).desc()).all()
     data = []
-    for i in range(0,10):
+    for i in range(0, 10):
         if len(scores) >= i + 1:
             data.append({
                 "username": scores[i].username,
@@ -233,14 +236,17 @@ def prescriptionScore():
     if not username:
         return jsonify({'message': 'No available user'})
     accuracy = data.get('accuracy')
+    totalTime = data.get('totalTime')
     score = Score.query.filter_by(username=username).first()
     if not score:
-        new_score = Score(username=username, accuracy=accuracy, time=1)
+        new_score = Score(username=username, accuracy=accuracy, time=1, totalTime=totalTime)
         db.session.add(new_score)
     else:
         accuracy = (score.accuracy * score.time + accuracy) / (score.time + 1)
+        totalTime = (score.totalTime * score.time + totalTime) / (score.time + 1)
         score.time += 1
         score.accuracy = accuracy
+        score.totalTime = totalTime
     db.session.commit()
     return jsonify({'message': 'Input succeed'})
 

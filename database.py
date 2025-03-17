@@ -130,7 +130,8 @@ class Rank(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String, nullable=False)
     accuracy = db.Column(db.Integer, nullable=False)
-    time = db.Column(db.Integer, nullable=False)
+    time = db.Column(db.Integer, nullable=False)    # 做题次数
+    totalTime = db.Column(db.Integer, nullable=False)   # 做题用时
     def __repr__(self):
         return f"<Rank {self.username}>"
 
@@ -139,7 +140,8 @@ class Score(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String, nullable=False)
     accuracy = db.Column(db.Integer, nullable=False)
-    time = db.Column(db.Integer, nullable=False)
+    time = db.Column(db.Integer, nullable=False)    # 做题次数
+    totalTime = db.Column(db.Integer, nullable=False)  # 做题用时
     def __repr__(self):
         return f"<Score {self.username}>"
 
