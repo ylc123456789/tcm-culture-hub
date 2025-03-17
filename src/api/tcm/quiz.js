@@ -35,14 +35,16 @@ export async function getPrescriptionQuestion(lang, difficulty, doneQuestionIds)
  * 提交药方小测得分
  * @param {Number} accuracy - 正确率，百分比数字
  * @param {String} username - 当前用户名（未登录可为空字符串）
+ * @param {Number} totalTime - 完成测试所花费的总时间（秒）
  * @param {String} lang - 当前语言
  * @returns {Promise<Object>} 返回后端处理结果
  */
-export async function submitPrescriptionQuizScore(accuracy, username, lang) {
+export async function submitPrescriptionQuizScore(accuracy, username, totalTime, lang) {
     try {
         const response = await axios.post(`${API_BASE_URL}/tcm/score`, {
             accuracy,
             username,
+            totalTime,
             lang
         });
         return response.data;
@@ -90,16 +92,18 @@ export const getHerbDetail = async (id, lang = 'zh') => {
 
 /**
  * 提交 Quiz 测试结果
- * 只提交 quiz 的正确率和当前用户的 username
+ * 提交的内容包括 quiz 的正确率、总耗时和当前用户的用户名
  * @param {Number} accuracy 正确率（百分比）
  * @param {String} username 当前用户的用户名
+ * @param {Number} totalTime 完成测试所花费的总时间（单位：秒）
  * @param {String} lang 语言（默认 'zh'）
  */
-export const submitQuizScore = async (accuracy, username, lang = 'zh') => {
+export const submitQuizScore = async (accuracy, username, totalTime, lang = 'zh') => {
     try {
         const response = await axios.post(`${API_BASE_URL}/tcm/quiz-result`, {
             accuracy,
             username,
+            totalTime,
             lang
         });
         return response.data;
@@ -108,4 +112,3 @@ export const submitQuizScore = async (accuracy, username, lang = 'zh') => {
         return { error: error.message };
     }
 };
-

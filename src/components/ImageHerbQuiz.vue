@@ -44,6 +44,10 @@
           {{ result.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
         </li>
       </ul>
+      <div class="time-info">
+        <!-- 显示总耗时（单位：秒） -->
+        {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
+      </div>
       <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
     </div>
   </div>
@@ -68,7 +72,14 @@ const results = ref([]);
 const feedback = ref('');
 const imageLoading = ref(true); // 新增：图片加载状态
 
+// 新增：记录开始时间和总耗时（单位：秒）
+const quizStartTime = ref(0);
+const totalTime = ref(0);
+
 const startQuiz = async () => {
+  // 记录测试开始时间
+  quizStartTime.value = Date.now();
+
   // 根据当前语言获取药材 id 数组
   herbIds.value = await getHerbIds(route.params.lang);
   if (herbIds.value.length === 0) {
@@ -83,6 +94,8 @@ const startQuiz = async () => {
 
 const loadNextQuestion = async () => {
   if (currentIndex.value >= herbIds.value.length) {
+    // 测试结束：计算总耗时（单位：秒，可调整为毫秒）
+    totalTime.value = Math.floor((Date.now() - quizStartTime.value) / 1000);
     quizState.value = 'finished';
     // 计算正确率
     const total = results.value.length;
@@ -90,8 +103,8 @@ const loadNextQuestion = async () => {
     const accuracy = total ? (correctCount / total) * 100 : 0;
     // 若用户未登录，则传空字符串作为 username
     const username = authStore.user ? authStore.user.username : "";
-    // 提交测试结果：正确率和当前用户的 username
-    const res = await submitQuizScore(accuracy, username, route.params.lang);
+    // 提交测试结果：正确率、总耗时和当前用户的 username
+    const res = await submitQuizScore(accuracy, username, totalTime.value, route.params.lang);
     console.log('Quiz result submitted:', res);
     return;
   }
@@ -135,6 +148,7 @@ const resetQuiz = () => {
   currentDetail.value = null;
   results.value = [];
   feedback.value = '';
+  totalTime.value = 0;
 };
 
 watch(
@@ -211,5 +225,10 @@ watch(
 .feedback {
   margin-top: 10px;
   font-weight: bold;
+}
+
+.time-info {
+  margin-top: 20px;
+  font-size: 1.2em;
 }
 </style>

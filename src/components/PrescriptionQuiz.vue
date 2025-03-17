@@ -16,7 +16,7 @@
         {{ $t('quiz.difficulty') }}: {{ currentQuestion.difficulty }}
       </div>
 
-      <!-- 药材选择区（与之前 gamepage 中药材选择类似） -->
+      <!-- 药材选择区 -->
       <div class="herb-selection">
         <!-- 切换分类 / 性味模式按钮 -->
         <button @click="toggleDisplayMode" class="toggle-mode-btn">
@@ -79,6 +79,10 @@
         </li>
       </ul>
       <p>{{ $t('quiz.accuracy') }}: {{ accuracy }}%</p>
+      <div class="time-info">
+        <!-- 显示总耗时（单位：秒） -->
+        {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
+      </div>
       <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
     </div>
   </div>
@@ -101,7 +105,7 @@ import { getPrescriptionQuestion, submitPrescriptionQuizScore } from '@/api/tcm/
 const { t, locale } = useI18n();
 // 路由
 const route = useRoute();
-// 用户信息（提交分数时仍需使用）
+// 用户信息
 const authStore = useAuthStore();
 
 // quiz 状态：'notStarted', 'inProgress', 'finished'
@@ -112,7 +116,7 @@ const totalQuestions = 5;
 // 当前难度，初始为 1
 const currentDifficulty = ref(1);
 
-// 当前题目的数据（包含 id、prescriptionName、correctHerbIds、difficulty）
+// 当前题目的数据
 const currentQuestion = ref({
   id: '',
   prescriptionName: '',
@@ -120,12 +124,12 @@ const currentQuestion = ref({
   difficulty: 1
 });
 
-// 用于记录每题答题结果，结构：{ questionId, prescriptionName, selectedHerbs, correct }
+// 记录每题答题结果，结构：{ questionId, prescriptionName, selectedHerbs, correct }
 const results = ref([]);
 // 当前题反馈信息
 const feedback = ref('');
 
-// 药材选择相关（与之前的 herb 选择代码类似）
+// 药材选择相关
 const categories = ref([]);
 const selectedCategory = ref('');
 const herbs = ref([]);
@@ -133,6 +137,10 @@ const isClassificationMode = ref(false);
 const classifications = ref([]);
 const selectedClassification = ref('');
 const selectedHerbs = ref([]);
+
+// 新增：记录测验开始时间和总耗时（单位：秒）
+const quizStartTime = ref(0);
+const totalTime = ref(0);
 
 // 加载药材数据：按分类方式
 const loadHerbData = async () => {
@@ -184,7 +192,8 @@ const toggleHerb = (id) => {
 // 加载下一题
 const loadNextQuestion = async () => {
   if (currentIndex.value >= totalQuestions) {
-    // 测试结束
+    // 测验结束：计算总耗时（秒）
+    totalTime.value = Math.floor((Date.now() - quizStartTime.value) / 1000);
     quizState.value = 'finished';
     return;
   }
@@ -203,13 +212,16 @@ const loadNextQuestion = async () => {
       difficulty: question.difficulty
     };
   } else {
-    // 获取题目失败时，简单处理为结束测试
+    // 获取题目失败时，结束测试
     quizState.value = 'finished';
   }
 };
 
 // 开始测试
 const startQuiz = async () => {
+  // 记录测试开始时间
+  quizStartTime.value = Date.now();
+
   // 初始化题目索引、当前难度和结果数组
   currentIndex.value = 0;
   currentDifficulty.value = 1;
@@ -227,7 +239,7 @@ const submitAnswer = async () => {
     alert(t('quiz.selectAtLeastOneHerb'));
     return;
   }
-  // 判断答案是否正确：简单比较两个数组（忽略顺序）
+  // 判断答案是否正确（简单比较两个数组，忽略顺序）
   const correctSet = new Set(currentQuestion.value.correctHerbIds);
   const userSet = new Set(selectedHerbs.value);
   let correct = true;
@@ -244,12 +256,10 @@ const submitAnswer = async () => {
 
   // 根据答题结果调整难度
   if (correct) {
-    // 答对时：如果当前难度小于 3，则提高 1，否则保持 3
     if (currentDifficulty.value < 3) {
       currentDifficulty.value++;
     }
   } else {
-    // 答错时：如果当前难度大于 1，则降低 1，否则保持 1
     if (currentDifficulty.value > 1) {
       currentDifficulty.value--;
     }
@@ -273,25 +283,24 @@ const submitAnswer = async () => {
   }, 2000);
 };
 
-// 当所有题目结束后，计算正确率并调用 API 提交分数
 const accuracy = ref(0);
 watch(quizState, async (newState) => {
   if (newState === 'finished') {
     const total = results.value.length;
     const correctCount = results.value.filter(item => item.correct).length;
     accuracy.value = total ? Math.round((correctCount / total) * 100) : 0;
-    // 提交分数时依然传递 username
+    // 提交分数时依然传递 username 和 totalTime
     const username = authStore.user ? authStore.user.username : '';
-    const res = await submitPrescriptionQuizScore(accuracy.value, username, route.params.lang);
+    const res = await submitPrescriptionQuizScore(accuracy.value, username, totalTime.value, route.params.lang);
     console.log('Prescription quiz score submitted:', res);
   }
 });
 
-// 监听语言切换，若答题中则重新加载当前题目的药材数据（分类数据自动刷新）
+// 监听语言切换，若答题中则重新加载当前题目的药材数据
 watch(() => route.params.lang, async () => {
   if (quizState.value === 'inProgress') {
     await loadHerbData();
-    // 可选：如果需要，当前题目详情也可重新加载
+    // 可选：当前题详情也可重新加载
   }
 });
 
@@ -304,6 +313,7 @@ const resetQuiz = () => {
   feedback.value = '';
   selectedHerbs.value = [];
   currentQuestion.value = { id: '', prescriptionName: '', correctHerbIds: [], difficulty: 1 };
+  totalTime.value = 0;
 };
 </script>
 
@@ -376,5 +386,9 @@ const resetQuiz = () => {
   margin-bottom: 10px;
   font-size: 14px;
   color: #555;
+}
+.time-info {
+  margin-top: 15px;
+  font-size: 1.2em;
 }
 </style>
