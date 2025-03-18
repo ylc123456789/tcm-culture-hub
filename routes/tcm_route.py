@@ -148,6 +148,7 @@ def getRanking():
             data.append({
                 "username": ranks[i].username,
                 "accuracy": int(ranks[i].accuracy),
+                "score": int(ranks[i].accuracy - 0.23 * ranks[i].totalTime)
             })
         i += 1
     return jsonify({
@@ -164,6 +165,7 @@ def getRankingPrescription():
             data.append({
                 "username": scores[i].username,
                 "accuracy": int(scores[i].accuracy),
+                "score": int(scores[i].accuracy - 0.13 * scores[i].totalTime)
             })
         i += 1
     return jsonify({
