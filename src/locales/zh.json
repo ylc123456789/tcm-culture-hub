@@ -105,6 +105,8 @@
   },
   "ranking": {
     "title": "药材图片测试排名",
+    "accuracyLabel": "准确率",
+    "scoreLabel": "分数",
     "noData": "无可用排名数据",
     "prescriptionTitle": "药方组成测试排名"
   }

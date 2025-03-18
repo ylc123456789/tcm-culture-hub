@@ -105,6 +105,8 @@
   },
   "ranking": {
     "title": "Image Herb Quiz Ranking",
+    "accuracyLabel": "Accuracy",
+    "scoreLabel": "Score",
     "noData": "No available ranking data",
     "prescriptionTitle": "Prescription Quiz Ranking"
   }

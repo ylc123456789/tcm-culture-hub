@@ -5,7 +5,12 @@
       <li v-for="(user, index) in rankingData" :key="user.username">
         <span class="rank">{{ index + 1 }}</span>
         <span class="username">{{ user.username }}</span>
-        <span class="accuracy">{{ user.accuracy }}%</span>
+        <span class="accuracy">
+          {{ $t('ranking.accuracyLabel') }}: {{ user.accuracy }}%
+        </span>
+        <span class="score">
+          {{ $t('ranking.scoreLabel') }}: {{ user.score }}
+        </span>
       </li>
     </ul>
     <p v-else>
