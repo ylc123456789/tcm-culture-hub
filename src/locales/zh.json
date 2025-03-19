@@ -109,5 +109,10 @@
     "scoreLabel": "分数",
     "noData": "无可用排名数据",
     "prescriptionTitle": "药方组成测试排名"
+  },
+  "suggestion": {
+    "loginPrompt": "请登录以体验更多功能和内容。",
+    "healthSuggestionLabel": "养生建议",
+    "fetchError": "获取建议失败，请稍后再试。"
   }
 }

@@ -9,6 +9,8 @@
     <div class="content-container">
       <HelloWorld msg="你做到了！" />
       <TheWelcome />
+      <!-- 在这里引用养生信息组件 -->
+      <HealthSuggestion />
       <router-link to="/new-page">
         <button>去新页面</button>
       </router-link>
@@ -20,8 +22,10 @@
 import HelloWorld from './HelloWorld.vue';
 import TheWelcome from './TheWelcome.vue';
 import Map from './Map.vue';
-import RankingList from './RankingList.vue'; // 引入排名组件
-import PrescriptionRankingList from './PrescriptionRankingList.vue'; //药方测试排名
+import RankingList from './RankingList.vue';
+import PrescriptionRankingList from './PrescriptionRankingList.vue';
+// 引入养生信息组件
+import HealthSuggestion from './HealthSuggestion.vue';
 </script>
 
 <style scoped>
@@ -45,4 +49,3 @@ import PrescriptionRankingList from './PrescriptionRankingList.vue'; //药方测
   padding: 20px;
 }
 </style>
-

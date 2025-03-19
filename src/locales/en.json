@@ -109,5 +109,10 @@
     "scoreLabel": "Score",
     "noData": "No available ranking data",
     "prescriptionTitle": "Prescription Quiz Ranking"
+  },
+  "suggestion": {
+    "loginPrompt": "Please log in to access more features and content.",
+    "healthSuggestionLabel": "Health Suggestion",
+    "fetchError": "Failed to fetch suggestion. Please try again later."
   }
 }
