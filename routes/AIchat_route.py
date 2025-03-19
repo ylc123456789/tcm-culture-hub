@@ -1,9 +1,6 @@
 from flask import Blueprint, jsonify, request
 from database import ChatHistory, db
-from openai import OpenAI
-
-
-client = OpenAI(api_key="sk-6b2c67a266834cb7a373f5ee07f510ba", base_url="https://api.deepseek.com")
+from config import client
 
 aichat_bp = Blueprint('aichat', __name__, url_prefix='/api/chat')
 

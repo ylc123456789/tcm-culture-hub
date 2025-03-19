@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from database import db, User
+from config import client
 
 user_bp = Blueprint('user', __name__, url_prefix='/api')
 
@@ -94,3 +95,40 @@ def update_info():
         "message": "Profile updated successfully!"
     }), 200
 
+@user_bp.route('/health-suggestion', methods=['POST'])
+def health_suggestion():
+    data = request.get_json()
+    lang = data.get('lang')
+    month = data.get('month')
+    age = data.get('age')
+    weight = data.get('weight')
+    height = data.get('height')
+
+    if lang == 'en':
+        dic = {
+            1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June", 7: "July", 8: "August",
+            9: "September", 10: "October", 11: "November", 12: "December",
+        }
+        month = dic.get(month)
+        messages = [{
+            "role": "assistant",
+            "content": f"Suppose you are a Chinese medicine health expert, I have a user here, age is {age} years "
+                       f"old, height is {height}cm, weight is {weight}kg, the current is {month}, please give "
+                       f"conditioning suggestions, note, just reply to the suggestion, the number of words does not "
+                       f"exceed 150 words"
+        }]
+    else:
+        messages = [{
+            "role": "assistant",
+            "content": f"假设你是一个中药养生专家，我这里有个用户，年龄{age}岁，身高{height}cm，体重{weight}kg，当前是{month}月，"
+                       f"请给出调理建议，注意，只需回复建议就可以，字数不超过150字"
+        }]
+
+    response = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=messages
+    )
+    response_message = response.choices[0].message.content
+    return jsonify({
+        "suggestion": response_message
+    }), 200
