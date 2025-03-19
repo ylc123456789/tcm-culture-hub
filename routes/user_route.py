@@ -115,7 +115,7 @@ def health_suggestion():
             "content": f"Suppose you are a Chinese medicine health expert, I have a user here, age is {age} years "
                        f"old, height is {height}cm, weight is {weight}kg, the current is {month}, please give "
                        f"conditioning suggestions, note, just reply to the suggestion, the number of words does not "
-                       f"exceed 150 words"
+                       f"exceed 150 words, in english"
         }]
     else:
         messages = [{
