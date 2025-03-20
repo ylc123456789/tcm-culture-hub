@@ -38,7 +38,7 @@ export const useAuthStore = defineStore('auth', {
             if (!this.token) return;
             try {
                 const response = await getUserInfo(this.token);
-                // 假设后端返回格式为 { code: 0, data: { id, username, height, weight, age } }
+                // 假设后端返回格式为 { code: 0, data: { id, username, role, height, weight, age } }
                 if (response.data.code === 0) {
                     this.user = response.data.data;
                 } else {

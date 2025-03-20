@@ -9,7 +9,10 @@ import PrescriptionDetail from './components/PrescriptionDetail.vue'
 import HerbList from './components/HerbList.vue'
 import HerbDetail from './components/HerbDetail.vue'
 import GamePage from './components/GamePage.vue'
-import QuizPage from './components/QuizPage.vue'; // 新增的刷题页面
+import QuizPage from './components/QuizPage.vue'
+import AdminPage from './components/AdminPage.vue'
+import HerbManagement from './components/admin/HerbManagement.vue'
+import PrescriptionManagement from './components/admin/PrescriptionManagement.vue'
 import { useAuthStore } from '@/stores/authStore'
 import i18n from './i18n'
 
@@ -24,12 +27,21 @@ const routes = [
     { path: '/:lang/herbs', name: 'HerbList', component: HerbList },
     { path: '/:lang/herbs/:id', name: 'HerbDetail', component: HerbDetail, props: true },
     { path: '/:lang/game', name: 'GamePage', component: GamePage },
-    // 新增的刷题页面路由
     { path: '/:lang/quiz', name: 'QuizPage', component: QuizPage },
-
+    // 新增的管理页面路由，带有子路由
+    {
+        path: '/:lang/admin',
+        name: 'AdminPage',
+        component: AdminPage,
+        meta: { requiresAuth: true, requiresAdmin: true },
+        children: [
+            { path: 'herbs', name: 'HerbManagement', component: HerbManagement },
+            { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement },
+            // 你可以继续添加其他管理页面子路由
+        ]
+    },
     // 处理根路径，默认重定向到 `/zh/home`
     { path: '/', redirect: '/zh/home' },
-
     // 处理未知语言，重定向到默认语言（中文）
     { path: '/:lang(.*)*', redirect: '/zh/home' }
 ]
@@ -49,7 +61,7 @@ router.beforeEach((to, from, next) => {
         return next('/zh/home')
     }
 
-    // 切换 `i18n` 语言
+    // 切换 i18n 语言
     i18n.global.locale = lang
 
     // 检查是否需要登录
@@ -57,10 +69,13 @@ router.beforeEach((to, from, next) => {
         return next(`/${lang}/login`)
     }
 
+    // 检查是否需要管理员权限
+    if (to.meta.requiresAdmin && (!authStore.user || authStore.user.role !== 'admin')) {
+        // 这里可根据需求重定向到首页或者显示无权限提示页面
+        return next(`/${lang}/home`)
+    }
+
     next()
 })
 
 export default router
-
-
-
