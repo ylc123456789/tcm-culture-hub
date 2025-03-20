@@ -20,6 +20,7 @@ class User(db.Model):
     height = db.Column(db.Integer, unique=False, nullable=True)
     weight = db.Column(db.Integer, unique=False, nullable=True)
     age = db.Column(db.Integer, unique=False, nullable=True)
+    role = db.Column(db.String(80), unique=False, nullable=False, default='client')
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -152,12 +153,9 @@ def init_db(app):
         # 避免重复插入
         if not User.query.first():
             default_users = [
-                User(username="Bicheng Li", password="bicheng.li@ucdconnect.ie"),
-                User(username="Yuchen Duan", password="yuchen.duan@ucdconnect.ie"),
-                User(username="Yilin Chen", password="yilin.chen@ucdconnect.ie"),
-                User(username="Ziqi Gao", password="ziqi.gao@ucdconnect.ie"),
-                User(username="Haochen Ma", password="haochen.ma@ucdconnect.ie"),
-                User(username="Jiayi Yang", password="jiayi.yang@ucdconnect.ie"),
+                User(username="Admin", password="$2b$12$FeqB4xc26Krjgis.11iVy./elyAnsTHsXmmAFK.QRDlU9JsxzVDfq",
+                     role='admin'),
+                User(username="Client", password="$2b$12$FeqB4xc26Krjgis.11iVy./elyAnsTHsXmmAFK.QRDlU9JsxzVDfq"),
             ]
             db.session.add_all(default_users)
             db.session.commit()

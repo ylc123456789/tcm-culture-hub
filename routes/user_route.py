@@ -61,6 +61,7 @@ def user_info():
         "height": user.height,
         "weight": user.weight,
         "age": user.age,
+        "role": user.role,
     }
     return jsonify({
         "code": 0,
