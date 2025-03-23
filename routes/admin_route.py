@@ -1,34 +1,122 @@
 import json
 
 from flask import Blueprint, jsonify, request
+from fuzzywuzzy import fuzz
+
 from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb
 
 admin_dp = Blueprint('admin', __name__, url_prefix='/api/admin')
 
 
-@admin_dp.route('/addHerb', methods=['POST'])
+@admin_dp.route('/addHerb', methods=['PUT'])
 def add_herb():
     data = request.get_json()
-    name = data.get('name')
-    enName = data.get('enName')
-    category = data.get('category')
-    enCategory = data.get('enCategory')
-    origin = data.get('origin')
-    enOrigin = data.get('enOrigin')
-    production_regions = data.get('production_regions')
-    enProduction_region = data.get('enProduction_region')
-    properties = data.get('properties')
-    enProperties = data.get('enProperties')
-    functions = data.get('functions')
-    enFunctions = data.get('enFunctions')
-    image = data.get('image')
-    enImage = data.get('enImage')
-    classification = data.get('classification')
-    enClassification = data.get('enClassification')
+    standardAction = data.get('action')
+    id = data.get('id')
+    name_en = data.get('name_en')
+    name_zh = data.get('name_zh')
+    category_en = data.get('category_en')
+    category_zh = data.get('category_zh')
+    origin_en = data.get('origin_en')
+    origin_zh = data.get('origin_zh')
+    production_regions_en = data.get('production_regions_en')
+    production_regions_zh = data.get('production_region_zh')
+    properties_en = data.get('properties_en')
+    properties_zh = data.get('properties_zh')
+    functions_en = data.get('functions_en')
+    functions_zh = data.get('functions_zh')
+    image_en = data.get('image_en')
+    image_zh = data.get('image_zh')
+    classification_en = data.get('classification_en')
+    classification_zh = data.get('classification_zh')
 
-@admin_dp.route('/addPrescription', methods=['POST'])
+    prescriptions_en = Prescription.query.all()
+    relate_en = []
+    for prescription in prescriptions_en:
+        cons = prescription.constitute
+        result = cons.split(';')
+        stander_result = [item.strip().lower() for item in result]
+        stander_name = name_en.strip().lower()
+        if stander_name in stander_result:
+            relate_en.append(prescription.id)
+    relate_json_en = json.dumps(relate_en)
+
+    prescriptions_zh = ChinesePrescription.query.all()
+    relate_zh = []
+    for prescription in prescriptions_zh:
+        cons = prescription.constitute
+        result = cons.split(';')
+        stander_result = [item.strip().lower() for item in result]
+        stander_name = name_zh.strip().lower()
+        # 模糊匹配
+        for item in stander_result:
+            # 使用 fuzz.ratio 计算相似度（0-100）
+            similarity = fuzz.ratio(stander_name, item)
+            if similarity >= 80:  # 设置相似度阈值（例如 80）
+                relate_zh.append(prescription.id)
+                break  # 如果匹配成功，跳出循环
+    relate_json_zh = json.dumps(relate_zh)
+
+    if standardAction == 1:
+        herb = Herb(name=name_en, categpry=category_en, origin=origin_en, production_regions=production_regions_en,
+                    properties=properties_en, functions=functions_en, image_en=image_en, classification=classification_en,
+                    relate_prescription=relate_json_en)
+        cHerb = ChineseHerb(name=name_zh, categpry=category_zh, origin=origin_zh, production_regions=production_regions_zh,
+                            properties=properties_zh, functions=functions_zh, image_en=image_zh,
+                            classification=classification_zh, relate_prescription=relate_json_zh)
+        db.session.add(herb)
+        db.session.add(cHerb)
+    else:
+        herb = Herb.query.filter_by(id=id).first()
+        cHerb = ChineseHerb.query.filter_by(id=id).first()
+
+        herb.name = name_en
+        herb.category = category_en
+        herb.origin = origin_en
+        herb.production_regions = production_regions_en
+        herb.properties = properties_en
+        herb.functions = functions_en
+        herb.image_en = image_en
+        herb.classification = classification_en
+        herb.relate_prescription = relate_json_en
+
+        cHerb.name = name_zh
+        cHerb.category = category_zh
+        cHerb.origin = origin_zh
+        cHerb.production_regions = production_regions_zh
+        cHerb.properties = properties_zh
+        cHerb.functions = functions_zh
+        cHerb.image_en = image_zh
+        cHerb.classification = classification_zh
+        cHerb.relate_prescription = relate_json_zh
+
+    db.session.commit()
+    return jsonify({'message': 'Success!'})
+
+
+@admin_dp.route('/addPrescription', methods=['PUT'])
 def add_prescription():
-    return
+    data = request.get_json()
+    name_en = data.get('name_en')
+    name_zh = data.get('name_zh')
+    constitute_en = data.get('constitute_en')
+    constitute_zh = data.get('constitute_zh')
+    action_en = data.get('action_en')
+    action_zh = data.get('action_zh')
+    indicator_en = data.get('indicator_en')
+    indicator_zh = data.get('indicator_zh')
+
+    constituteNumber = len(constitute_en.split(';'))
+    pre = Prescription(name=name_en, constitute=constitute_en, action=action_en, indication=indicator_en,
+                       constituteNumber=constituteNumber)
+    constituteNumber = len(constitute_zh.split(';'))
+    cPre = Prescription(name=name_zh, constitute=constitute_zh, action=action_zh, indication=indicator_zh,
+                        constituteNumber=constituteNumber)
+    db.session.add(pre)
+    db.session.add(cPre)
+    db.session.commit()
+    return jsonify({'message': 'Success!'})
+
 
 @admin_dp.route('/getHerbDetails/<int:id>', methods=['GET'])
 def get_herb_detail(id):
@@ -52,4 +140,21 @@ def get_herb_detail(id):
         "functions_zh": cHerb.functions,
         "image_zh": cHerb.image,
         "classification_zh": cHerb.classification,
+    })
+
+
+@admin_dp.route('/getPrescriptionDetails/<int:id>', methods=['GET'])
+def get_prescription_details(id):
+    prescription = Prescription.query.filter_by(id=id).first()
+    cPrescription = ChinesePrescription.query.filter_by(id=id).first()
+    return jsonify({
+        'id': id,
+        'name_en': prescription.name,
+        'name_zh': cPrescription.name,
+        "constitute_en": prescription.constitute,
+        "action_en": prescription.action,
+        "indication_en": prescription.indication,
+        "constitute_zh": cPrescription.constitute,
+        "action_zh": cPrescription.action,
+        "indication_zh": cPrescription.indication,
     })
