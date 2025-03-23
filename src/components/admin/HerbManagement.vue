@@ -104,8 +104,9 @@
               <strong>{{ $t('herb.classification') }}：</strong>
               {{ herbDetail.classification_zh || $t('herb.noData') }} / {{ herbDetail.classification_en || $t('herb.noData') }}
             </p>
-            <!-- 编辑按钮 -->
+            <!-- 编辑和删除按钮 -->
             <button class="edit-btn" @click="enterEditMode">{{ $t('herbs.edit') }}</button>
+            <button class="delete-btn" @click="deleteHerb">{{ $t('herbs.delete') }}</button>
           </div>
           <div v-else>
             <!-- 编辑/添加表单 -->
@@ -193,6 +194,7 @@
 <script>
 import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n'
 import {
   getHerbCategories,
   getHerbClassifications,
@@ -201,12 +203,14 @@ import {
   searchHerbsByName,
   getHerbDetailAdmin,
   updateHerbDetailAdmin,
-  addHerbDetailAdmin
+  addHerbDetailAdmin,
+  deleteHerbDetailAdmin
 } from '@/api/tcm/herbwiki';
 
 export default {
   setup() {
     const route = useRoute();
+    const { t } = useI18n()
 
     // 分组及列表数据
     const groups = ref([]);
@@ -318,11 +322,9 @@ export default {
       if (isAdding.value) {
         // 添加操作，action=1，id 隐式传递（不传或为空）
         result = await addHerbDetailAdmin(editData.value, route.params.lang);
-        console.log(editData.value);
       } else {
-        // 编辑操作，action=0，id 从详情中隐式传递
+        // 编辑操作，action=0，id 从编辑数据中隐式传递
         result = await updateHerbDetailAdmin(editData.value, route.params.lang);
-        console.log(editData.value);
       }
       if (result && result.code === 0) {
         alert(result.message || (isAdding.value ? '添加成功' : '更新成功'));
@@ -336,6 +338,20 @@ export default {
         isAdding.value = false;
       } else {
         alert(result ? result.message : '操作失败');
+      }
+    };
+
+    // 删除操作
+    const deleteHerb = async () => {
+      if (confirm(t('herbs.confirmDelete'))) {
+        const result = await deleteHerbDetailAdmin({ id: herbDetail.value.id }, route.params.lang);
+        if (result && result.code === 0) {
+          alert(result.message || '删除成功');
+          closeDetailModal();
+          await selectGroup(selectedGroup.value);
+        } else {
+          alert(result ? result.message : '删除失败');
+        }
       }
     };
 
@@ -403,6 +419,7 @@ export default {
       saveEdit,
       openAddModal,
       isAdding,
+      deleteHerb,
       route
     };
   }
@@ -558,7 +575,7 @@ export default {
   display: flex;
   justify-content: space-between;
 }
-.edit-btn, .save-btn, .cancel-btn {
+.edit-btn, .save-btn, .cancel-btn, .delete-btn {
   padding: 8px 15px;
   border: none;
   border-radius: 5px;
@@ -568,6 +585,12 @@ export default {
   background-color: #3498db;
   color: white;
   margin-top: 10px;
+}
+.delete-btn {
+  background-color: #e74c3c;
+  color: white;
+  margin-top: 10px;
+  margin-left: 10px;
 }
 .save-btn {
   background-color: #4CAF50;

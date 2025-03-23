@@ -33,7 +33,9 @@
     "edit": "Edit",
     "save": "Save",
     "cancel": "Cancel",
-    "addNew": "Add new herb"
+    "addNew": "Add new herb",
+    "delete": "Delete",
+    "confirmDelete": "Confirm Delete"
   },
   "loading": "Loading...",
   "herb": {
