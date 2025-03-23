@@ -21,26 +21,6 @@ def get_herbs():
         })
     return jsonify(result)
 
-@herb_dp.route('/add', methods=['POST'])
-def add_herb():
-    data = request.get_json()
-    name = data.get('name')
-    enName = data.get('enName')
-    category = data.get('category')
-    enCategory = data.get('enCategory')
-    origin = data.get('origin')
-    enOrigin = data.get('enOrigin')
-    production_regions = data.get('production_regions')
-    enProduction_region = data.get('enProduction_region')
-    properties = data.get('properties')
-    enProperties = data.get('enProperties')
-    functions = data.get('functions')
-    enFunctions = data.get('enFunctions')
-    image = data.get('image')
-    enImage = data.get('enImage')
-    classification = data.get('classification')
-    enClassification = data.get('enClassification')
-
 @herb_dp.route('/<string:category>', methods=['GET'])
 def get_herbs_by_category(category):
     lang = request.args.get('lang', 'zh')
