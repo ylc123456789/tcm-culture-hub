@@ -93,6 +93,20 @@ def add_herb():
     db.session.commit()
     return jsonify({'message': 'Success!'})
 
+@admin_dp.route('/deleteHerb', methods=['DELETE'])
+def delete_herb():
+    data = request.get_json()
+    id = data.get('id')
+    herb = Herb.query.filter_by(id=id).first()
+    cHerb = ChineseHerb.query.filter_by(id=id).first()
+    herb.delete()
+    cHerb.delete()
+    db.session.commit()
+    return jsonify({
+        'code': 0,
+        'message': 'Success!',
+        'data': None
+    })
 
 @admin_dp.route('/addPrescription', methods=['POST'])
 def add_prescription():
