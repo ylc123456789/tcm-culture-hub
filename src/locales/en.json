@@ -29,7 +29,11 @@
     "search": "Search",
     "noResults": "No herbs found",
     "backToCategoryMode": "Category Mode",
-    "enterClassificationMode": "Functional classification Mode"
+    "enterClassificationMode": "Functional classification Mode",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "addNew": "Add new herb"
   },
   "loading": "Loading...",
   "herb": {
@@ -42,7 +46,11 @@
     "classification": "Functional classification",
     "noData": "No data available",
     "backToList": "Back to Herbs List",
-    "cnName": "Chinese Name"
+    "cnName": "Chinese Name",
+    "name_zh": "Chinese Name",
+    "name_en": "English Name",
+    "image_zh": "Image for Chinese",
+    "image_en": "Image for English"
   },
   "prescription": {
     "cnName": "Chinese Name",

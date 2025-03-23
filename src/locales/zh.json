@@ -29,7 +29,11 @@
     "search": "搜索",
     "noResults": "未找到相关药材",
     "backToCategoryMode": "普通分类模式",
-    "enterClassificationMode": "功能分类模式"
+    "enterClassificationMode": "功能分类模式",
+    "edit": "编辑",
+    "save": "保存",
+    "cancel": "取消",
+    "addNew": "添加新药材"
   },
   "loading": "加载中...",
   "herb": {
@@ -42,7 +46,11 @@
     "classification": "功能分类",
     "noData": "暂无数据",
     "backToList": "返回药材列表",
-    "cnName": "中文名"
+    "cnName": "中文名",
+    "name_zh": "中文名字",
+    "name_en": "英文名字",
+    "image_zh": "中文图片",
+    "image_en": "英文图片"
   },
   "prescription": {
     "cnName": "中文名",
