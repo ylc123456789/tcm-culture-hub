@@ -8,7 +8,7 @@ from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb
 admin_dp = Blueprint('admin', __name__, url_prefix='/api/admin')
 
 
-@admin_dp.route('/addHerb', methods=['PUT'])
+@admin_dp.route('/addHerb', methods=['POST'])
 def add_herb():
     data = request.get_json()
     standardAction = data.get('action')
@@ -94,7 +94,7 @@ def add_herb():
     return jsonify({'message': 'Success!'})
 
 
-@admin_dp.route('/addPrescription', methods=['PUT'])
+@admin_dp.route('/addPrescription', methods=['POST'])
 def add_prescription():
     data = request.get_json()
     name_en = data.get('name_en')
