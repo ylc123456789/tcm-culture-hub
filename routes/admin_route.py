@@ -20,7 +20,7 @@ def add_herb():
     origin_en = data.get('origin_en')
     origin_zh = data.get('origin_zh')
     production_regions_en = data.get('production_regions_en')
-    production_regions_zh = data.get('production_region_zh')
+    production_regions_zh = data.get('production_regions_zh')
     properties_en = data.get('properties_en')
     properties_zh = data.get('properties_zh')
     functions_en = data.get('functions_en')
@@ -58,11 +58,11 @@ def add_herb():
     relate_json_zh = json.dumps(relate_zh)
 
     if standardAction == 1:
-        herb = Herb(name=name_en, categpry=category_en, origin=origin_en, production_regions=production_regions_en,
-                    properties=properties_en, functions=functions_en, image_en=image_en, classification=classification_en,
+        herb = Herb(name=name_en, category=category_en, origin=origin_en, production_regions=production_regions_en,
+                    properties=properties_en, functions=functions_en, image=image_en, classification=classification_en,
                     relate_prescription=relate_json_en)
-        cHerb = ChineseHerb(name=name_zh, categpry=category_zh, origin=origin_zh, production_regions=production_regions_zh,
-                            properties=properties_zh, functions=functions_zh, image_en=image_zh,
+        cHerb = ChineseHerb(name=name_zh, category=category_zh, origin=origin_zh, production_regions=production_regions_zh,
+                            properties=properties_zh, functions=functions_zh, image=image_zh,
                             classification=classification_zh, relate_prescription=relate_json_zh)
         db.session.add(herb)
         db.session.add(cHerb)
