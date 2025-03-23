@@ -99,8 +99,8 @@ def delete_herb():
     id = data.get('id')
     herb = Herb.query.filter_by(id=id).first()
     cHerb = ChineseHerb.query.filter_by(id=id).first()
-    herb.delete()
-    cHerb.delete()
+    db.session.delete(herb)
+    db.session.delete(cHerb)
     db.session.commit()
     return jsonify({
         'code': 0,
