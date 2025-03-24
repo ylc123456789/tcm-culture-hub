@@ -19,7 +19,11 @@
     "enterSearchMode": "Enter Search Mode",
     "backToCategory": "Back to Category Mode",
     "searchButton": "Search",
-    "noResults": "No prescription found"
+    "noResults": "No prescription found",
+    "save": "save",
+    "edit": "edit",
+    "cancel": "cancel",
+    "delete": "delete"
   },
   "herbs": {
     "title": "Herb Encyclopedia",

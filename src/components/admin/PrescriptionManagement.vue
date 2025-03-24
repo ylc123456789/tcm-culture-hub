@@ -23,36 +23,74 @@
     <!-- 添加按钮 -->
     <button class="add-btn" @click="addNew">添加新药方</button>
 
-    <!-- 详情弹窗 -->
+    <!-- 药方详情/编辑/添加弹窗 -->
     <div v-if="showModal" class="modal">
       <div class="modal-content">
         <button class="close-btn" @click="closeModal">×</button>
-
-        <div v-if="!editMode">
-          <h4>{{ prescriptionDetail.name_zh }} / {{ prescriptionDetail.name_en }}</h4>
-          <p><strong>{{ $t('prescription.constitute') }}：</strong>{{ prescriptionDetail.constitute_zh }} / {{ prescriptionDetail.constitute_en }}</p>
-          <p><strong>{{ $t('prescription.action') }}：</strong>{{ prescriptionDetail.action_zh }} / {{ prescriptionDetail.action_en }}</p>
-          <p><strong>{{ $t('prescription.indication') }}：</strong>{{ prescriptionDetail.indication_zh }} / {{ prescriptionDetail.indication_en }}</p>
-          <button @click="editMode = true">编辑</button>
-          <button @click="handleDelete(prescriptionDetail.id)">删除</button>
-        </div>
-
-        <div v-else>
-          <h4>{{ isAdding ? '添加新药方' : '编辑药方' }}</h4>
-          <div class="form-group" v-for="(label, field) in formLabels" :key="field">
-            <label>{{ label }}</label>
-            <input v-model="editData[field]" />
+        <div v-if="(prescriptionDetail && !isAdding) || isAdding">
+          <div v-if="!editMode">
+            <!-- 只读详情显示 -->
+            <h2>{{ prescriptionDetail.id ? prescriptionDetail.id + ' / ' : '' }}{{ prescriptionDetail.name_zh }} / {{ prescriptionDetail.name_en }}</h2>
+            <p><strong>{{ $t('prescription.constitute') }}：</strong>{{ prescriptionDetail.constitute_zh || $t('prescription.noData') }} / {{ prescriptionDetail.constitute_en || $t('prescription.noData') }}</p>
+            <p><strong>{{ $t('prescription.action') }}：</strong>{{ prescriptionDetail.action_zh || $t('prescription.noData') }} / {{ prescriptionDetail.action_en || $t('prescription.noData') }}</p>
+            <p><strong>{{ $t('prescription.indication') }}：</strong>{{ prescriptionDetail.indication_zh || $t('prescription.noData') }} / {{ prescriptionDetail.indication_en || $t('prescription.noData') }}</p>
+            <!-- 编辑和删除按钮 -->
+            <button class="edit-btn" @click="enterEditMode">{{ $t('prescriptions.edit') }}</button>
+            <button class="delete-btn" @click="handleDelete(prescriptionDetail.id)">{{ $t('prescriptions.delete') }}</button>
           </div>
-          <button @click="save">{{ isAdding ? '添加' : '保存' }}</button>
-          <button @click="editMode = false">取消</button>
+          <div v-else>
+            <!-- 编辑/添加表单 -->
+            <h4>{{ isAdding ? $t('prescriptions.addNew') : $t('prescriptions.editInfo') }}</h4>
+            <!-- 编辑表单 -->
+            <div class="form-group">
+              <label>{{ $t('prescription.name_zh') }}：</label>
+              <input type="text" v-model="editData.name_zh" />
+            </div>
+            <div class="form-group">
+              <label>{{ $t('prescription.name_en') }}：</label>
+              <input type="text" v-model="editData.name_en" />
+            </div>
+            <div class="form-group">
+              <label>{{ $t('prescription.constitute') }} (ZH)：</label>
+              <input type="text" v-model="editData.constitute_zh" />
+            </div>
+            <div class="form-group">
+              <label>{{ $t('prescription.constitute') }} (EN)：</label>
+              <input type="text" v-model="editData.constitute_en" />
+            </div>
+            <div class="form-group">
+              <label>{{ $t('prescription.action') }} (ZH)：</label>
+              <input type="text" v-model="editData.action_zh" />
+            </div>
+            <div class="form-group">
+              <label>{{ $t('prescription.action') }} (EN)：</label>
+              <input type="text" v-model="editData.action_en" />
+            </div>
+            <div class="form-group">
+              <label>{{ $t('prescription.indication') }} (ZH)：</label>
+              <input type="text" v-model="editData.indication_zh" />
+            </div>
+            <div class="form-group">
+              <label>{{ $t('prescription.indication') }} (EN)：</label>
+              <input type="text" v-model="editData.indication_en" />
+            </div>
+            <!-- 保存和取消按钮 -->
+            <div class="form-actions">
+              <button class="save-btn" @click="saveEdit">{{ $t('prescriptions.save') }}</button>
+              <button class="cancel-btn" @click="cancelEdit">{{ $t('prescriptions.cancel') }}</button>
+            </div>
+          </div>
+        </div>
+        <div v-else>
+          <p>{{ $t('loading') }}</p>
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted , watch} from 'vue'
+<script>
+import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -61,103 +99,153 @@ import {
   getPrescriptionDetail,
   addPrescription,
   updatePrescription,
-  deletePrescription, getPrescriptionDetailAdmin
+  deletePrescription,
+  getPrescriptionDetailAdmin
 } from '@/api/tcm/prewiki'
 
-const route = useRoute()
-const lang = route.params.lang || 'zh'
+export default {
+  setup() {
+    const route = useRoute()
+    const lang = route.params.lang || 'zh'
 
-const searchQuery = ref('')
-const prescriptions = ref([])
-const showModal = ref(false)
-const prescriptionDetail = ref({})
-const editMode = ref(false)
-const isAdding = ref(false)
-const editData = ref({})
+    const searchQuery = ref('')
+    const prescriptions = ref([])
+    const showModal = ref(false)
+    const prescriptionDetail = ref({})
+    const editMode = ref(false)
+    const isAdding = ref(false)
+    const editData = ref({})
 
-const formLabels = {
-  name_zh: '中文名',
-  name_en: '英文名',
-  composition: '组成',
-  usage: '用法',
-  indications: '主治',
-  precautions: '注意事项',
-  source: '出处'
-}
+    const formLabels = {
+      name_zh: '中文名',
+      name_en: '英文名',
+      composition: '组成',
+      usage: '用法',
+      indications: '主治',
+      precautions: '注意事项',
+      source: '出处'
+    }
 
-const fetchList = async () => {
-  prescriptions.value = await getPrescriptions(lang)
-}
+    // Fetch the list of prescriptions
+    const fetchList = async () => {
+      // console.log(lang)
+      prescriptions.value = await getPrescriptions(lang)
+    }
 
-const handleSearch = async () => {
-  if (searchQuery.value.trim()) {
-    prescriptions.value = await searchPrescriptionsByName(searchQuery.value, lang)
-  } else {
-    await fetchList()
-  }
-}
+    // Handle search functionality
+    const handleSearch = async () => {
+      if (searchQuery.value.trim()) {
+        prescriptions.value = await searchPrescriptionsByName(searchQuery.value, lang)
+      } else {
+        await fetchList()
+      }
+    }
 
-const viewDetail = async (id) => {
-  const data = await getPrescriptionDetailAdmin(id, lang)
-  console.log(data)
-  if (data) {
-    prescriptionDetail.value = data
-    editData.value = { ...data }
-    showModal.value = true
-    editMode.value = false
-    isAdding.value = false
-  }
-}
+    // View details of a specific prescription
+    const viewDetail = async (id) => {
+      const data = await getPrescriptionDetailAdmin(id, lang)
+      if (data) {
+        prescriptionDetail.value = data
+        editData.value = { ...data }
+        showModal.value = true
+        editMode.value = false
+        isAdding.value = false
+      }
+    }
 
-const addNew = () => {
-  editData.value = {
-    name_zh: '',
-    name_en: '',
-    composition: '',
-    usage: '',
-    indications: '',
-    precautions: '',
-    source: ''
-  }
-  showModal.value = true
-  editMode.value = true
-  isAdding.value = true
-}
+    // Open the modal for adding a new prescription
+    const addNew = () => {
+      editData.value = {
+        name_zh: '',
+        name_en: '',
+        constitute_en: '',
+        constitute_zh: '',
+        action_en: '',
+        action_zh: '',
+        indication_en: '',
+        indication_zh: ''
+      }
+      showModal.value = true
+      editMode.value = true
+      isAdding.value = true
+    }
 
-const save = async () => {
-  let result
-  if (isAdding.value) {
-    result = await addPrescription(editData.value, lang)
-  } else {
-    result = await updatePrescription(editData.value, lang)
-  }
-  if (result && result.code === 0) {
-    alert(result.message || '操作成功')
-    showModal.value = false
-    await fetchList()
-  } else {
-    alert(result ? result.message : '操作失败')
-  }
-}
+    // Save the prescription (either adding a new one or updating an existing one)
+    const saveEdit = async () => {
+      let result
+      if (isAdding.value) {
+        console.log(editData.value)
+        result = await addPrescription(editData.value, lang)
+      } else {
+        console.log(editData.value)
+        result = await updatePrescription(editData.value, lang)
+      }
+      if (result && result.code === 0) {
+        alert(result.message || '操作成功')
+        showModal.value = false
+        await fetchList()
+      } else {
+        alert(result ? result.message : '操作失败')
+      }
+    }
 
-const handleDelete = async (id) => {
-  if (confirm('确认要删除该药方吗？')) {
-    const result = await deletePrescription(id, lang)
-    if (result && result.code === 0) {
-      alert(result.message || '删除成功')
+    // Handle deletion of a prescription
+    const handleDelete = async (id) => {
+      if (confirm('确认要删除该药方吗？')) {
+        const result = await deletePrescription(id, lang); // Only passing id, lang is implicitly handled
+        if (result && result.code === 0) {
+          alert(result.message || '删除成功')
+          showModal.value = false
+          await fetchList()
+        } else {
+          alert(result ? result.message : '删除失败')
+        }
+      }
+    };
+
+    // Close the modal
+    const closeModal = () => {
       showModal.value = false
+    }
+
+    // Enable edit mode
+    const enterEditMode = () => {
+      editMode.value = true
+    }
+
+    // Cancel the edit mode and close the modal
+    const cancelEdit = () => {
+      editMode.value = false
+      showModal.value = false
+    }
+
+    // Fetch the list of prescriptions when component is mounted
+    onMounted(async () => {
       await fetchList()
-    } else {
-      alert(result ? result.message : '删除失败')
+    })
+
+    return {
+      handleDelete,
+      handleSearch,
+      viewDetail,
+      addNew,
+      saveEdit,
+      closeModal,
+      cancelEdit,
+      enterEditMode,
+      fetchList,
+      route,
+      lang,
+      searchQuery,
+      prescriptions,
+      showModal,
+      prescriptionDetail,
+      editMode,
+      isAdding,
+      editData
     }
   }
 }
-
-const closeModal = () => {
-  showModal.value = false
-}
-
-onMounted(fetchList)
 </script>
 
 <style scoped>
@@ -198,8 +286,11 @@ onMounted(fetchList)
 
 .modal {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0,0,0,0.5);
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -207,11 +298,13 @@ onMounted(fetchList)
 }
 
 .modal-content {
-  background: #fff;
+  background-color: #404040;
   padding: 20px;
+  border-radius: 5px;
   width: 90%;
   max-width: 500px;
-  border-radius: 8px;
+  max-height: 80vh;
+  overflow-y: auto;
   position: relative;
 }
 
@@ -232,5 +325,40 @@ onMounted(fetchList)
   padding: 6px;
   border: 1px solid #ccc;
   border-radius: 4px;
+}
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+}
+.prescription-image {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  margin: 10px 0;
+}
+.edit-btn, .save-btn, .cancel-btn, .delete-btn {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.edit-btn {
+  background-color: #3498db;
+  color: white;
+  margin-top: 10px;
+}
+.delete-btn {
+  background-color: #e74c3c;
+  color: white;
+  margin-top: 10px;
+  margin-left: 10px;
+}
+.save-btn {
+  background-color: #4CAF50;
+  color: white;
+}
+.cancel-btn {
+  background-color: #e74c3c;
+  color: white;
 }
 </style>

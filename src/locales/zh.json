@@ -19,7 +19,11 @@
     "searchButton": "搜索",
     "noResults": "未找到相关方剂",
     "backToCategory": "返回分类模式",
-    "enterSearchMode" : "进入搜索模式"
+    "enterSearchMode" : "进入搜索模式",
+    "save": "保存",
+    "edit": "编辑",
+    "cancel": "取消",
+    "delete": "删除"
   },
   "herbs": {
     "title": "药材百科",

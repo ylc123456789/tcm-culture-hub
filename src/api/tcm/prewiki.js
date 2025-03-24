@@ -61,21 +61,24 @@ export const searchPrescriptionsByName = async (query, lang) => {
 // 添加药方
 export const addPrescription = async (data, lang = 'zh') => {
     try {
-        const response = await axios.post(`${API_BASE_URL}/prescriptions`, data, {
-            params: { lang }
+        const response = await axios.post(
+            `${API_BASE_URL}/admin/addPrescription`,
+            {...data, action: 1},
+            {params: { lang }
         });
         return response.data;
     } catch (error) {
         console.error(`添加药方失败: ${error.message}`);
-        return { code: -1, message: '添加失败' };
+        return null;
     }
 };
 
 // 更新药方
 export const updatePrescription = async (data, lang = 'zh') => {
     try {
-        const response = await axios.put(`${API_BASE_URL}/prescriptions/${data.id}`, data, {
-            params: { lang }
+        const response = await axios.post(`${API_BASE_URL}/admin/addPrescription`,
+            {...data, action: 0},
+            {params: { lang }
         });
         return response.data;
     } catch (error) {
@@ -87,8 +90,8 @@ export const updatePrescription = async (data, lang = 'zh') => {
 // 删除药方
 export const deletePrescription = async (id, lang = 'zh') => {
     try {
-        const response = await axios.delete(`${API_BASE_URL}/prescriptions/${id}`, {
-            params: { lang }
+        const response = await axios.delete(`${API_BASE_URL}/admin/deletePrescription`, {
+            data: { id, lang }
         });
         return response.data;
     } catch (error) {
