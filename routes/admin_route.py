@@ -119,15 +119,15 @@ def add_prescription():
     constitute_zh = data.get('constitute_zh')
     action_en = data.get('action_en')
     action_zh = data.get('action_zh')
-    indication_en = data.get('indicator_en')
-    indication_zh = data.get('indicator_zh')
+    indication_en = data.get('indication_en')
+    indication_zh = data.get('indication_zh')
 
     if standardAction == 1:
         constituteNumber = len(constitute_en.split(';'))
         pre = Prescription(name=name_en, constitute=constitute_en, action=action_en, indication=indication_en,
                            constituteNumber=constituteNumber)
         constituteNumber = len(constitute_zh.split(';'))
-        cPre = Prescription(name=name_zh, constitute=constitute_zh, action=action_zh, indication=indication_zh,
+        cPre = ChinesePrescription(name=name_zh, constitute=constitute_zh, action=action_zh, indication=indication_zh,
                             constituteNumber=constituteNumber)
         db.session.add(pre)
         db.session.add(cPre)
@@ -203,22 +203,38 @@ def delete_prescription_group():
 
     # 查找中英文两条记录
     pre_en = Prescription.query.filter_by(id=id).first()
-    pre_zh = Prescription.query.filter_by(id=id).first()
+    pre_zh = ChinesePrescription.query.filter_by(id=id).first()
 
     if not pre_en and not pre_zh:
         return jsonify({'error': 'Neither prescription found'}), 404
 
     deleted_ids = []
     if pre_en:
-        deleted_ids.append(str(pre_en.id))
+        deleted_ids.append(pre_en.id)
         db.session.delete(pre_en)
+        db.session.commit()
     if pre_zh:
-        deleted_ids.append(str(pre_zh.id))
+        deleted_ids.append(pre_zh.id)
         db.session.delete(pre_zh)
+        db.session.commit()
 
     # 更新所有 Herb 的 relate_prescription 字段
 
     herbs = Herb.query.all()
+    for herb in herbs:
+        try:
+            relate_ids = json.loads(herb.relate_prescription)
+        except:
+            relate_ids = []
+        print(relate_ids)
+        original_len = len(relate_ids)
+        relate_ids = [id for id in relate_ids if id not in deleted_ids]
+
+        if len(relate_ids) != original_len:
+            herb.relate_prescription = json.dumps(relate_ids)
+            db.session.commit()  # 标记为需要更新
+
+    herbs = ChineseHerb.query.all()
     for herb in herbs:
         try:
             relate_ids = json.loads(herb.relate_prescription)
@@ -230,8 +246,8 @@ def delete_prescription_group():
 
         if len(relate_ids) != original_len:
             herb.relate_prescription = json.dumps(relate_ids)
-            db.session.add(herb)  # 标记为需要更新
+            db.session.commit()
+    # db.session.commit()
 
-    db.session.commit()
     return jsonify({'message': 'Prescription group and related herb links deleted successfully!'})
 
