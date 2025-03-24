@@ -30,11 +30,9 @@
 
         <div v-if="!editMode">
           <h4>{{ prescriptionDetail.name_zh }} / {{ prescriptionDetail.name_en }}</h4>
-          <p><strong>组成：</strong>{{ prescriptionDetail.composition }}</p>
-          <p><strong>用法：</strong>{{ prescriptionDetail.usage }}</p>
-          <p><strong>主治：</strong>{{ prescriptionDetail.indications }}</p>
-          <p><strong>注意事项：</strong>{{ prescriptionDetail.precautions }}</p>
-          <p><strong>出处：</strong>{{ prescriptionDetail.source }}</p>
+          <p><strong>{{ $t('prescription.constitute') }}：</strong>{{ prescriptionDetail.constitute_zh }} / {{ prescriptionDetail.constitute_en }}</p>
+          <p><strong>{{ $t('prescription.action') }}：</strong>{{ prescriptionDetail.action_zh }} / {{ prescriptionDetail.action_en }}</p>
+          <p><strong>{{ $t('prescription.indication') }}：</strong>{{ prescriptionDetail.indication_zh }} / {{ prescriptionDetail.indication_en }}</p>
           <button @click="editMode = true">编辑</button>
           <button @click="handleDelete(prescriptionDetail.id)">删除</button>
         </div>
@@ -54,16 +52,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted , watch} from 'vue'
+import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import {
   getPrescriptions,
   searchPrescriptionsByName,
   getPrescriptionDetail,
   addPrescription,
   updatePrescription,
-  deletePrescription
+  deletePrescription, getPrescriptionDetailAdmin
 } from '@/api/tcm/prewiki'
-import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const lang = route.params.lang || 'zh'
@@ -99,7 +98,8 @@ const handleSearch = async () => {
 }
 
 const viewDetail = async (id) => {
-  const data = await getPrescriptionDetail(id, lang)
+  const data = await getPrescriptionDetailAdmin(id, lang)
+  console.log(data)
   if (data) {
     prescriptionDetail.value = data
     editData.value = { ...data }

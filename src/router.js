@@ -50,7 +50,7 @@ const router = createRouter({
 
 // 认证路由守卫 & 语言切换
 router.beforeEach(async (to, from, next) => {
-    console.log('目标路由:', to)
+    // console.log('目标路由:', to)
     const authStore = useAuthStore()
     const lang = to.params.lang
 

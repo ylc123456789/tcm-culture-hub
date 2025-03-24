@@ -35,6 +35,17 @@ export const getPrescriptionDetail = async (id, lang = 'zh') => {
     }
 };
 
+export const getPrescriptionDetailAdmin = async (id, lang = 'zh') => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/admin/getPrescriptionDetails/${id}`, {
+            params: { lang }  // 传递语言参数
+        });
+        return response.data;
+    } catch (error) {
+        console.error(`获取药方详情失败: ${error.message}`);
+        return null;
+    }
+};
 
 export const searchPrescriptionsByName = async (query, lang) => {
     try {
