@@ -172,3 +172,48 @@ def get_prescription_details(id):
         "action_zh": cPrescription.action,
         "indication_zh": cPrescription.indication,
     })
+
+@admin_dp.route('/deletePrescription', methods=['DELETE'])
+def delete_prescription_group():
+    data = request.get_json()
+    id = data.get('id', 1)
+    # name_en = data.get('name_en')
+    # name_zh = data.get('name_zh')
+
+    # if not name_en or not name_zh:
+    #     return jsonify({'error': 'Both name_en and name_zh are required'}), 400
+
+    # 查找中英文两条记录
+    pre_en = Prescription.query.filter_by(id=id).first()
+    pre_zh = Prescription.query.filter_by(id=id).first()
+
+    if not pre_en and not pre_zh:
+        return jsonify({'error': 'Neither prescription found'}), 404
+
+    deleted_ids = []
+    if pre_en:
+        deleted_ids.append(str(pre_en.id))
+        db.session.delete(pre_en)
+    if pre_zh:
+        deleted_ids.append(str(pre_zh.id))
+        db.session.delete(pre_zh)
+
+    # 更新所有 Herb 的 relate_prescription 字段
+
+    herbs = Herb.query.all()
+    for herb in herbs:
+        try:
+            relate_ids = json.loads(herb.relate_prescription)
+        except:
+            relate_ids = []
+
+        original_len = len(relate_ids)
+        relate_ids = [id for id in relate_ids if id not in deleted_ids]
+
+        if len(relate_ids) != original_len:
+            herb.relate_prescription = json.dumps(relate_ids)
+            db.session.add(herb)  # 标记为需要更新
+
+    db.session.commit()
+    return jsonify({'message': 'Prescription group and related herb links deleted successfully!'})
+
