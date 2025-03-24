@@ -129,8 +129,12 @@ export default {
     // Fetch the list of prescriptions
     const fetchList = async () => {
       // console.log(lang)
-      prescriptions.value = await getPrescriptions(lang)
+      prescriptions.value = await getPrescriptions(route.params.lang)
     }
+
+    watch(() => route.params.lang, async (newLang) => {
+      await fetchList() // 重新加载数据
+    })
 
     // Handle search functionality
     const handleSearch = async () => {
