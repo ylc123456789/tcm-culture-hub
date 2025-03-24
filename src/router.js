@@ -35,15 +35,12 @@ const routes = [
         component: AdminPage,
         meta: { requiresAuth: true, requiresAdmin: true },
         children: [
-            { path: 'herbs', name: 'HerbManagement', component: HerbManagement },
-            { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement },
-            // 你可以继续添加其他管理页面子路由
+            { path: '', redirect: 'herbs' }, // 默认子路由
+            { path: 'herbs', name: 'HerbManagement', component: HerbManagement, props: true },
+            { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement, props: true }
         ]
     },
-    // 处理根路径，默认重定向到 `/zh/home`
-    { path: '/', redirect: '/zh/home' },
-    // 处理未知语言，重定向到默认语言（中文）
-    { path: '/:lang(.*)*', redirect: '/zh/home' }
+
 ]
 
 const router = createRouter({
@@ -52,30 +49,45 @@ const router = createRouter({
 })
 
 // 认证路由守卫 & 语言切换
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
+    console.log('目标路由:', to)
     const authStore = useAuthStore()
     const lang = to.params.lang
 
     // 只允许 'zh' 和 'en' 作为语言
     if (!['zh', 'en'].includes(lang)) {
+        console.log(`不允许的语言 ${lang}，重定向到 /zh/home`)
         return next('/zh/home')
     }
 
     // 切换 i18n 语言
     i18n.global.locale = lang
+    console.log(`当前语言设置为: ${lang}`)
+
+    // 如果需要登录且 token 存在但用户信息未加载，则先加载用户信息
+    if (to.meta.requiresAuth && authStore.token && !authStore.user) {
+        try {
+            await authStore.fetchUserInfo()
+        } catch (error) {
+            console.error('加载用户信息失败', error)
+        }
+    }
 
     // 检查是否需要登录
     if (to.meta.requiresAuth && !authStore.token) {
+        console.log('需要登录，但没有 token，重定向到登录页面')
         return next(`/${lang}/login`)
     }
 
     // 检查是否需要管理员权限
     if (to.meta.requiresAdmin && (!authStore.user || authStore.user.role !== 'admin')) {
-        // 这里可根据需求重定向到首页或者显示无权限提示页面
+        console.log('没有管理员权限，重定向到主页')
         return next(`/${lang}/home`)
     }
 
     next()
 })
+
+
 
 export default router

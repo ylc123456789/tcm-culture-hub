@@ -47,3 +47,41 @@ export const searchPrescriptionsByName = async (query, lang) => {
         return [];
     }
 };
+// 添加药方
+export const addPrescription = async (data, lang = 'zh') => {
+    try {
+        const response = await axios.post(`${API_BASE_URL}/prescriptions`, data, {
+            params: { lang }
+        });
+        return response.data;
+    } catch (error) {
+        console.error(`添加药方失败: ${error.message}`);
+        return { code: -1, message: '添加失败' };
+    }
+};
+
+// 更新药方
+export const updatePrescription = async (data, lang = 'zh') => {
+    try {
+        const response = await axios.put(`${API_BASE_URL}/prescriptions/${data.id}`, data, {
+            params: { lang }
+        });
+        return response.data;
+    } catch (error) {
+        console.error(`更新药方失败: ${error.message}`);
+        return { code: -1, message: '更新失败' };
+    }
+};
+
+// 删除药方
+export const deletePrescription = async (id, lang = 'zh') => {
+    try {
+        const response = await axios.delete(`${API_BASE_URL}/prescriptions/${id}`, {
+            params: { lang }
+        });
+        return response.data;
+    } catch (error) {
+        console.error(`删除药方失败: ${error.message}`);
+        return { code: -1, message: '删除失败' };
+    }
+};
