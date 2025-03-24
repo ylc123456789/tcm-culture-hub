@@ -201,17 +201,17 @@ def getQuizQuestion():
 
     if difficulty == '1':
         num = random.randint(1, len(questions_1))
-        while num in doneQuestionIds:
+        while num in doneQuestionIds or ifQuestionValue(questions_1[num].id, lang) == False:
             num = random.randint(1, len(questions_1))
         question = questions_1[num]
     elif difficulty == '2':
         num = random.randint(1, len(questions_2))
-        while num in doneQuestionIds:
+        while num in doneQuestionIds or ifQuestionValue(questions_1[num].id, lang) == False:
             num = random.randint(1, len(questions_2))
         question = questions_2[num]
     else:
         num = random.randint(1, len(questions_3))
-        while num in doneQuestionIds:
+        while num in doneQuestionIds or ifQuestionValue(questions_1[num].id, lang) == False:
             num = random.randint(1, len(questions_3))
         question = questions_3[num]
     pid = question.id
@@ -230,6 +230,23 @@ def getQuizQuestion():
         "correctHerbIds": stander_cons,
         "difficulty": difficulty
     })
+
+def ifQuestionValue(id, lang):
+    if lang == 'en':
+        pre = Prescription.query.filter_by(id=id).first()
+    else:
+        pre = ChinesePrescription.query.filter_by(id=id).first()
+    constituteList = pre.constitute.split('; ')
+    value = True
+    for cons in constituteList:
+        if lang == 'en':
+            herb = Herb.query.filter_by(name=cons).first()
+        else:
+            herb = ChineseHerb.query.filter_by(name=cons).first()
+        if herb is None:
+            value = False
+            return value
+    return value
 
 @tcm_dp.route('/score', methods=['POST'])
 def prescriptionScore():

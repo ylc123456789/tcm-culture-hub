@@ -111,23 +111,41 @@ def delete_herb():
 @admin_dp.route('/addPrescription', methods=['POST'])
 def add_prescription():
     data = request.get_json()
+    standardAction = data.get('action')
+    id = data.get('id')
     name_en = data.get('name_en')
     name_zh = data.get('name_zh')
     constitute_en = data.get('constitute_en')
     constitute_zh = data.get('constitute_zh')
     action_en = data.get('action_en')
     action_zh = data.get('action_zh')
-    indicator_en = data.get('indicator_en')
-    indicator_zh = data.get('indicator_zh')
+    indication_en = data.get('indicator_en')
+    indication_zh = data.get('indicator_zh')
 
-    constituteNumber = len(constitute_en.split(';'))
-    pre = Prescription(name=name_en, constitute=constitute_en, action=action_en, indication=indicator_en,
-                       constituteNumber=constituteNumber)
-    constituteNumber = len(constitute_zh.split(';'))
-    cPre = Prescription(name=name_zh, constitute=constitute_zh, action=action_zh, indication=indicator_zh,
-                        constituteNumber=constituteNumber)
-    db.session.add(pre)
-    db.session.add(cPre)
+    if standardAction == 1:
+        constituteNumber = len(constitute_en.split(';'))
+        pre = Prescription(name=name_en, constitute=constitute_en, action=action_en, indication=indication_en,
+                           constituteNumber=constituteNumber)
+        constituteNumber = len(constitute_zh.split(';'))
+        cPre = Prescription(name=name_zh, constitute=constitute_zh, action=action_zh, indication=indication_zh,
+                            constituteNumber=constituteNumber)
+        db.session.add(pre)
+        db.session.add(cPre)
+    else:
+        pre = Prescription.query.filter_by(id=id).first()
+        cPre = ChinesePrescription.query.filter_by(id=id).first()
+        constituteNumber = len(constitute_en.split(';'))
+        pre.name = name_en
+        pre.constitute = constitute_en
+        pre.action = action_en
+        pre.indication = indication_en
+        pre.constituteNumber = constituteNumber
+        constituteNumber = len(constitute_zh.split(';'))
+        cPre.name = name_zh
+        cPre.constitute = constitute_zh
+        cPre.action = action_zh
+        cPre.indication = indication_zh
+        cPre.constituteNumber = constituteNumber
     db.session.commit()
     return jsonify({'message': 'Success!'})
 
