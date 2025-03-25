@@ -40,3 +40,31 @@ def chat():
     db.session.commit()
     return jsonify({'message': response.choices[0].message.content}), 200
 
+@aichat_bp.route('/BianQue', methods=['POST'])
+def BianQue():
+    data = request.get_json()
+    lang = data.get('lang', 'zh')
+    question = data.get('question', None)
+
+    messages = []
+    if lang == 'zh':
+        messages.append({
+            "role": "assistant",
+            "content": "假设你是扁鹊，我是一个中药爱好者，我会问你问题，请帮我解答"
+        })
+    else:
+        messages.append({
+            "role": "assistant",
+            'content': 'Suppose you are Bian Que(扁鹊) and I am a Chinese medicine lover, I will ask you questions, '
+                       'please help me answer them in english'
+        })
+    messages.append({
+        "role": "user",
+        'content': question
+    })
+    response = client.chat.completions.create(
+        model="deepseek-chat",
+        messages=messages
+    )
+    response_message = response.choices[0].message.content
+    return jsonify({'message': response_message}), 200
