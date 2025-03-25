@@ -301,4 +301,4 @@ def get_all_user():
             'age': user.age,
             'role': user.role,
         })
-    return jsonify(result)
+    return jsonify(result, code=0)
