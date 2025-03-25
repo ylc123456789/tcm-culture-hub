@@ -2,10 +2,12 @@ import json
 
 from flask import Blueprint, jsonify, request
 from fuzzywuzzy import fuzz
+from flask_bcrypt import Bcrypt
 
-from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb
+from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb, User
 
 admin_dp = Blueprint('admin', __name__, url_prefix='/api/admin')
+bcrypt = Bcrypt()
 
 
 @admin_dp.route('/addHerb', methods=['POST'])
@@ -251,3 +253,36 @@ def delete_prescription_group():
 
     return jsonify({'message': 'Prescription group and related herb links deleted successfully!'})
 
+@admin_dp.route('/deleteUser', methods=['DELETE'])
+def delete_user():
+    data = request.get_json()
+    id = data.get('id')
+    user = User.query.filter_by(id=id).first()
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({'message': 'User deleted successfully!'})
+
+@admin_dp.route('/updateUser', methods=['PUT'])
+def update_user():
+    data = request.get_json()
+    id = data.get('id')
+    username = data.get('username')
+    password = data.get('password')
+    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+    height = data.get('height')
+    weight = data.get('weight')
+    age = data.get('age')
+    role = data.get('role')
+    user = User.query.filter_by(id=id).first()
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    user.username = username
+    user.password = hashed_password
+    user.height = height
+    user.weight = weight
+    user.age = age
+    user.role = role
+    db.session.commit()
+    return jsonify({'message': 'User updated successfully!'})
