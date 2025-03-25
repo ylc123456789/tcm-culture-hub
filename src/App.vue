@@ -12,7 +12,7 @@
         <button @click="navigateTo('QuizPage')">{{ $t('nav.quiz') }}</button>
 
         <!-- 只有登陆后且为管理员时显示管理界面入口 -->
-        <button v-if="authStore.token && authStore.user && authStore.user.role === 'admin'" @click="navigateTo('AdminPage')">管理界面</button>
+        <button v-if="authStore.token && authStore.user && authStore.user.role === 'admin'" @click="navigateTo('AdminPage')">{{ $t('nav.management') }}</button>
 
         <button v-if="!authStore.token" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
         <button v-if="!authStore.token" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>

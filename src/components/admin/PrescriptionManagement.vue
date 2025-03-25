@@ -1,11 +1,11 @@
 <template>
   <div class="admin-prescription">
-    <h3>药方管理</h3>
+    <h3>{{ t('prescriptions.title') }}</h3>
 
     <!-- 搜索栏 -->
     <div class="search-bar">
-      <input v-model="searchQuery" placeholder="请输入药方名搜索" />
-      <button @click="handleSearch">搜索</button>
+      <input v-model="searchQuery" :placeholder="t('prescriptions.searchPlaceholder')" />
+      <button @click="handleSearch">{{ t('prescriptions.searchButton') }}</button>
     </div>
 
     <!-- 药方列表 -->
@@ -20,8 +20,10 @@
       </li>
     </ul>
 
-    <!-- 添加按钮 -->
-    <button class="add-btn" @click="addNew">添加新药方</button>
+    <!-- 悬浮添加按钮 -->
+    <button class="floating-add-btn" @click="addNew">
+      +
+    </button>
 
     <!-- 药方详情/编辑/添加弹窗 -->
     <div v-if="showModal" class="modal">
@@ -30,59 +32,74 @@
         <div v-if="(prescriptionDetail && !isAdding) || isAdding">
           <div v-if="!editMode">
             <!-- 只读详情显示 -->
-            <h2>{{ prescriptionDetail.id ? prescriptionDetail.id + ' / ' : '' }}{{ prescriptionDetail.name_zh }} / {{ prescriptionDetail.name_en }}</h2>
-            <p><strong>{{ $t('prescription.constitute') }}：</strong>{{ prescriptionDetail.constitute_zh || $t('prescription.noData') }} / {{ prescriptionDetail.constitute_en || $t('prescription.noData') }}</p>
-            <p><strong>{{ $t('prescription.action') }}：</strong>{{ prescriptionDetail.action_zh || $t('prescription.noData') }} / {{ prescriptionDetail.action_en || $t('prescription.noData') }}</p>
-            <p><strong>{{ $t('prescription.indication') }}：</strong>{{ prescriptionDetail.indication_zh || $t('prescription.noData') }} / {{ prescriptionDetail.indication_en || $t('prescription.noData') }}</p>
+            <h2>
+              {{ prescriptionDetail.id ? prescriptionDetail.id + ' / ' : '' }}
+              {{ prescriptionDetail.name_zh }} / {{ prescriptionDetail.name_en }}
+            </h2>
+            <p>
+              <strong>{{ t('prescription.constitute') }}：</strong>
+              {{ prescriptionDetail.constitute_zh || t('prescription.noData') }} /
+              {{ prescriptionDetail.constitute_en || t('prescription.noData') }}
+            </p>
+            <p>
+              <strong>{{ t('prescription.action') }}：</strong>
+              {{ prescriptionDetail.action_zh || t('prescription.noData') }} /
+              {{ prescriptionDetail.action_en || t('prescription.noData') }}
+            </p>
+            <p>
+              <strong>{{ t('prescription.indication') }}：</strong>
+              {{ prescriptionDetail.indication_zh || t('prescription.noData') }} /
+              {{ prescriptionDetail.indication_en || t('prescription.noData') }}
+            </p>
             <!-- 编辑和删除按钮 -->
-            <button class="edit-btn" @click="enterEditMode">{{ $t('prescriptions.edit') }}</button>
-            <button class="delete-btn" @click="handleDelete(prescriptionDetail.id)">{{ $t('prescriptions.delete') }}</button>
+            <button class="edit-btn" @click="enterEditMode">{{ t('prescriptions.edit') }}</button>
+            <button class="delete-btn" @click="handleDelete(prescriptionDetail.id)">{{ t('prescriptions.delete') }}</button>
           </div>
           <div v-else>
             <!-- 编辑/添加表单 -->
-            <h4>{{ isAdding ? $t('prescriptions.addNew') : $t('prescriptions.editInfo') }}</h4>
+            <h4>{{ isAdding ? t('prescriptions.addNew') : t('prescriptions.editInfo') }}</h4>
             <!-- 编辑表单 -->
             <div class="form-group">
-              <label>{{ $t('prescription.name_zh') }}：</label>
+              <label>{{ t('prescription.name_zh') }}：</label>
               <input type="text" v-model="editData.name_zh" />
             </div>
             <div class="form-group">
-              <label>{{ $t('prescription.name_en') }}：</label>
+              <label>{{ t('prescription.name_en') }}：</label>
               <input type="text" v-model="editData.name_en" />
             </div>
             <div class="form-group">
-              <label>{{ $t('prescription.constitute') }} (ZH)：</label>
+              <label>{{ t('prescription.constitute') }} (ZH)：</label>
               <input type="text" v-model="editData.constitute_zh" />
             </div>
             <div class="form-group">
-              <label>{{ $t('prescription.constitute') }} (EN)：</label>
+              <label>{{ t('prescription.constitute') }} (EN)：</label>
               <input type="text" v-model="editData.constitute_en" />
             </div>
             <div class="form-group">
-              <label>{{ $t('prescription.action') }} (ZH)：</label>
+              <label>{{ t('prescription.action') }} (ZH)：</label>
               <input type="text" v-model="editData.action_zh" />
             </div>
             <div class="form-group">
-              <label>{{ $t('prescription.action') }} (EN)：</label>
+              <label>{{ t('prescription.action') }} (EN)：</label>
               <input type="text" v-model="editData.action_en" />
             </div>
             <div class="form-group">
-              <label>{{ $t('prescription.indication') }} (ZH)：</label>
+              <label>{{ t('prescription.indication') }} (ZH)：</label>
               <input type="text" v-model="editData.indication_zh" />
             </div>
             <div class="form-group">
-              <label>{{ $t('prescription.indication') }} (EN)：</label>
+              <label>{{ t('prescription.indication') }} (EN)：</label>
               <input type="text" v-model="editData.indication_en" />
             </div>
             <!-- 保存和取消按钮 -->
             <div class="form-actions">
-              <button class="save-btn" @click="saveEdit">{{ $t('prescriptions.save') }}</button>
-              <button class="cancel-btn" @click="cancelEdit">{{ $t('prescriptions.cancel') }}</button>
+              <button class="save-btn" @click="saveEdit">{{ t('prescriptions.save') }}</button>
+              <button class="cancel-btn" @click="cancelEdit">{{ t('prescriptions.cancel') }}</button>
             </div>
           </div>
         </div>
         <div v-else>
-          <p>{{ $t('loading') }}</p>
+          <p>{{ t('loading') }}</p>
         </div>
       </div>
     </div>
@@ -96,15 +113,15 @@ import { useI18n } from 'vue-i18n'
 import {
   getPrescriptions,
   searchPrescriptionsByName,
-  getPrescriptionDetail,
+  getPrescriptionDetailAdmin,
   addPrescription,
   updatePrescription,
-  deletePrescription,
-  getPrescriptionDetailAdmin
+  deletePrescription
 } from '@/api/tcm/prewiki'
 
 export default {
   setup() {
+    const { t } = useI18n()
     const route = useRoute()
     const lang = route.params.lang || 'zh'
 
@@ -116,27 +133,29 @@ export default {
     const isAdding = ref(false)
     const editData = ref({})
 
+    // 虽然 formLabels 目前未使用，但可用于后续统一管理表单标签
     const formLabels = {
-      name_zh: '中文名',
-      name_en: '英文名',
-      composition: '组成',
-      usage: '用法',
-      indications: '主治',
-      precautions: '注意事项',
-      source: '出处'
+      name_zh: '药方中文名',
+      name_en: '药方英文名',
+      constitute_zh: '组成（中文）',
+      constitute_en: 'Constitute (English)',
+      action_zh: '用法（中文）',
+      action_en: 'Usage (English)',
+      indication_zh: '主治（中文）',
+      indication_en: 'Indication (English)'
     }
 
-    // Fetch the list of prescriptions
+
+    // 获取药方列表
     const fetchList = async () => {
-      // console.log(lang)
       prescriptions.value = await getPrescriptions(route.params.lang)
     }
 
-    watch(() => route.params.lang, async (newLang) => {
-      await fetchList() // 重新加载数据
+    watch(() => route.params.lang, async () => {
+      await fetchList()
     })
 
-    // Handle search functionality
+    // 搜索药方
     const handleSearch = async () => {
       if (searchQuery.value.trim()) {
         prescriptions.value = await searchPrescriptionsByName(searchQuery.value, lang)
@@ -145,7 +164,7 @@ export default {
       }
     }
 
-    // View details of a specific prescription
+    // 查看药方详情（管理员接口）
     const viewDetail = async (id) => {
       const data = await getPrescriptionDetailAdmin(id, lang)
       if (data) {
@@ -157,7 +176,7 @@ export default {
       }
     }
 
-    // Open the modal for adding a new prescription
+    // 添加新药方，打开添加弹窗（悬浮按钮触发）
     const addNew = () => {
       editData.value = {
         name_zh: '',
@@ -174,14 +193,12 @@ export default {
       isAdding.value = true
     }
 
-    // Save the prescription (either adding a new one or updating an existing one)
+    // 保存编辑或添加操作
     const saveEdit = async () => {
       let result
       if (isAdding.value) {
-        console.log(editData.value)
         result = await addPrescription(editData.value, lang)
       } else {
-        console.log(editData.value)
         result = await updatePrescription(editData.value, lang)
       }
       if (result && result.code === 0) {
@@ -193,10 +210,10 @@ export default {
       }
     }
 
-    // Handle deletion of a prescription
+    // 删除药方操作
     const handleDelete = async (id) => {
-      if (confirm('确认要删除该药方吗？')) {
-        const result = await deletePrescription(id, lang); // Only passing id, lang is implicitly handled
+      if (confirm(t('prescriptions.confirmDelete'))) {
+        const result = await deletePrescription(id, lang)
         if (result && result.code === 0) {
           alert(result.message || '删除成功')
           showModal.value = false
@@ -205,30 +222,31 @@ export default {
           alert(result ? result.message : '删除失败')
         }
       }
-    };
+    }
 
-    // Close the modal
+    // 关闭弹窗
     const closeModal = () => {
       showModal.value = false
     }
 
-    // Enable edit mode
+    // 进入编辑模式
     const enterEditMode = () => {
       editMode.value = true
     }
 
-    // Cancel the edit mode and close the modal
+    // 取消编辑模式并关闭弹窗
     const cancelEdit = () => {
       editMode.value = false
       showModal.value = false
     }
 
-    // Fetch the list of prescriptions when component is mounted
     onMounted(async () => {
       await fetchList()
     })
 
     return {
+      formLabels,
+      t,
       handleDelete,
       handleSearch,
       viewDetail,
@@ -279,13 +297,23 @@ export default {
 }
 
 .add-btn {
-  margin-top: 20px;
-  padding: 10px 15px;
+  display: none;
+}
+
+/* 悬浮添加按钮 */
+.floating-add-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
   background-color: #4CAF50;
   color: white;
+  font-size: 2rem;
   border: none;
-  border-radius: 5px;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 .modal {
@@ -314,7 +342,8 @@ export default {
 
 .close-btn {
   position: absolute;
-  top: 10px; right: 15px;
+  top: 10px;
+  right: 15px;
   background: none;
   border: none;
   font-size: 1.2rem;
@@ -333,12 +362,6 @@ export default {
 .form-actions {
   display: flex;
   justify-content: space-between;
-}
-.prescription-image {
-  width: 100%;
-  max-height: 300px;
-  object-fit: contain;
-  margin: 10px 0;
 }
 .edit-btn, .save-btn, .cancel-btn, .delete-btn {
   padding: 8px 15px;

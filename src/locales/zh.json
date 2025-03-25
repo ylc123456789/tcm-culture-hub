@@ -9,7 +9,8 @@
     "quiz": "药材小测",
     "login": "登录",
     "register": "注册",
-    "dashboard": "管理系统",
+    "dashboard": "个人信息",
+    "management": "管理页面",
     "logout": "退出"
   },
   "switch_language": "切换到英文",
@@ -23,7 +24,8 @@
     "save": "保存",
     "edit": "编辑",
     "cancel": "取消",
-    "delete": "删除"
+    "delete": "删除",
+    "addNew": "添加新药方"
   },
   "herbs": {
     "title": "药材百科",
@@ -60,6 +62,8 @@
   },
   "prescription": {
     "cnName": "中文名",
+    "name_en": "英文名字",
+    "name_zh": "中文名字",
     "constitute": "组成",
     "action": "功效",
     "indication": "适应症",
@@ -107,12 +111,17 @@
     "haveAccount": "已有账号？"
   },
   "dashboard": {
-    "welcome": "欢迎来到管理系统",
+    "welcome": "欢迎来到个人中心",
     "height": "身高:",
     "weight": "体重:",
     "age": "年龄:",
     "update": "更新",
     "logout": "退出登录"
+  },
+  "admin": {
+    "title": "管理界面",
+    "herbManagement": "药材管理",
+    "prescriptionManagement": "药方管理"
   },
   "map": {
     "noData": "该药材没有产区数据或数据无效"
