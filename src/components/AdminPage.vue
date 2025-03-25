@@ -9,6 +9,9 @@
         {{ t('admin.prescriptionManagement') }}
       </button>
       <!-- 可继续添加其他管理页面入口 -->
+      <button @click="navigateTo('UserManagement')">
+        {{ t('admin.userManagement') }}
+      </button>
     </nav>
     <div class="admin-content">
       <router-view></router-view>

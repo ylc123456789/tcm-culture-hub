@@ -15,6 +15,7 @@ import HerbManagement from './components/admin/HerbManagement.vue'
 import PrescriptionManagement from './components/admin/PrescriptionManagement.vue'
 import { useAuthStore } from '@/stores/authStore'
 import i18n from './i18n'
+import UserManagement from "@/components/admin/UserManagement.vue";
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -37,7 +38,8 @@ const routes = [
         redirect: to => `/${to.params.lang}/admin/herbs`, // 当访问 /:lang/admin 时自动重定向到 /:lang/admin/herbs
         children: [
             { path: 'herbs', name: 'HerbManagement', component: HerbManagement, props: true },
-            { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement, props: true }
+            { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement, props: true },
+            { path: 'users', name: 'UserManagement', component: UserManagement, props: true },
         ]
     },
 ]

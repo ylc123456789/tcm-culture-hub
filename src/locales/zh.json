@@ -9,7 +9,7 @@
     "quiz": "药材小测",
     "login": "登录",
     "register": "注册",
-    "personal": "个人信息",
+    "personal": "个人中心",
     "management": "管理页面",
     "logout": "退出"
   },
@@ -121,7 +121,8 @@
   "admin": {
     "title": "管理界面",
     "herbManagement": "药材管理",
-    "prescriptionManagement": "药方管理"
+    "prescriptionManagement": "药方管理",
+    "userManagement": "用户管理"
   },
   "map": {
     "noData": "该药材没有产区数据或数据无效"
@@ -137,5 +138,24 @@
     "loginPrompt": "请登录以体验更多功能和内容。",
     "healthSuggestionLabel": "养生建议",
     "fetchError": "获取建议失败，请稍后再试。"
+  },
+  "userManagement": {
+    "title": "用户管理",
+    "editUser": "编辑用户",
+    "addUser": "添加用户",
+    "edit": "编辑",
+    "delete": "删除",
+    "save": "保存",
+    "cancel": "取消",
+    "id": "用户ID",
+    "name": "姓名",
+    "password": "密码",
+    "role": "身份",
+    "admin": "管理员",
+    "client": "用户",
+    "age": "年龄",
+    "ageUnit": "岁",
+    "height": "身高",
+    "weight": "体重"
   }
 }

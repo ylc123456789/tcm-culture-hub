@@ -121,7 +121,8 @@
   "admin": {
     "title": "Management Page",
     "herbManagement": "Herb management",
-    "prescriptionManagement": "Prescription management"
+    "prescriptionManagement": "Prescription management",
+    "userManagement": "User management"
   },
   "map": {
     "noData": "No region data available for this herb."
@@ -137,5 +138,24 @@
     "loginPrompt": "Please log in to access more features and content.",
     "healthSuggestionLabel": "Health Suggestion",
     "fetchError": "Failed to fetch suggestion. Please try again later."
+  },
+  "userManagement": {
+    "title": "User Management",
+    "editUser": "Edit user",
+    "addUser": "Add user",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "id": "User ID",
+    "name": "Name",
+    "password": "Password",
+    "role": "Role",
+    "admin": "Admin",
+    "client": "Client",
+    "age": "Age",
+    "ageUnit": "years old",
+    "height": "Height",
+    "weight": "Weight"
   }
 }
