@@ -31,7 +31,7 @@ const handleLogin = async () => {
   if (authStore.token) {
     // 登录成功后，调用 fetchProfile 更新 authStore 中的 user 信息
     await authStore.fetchUserInfo();
-    router.push(`/${route.params.lang}/dashboard`);
+    router.push(`/${route.params.lang}/personal`);
   }
 };
 </script>

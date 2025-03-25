@@ -3,7 +3,7 @@ import HomePage from './components/HomePage.vue'
 import NewPage from './components/NewPage.vue'
 import Login from './components/Login.vue'
 import Register from './components/Register.vue'
-import Dashboard from './components/Dashboard.vue'
+import PersonalPage from './components/PersonalPage.vue'
 import PrescriptionList from './components/PrescriptionList.vue'
 import PrescriptionDetail from './components/PrescriptionDetail.vue'
 import HerbList from './components/HerbList.vue'
@@ -21,7 +21,7 @@ const routes = [
     { path: '/:lang/new-page', name: 'NewPage', component: NewPage },
     { path: '/:lang/login', name: 'Login', component: Login },
     { path: '/:lang/register', name: 'Register', component: Register },
-    { path: '/:lang/dashboard', name: 'Dashboard', component: Dashboard, meta: { requiresAuth: true } },
+    { path: '/:lang/personal', name: 'PersonalPage', component: PersonalPage, meta: { requiresAuth: true } },
     { path: '/:lang/prescriptions', name: 'PrescriptionList', component: PrescriptionList },
     { path: '/:lang/prescriptions/:id', name: 'PrescriptionDetail', component: PrescriptionDetail, props: true },
     { path: '/:lang/herbs', name: 'HerbList', component: HerbList },
@@ -34,13 +34,12 @@ const routes = [
         name: 'AdminPage',
         component: AdminPage,
         meta: { requiresAuth: true, requiresAdmin: true },
+        redirect: to => `/${to.params.lang}/admin/herbs`, // 当访问 /:lang/admin 时自动重定向到 /:lang/admin/herbs
         children: [
-            { path: '', redirect: 'herbs' }, // 默认子路由
             { path: 'herbs', name: 'HerbManagement', component: HerbManagement, props: true },
             { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement, props: true }
         ]
     },
-
 ]
 
 const router = createRouter({

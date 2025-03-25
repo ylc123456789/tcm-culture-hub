@@ -17,7 +17,7 @@
         <button v-if="!authStore.token" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
         <button v-if="!authStore.token" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>
 
-        <button v-if="authStore.token" @click="navigateTo('Dashboard')">{{ $t('nav.dashboard') }}</button>
+        <button v-if="authStore.token" @click="navigateTo('PersonalPage')">{{ $t('nav.personal') }}</button>
         <button v-if="authStore.token" @click="handleLogout">{{ $t('nav.logout') }}</button>
 
         <!-- 语言切换 -->

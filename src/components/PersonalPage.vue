@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2>{{ $t('dashboard.welcome') }}</h2>
+    <h2>{{ $t('personal.welcome') }}</h2>
     <p>
       ID: {{ authStore.user?.id || 'Loading...' }} |
       Username: {{ authStore.user?.username || 'Loading...' }}
@@ -9,21 +9,21 @@
     <!-- 新增：显示并编辑身高、体重、年龄 -->
     <div>
       <p>
-        {{ $t('dashboard.height') }}
+        {{ $t('personal.height') }}
         <input v-model="height" type="number" placeholder="请输入身高" />
       </p>
       <p>
-        {{ $t('dashboard.weight') }}
+        {{ $t('personal.weight') }}
         <input v-model="weight" type="number" placeholder="请输入体重" />
       </p>
       <p>
-        {{ $t('dashboard.age') }}
+        {{ $t('personal.age') }}
         <input v-model="age" type="number" placeholder="请输入年龄" />
       </p>
-      <button @click="handleUpdate">{{ $t('dashboard.update') }}</button>
+      <button @click="handleUpdate">{{ $t('personal.update') }}</button>
     </div>
 
-    <button @click="handleLogout">{{ $t('dashboard.logout') }}</button>
+    <button @click="handleLogout">{{ $t('personal.logout') }}</button>
     <!-- 引用 AI 对话组件 -->
     <ChatComponent />
   </div>

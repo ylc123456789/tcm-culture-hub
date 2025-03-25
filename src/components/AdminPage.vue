@@ -29,11 +29,10 @@ const navigateTo = (childRouteName) => {
   router.push({ name: childRouteName, params: { lang: locale.value } })
 }
 
-// 当管理员进入管理页面根路径时，自动跳转到默认的子路由
+// 如果当前 URL 为 /:lang/admin，则自动重定向到默认子路由
 onMounted(() => {
-  // 如果当前 URL 正好是 /:lang/admin（不包含子路由），则自动导航到 HerbManagement 子路由
   if (route.fullPath === `/${locale.value}/admin`) {
-    navigateTo('HerbManagement')
+    router.push({ name: 'HerbManagement', params: { lang: locale.value } })
   }
 })
 </script>
@@ -53,4 +52,3 @@ onMounted(() => {
   cursor: pointer;
 }
 </style>
-

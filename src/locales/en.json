@@ -9,7 +9,7 @@
     "quiz": "Quiz",
     "login": "Login",
     "register": "Register",
-    "dashboard": "Profile",
+    "personal": "Profile",
     "management": "Management",
     "logout": "Logout"
   },
@@ -110,7 +110,7 @@
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?"
   },
-  "dashboard": {
+  "personal": {
     "welcome": "Welcome to the profile page",
     "height": "Height:",
     "weight": "Weight:",
