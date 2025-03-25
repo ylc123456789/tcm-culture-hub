@@ -296,9 +296,6 @@ export default {
   cursor: pointer;
 }
 
-.add-btn {
-  display: none;
-}
 
 /* 悬浮添加按钮 */
 .floating-add-btn {
@@ -329,6 +326,8 @@ export default {
   z-index: 1000;
 }
 
+
+
 .modal-content {
   background-color: #404040;
   padding: 20px;
@@ -338,6 +337,15 @@ export default {
   max-height: 80vh;
   overflow-y: auto;
   position: relative;
+}
+
+@media(prefers-color-scheme: light){
+  .modal{
+    background-color: rgba(255, 255, 255, 0.5);
+  }
+  .modal-content{
+    background-color: #d5edae;
+  }
 }
 
 .close-btn {

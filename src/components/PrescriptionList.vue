@@ -2,13 +2,8 @@
   <div class="prescription-list">
     <h1>{{ $t('prescriptions.title') }}</h1>
 
-    <!-- 搜索模式切换按钮 -->
-    <button @click="toggleSearchMode" class="toggle-mode-btn">
-      {{ isSearchMode ? $t('prescriptions.backToCategory') : $t('prescriptions.enterSearchMode') }}
-    </button>
-
-    <!-- 搜索模式 -->
-    <div v-if="isSearchMode" class="search-mode">
+    <!-- 搜索栏 -->
+    <div class="search-bar">
       <input
           type="text"
           v-model="searchQuery"
@@ -18,47 +13,41 @@
       <button @click="searchPrescriptions" class="search-btn">
         {{ $t('prescriptions.searchButton') }}
       </button>
-
-      <!-- 搜索结果 -->
-      <ul v-if="searchResults.length > 0">
-        <li v-for="prescription in searchResults" :key="prescription.id">
-          <router-link :to="`/${$route.params.lang}/prescriptions/${prescription.id}`">
-            {{ prescription.name }}
-          </router-link>
-        </li>
-      </ul>
-      <p v-else-if="searchPerformed">{{ $t('prescriptions.noResults') }}</p>
     </div>
 
-    <!-- 普通模式 -->
-    <div v-else>
-      <ul>
-        <li v-for="prescription in prescriptions" :key="prescription.id">
-          <router-link :to="`/${$route.params.lang}/prescriptions/${prescription.id}`">
-            {{ prescription.name }}
-          </router-link>
-        </li>
-      </ul>
+    <!-- 药方列表 -->
+    <div class="prescription-grid">
+      <div
+          v-for="prescription in prescriptionsToShow"
+          :key="prescription.id"
+          @click="viewDetail(prescription.id)"
+          class="prescription-item"
+      >
+        {{ prescription.name }}
+      </div>
     </div>
+
+    <p v-if="searchPerformed && prescriptionsToShow.length === 0">
+      {{ $t('prescriptions.noResults') }}
+    </p>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { ref, onMounted, watch, computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { getPrescriptions, searchPrescriptionsByName } from '@/api/tcm/prewiki';
 
 export default {
   setup() {
     const route = useRoute();
+    const router = useRouter();
     const prescriptions = ref([]);
-
-    const isSearchMode = ref(false);
     const searchQuery = ref('');
     const searchResults = ref([]);
     const searchPerformed = ref(false);
 
-    // 加载方剂数据
+    // 加载所有药方数据
     const loadPrescriptions = async () => {
       prescriptions.value = await getPrescriptions(route.params.lang);
     };
@@ -68,31 +57,35 @@ export default {
       await loadPrescriptions();
     });
 
-    // 切换搜索模式
-    const toggleSearchMode = () => {
-      isSearchMode.value = !isSearchMode.value;
-      searchQuery.value = '';
-      searchResults.value = [];
-      searchPerformed.value = false;
-    };
-
-    // 搜索方剂
+    // 搜索药方
     const searchPrescriptions = async () => {
-      if (!searchQuery.value.trim()) return;
+      if (!searchQuery.value.trim()) {
+        searchResults.value = [];
+        searchPerformed.value = false;
+        return;
+      }
       searchResults.value = await searchPrescriptionsByName(searchQuery.value, route.params.lang);
       searchPerformed.value = true;
     };
 
+    // 查看药方详情
+    const viewDetail = (id) => {
+      router.push(`/${route.params.lang}/prescriptions/${id}`);
+    };
+
     onMounted(loadPrescriptions);
 
+    // 根据是否搜索决定显示搜索结果还是所有药方
+    const prescriptionsToShow = computed(() => {
+      return searchPerformed.value ? searchResults.value : prescriptions.value;
+    });
+
     return {
-      prescriptions,
-      isSearchMode,
-      toggleSearchMode,
       searchQuery,
-      searchResults,
       searchPerformed,
       searchPrescriptions,
+      viewDetail,
+      prescriptionsToShow,
       route
     };
   }
@@ -104,30 +97,23 @@ export default {
   padding: 20px;
 }
 
-.toggle-mode-btn {
-  margin-bottom: 15px;
-  padding: 8px 15px;
-  background-color: #f0f0f0;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.search-mode {
+.search-bar {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: 10px;
+  margin-bottom: 20px;
 }
 
 .search-input {
-  width: 100%;
+  width: 300px;
   padding: 8px;
   border: 1px solid #ccc;
   border-radius: 5px;
 }
 
 .search-btn {
-  padding: 8px;
+  padding: 8px 15px;
   background-color: #4CAF50;
   color: white;
   border: none;
@@ -135,12 +121,17 @@ export default {
   cursor: pointer;
 }
 
-ul {
-  list-style: none;
-  padding: 0;
+.prescription-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
 }
 
-li {
-  margin: 10px 0;
+.prescription-item {
+  padding: 6px 12px;
+  border: 1px solid #4CAF50;
+  border-radius: 5px;
+  cursor: pointer;
 }
 </style>

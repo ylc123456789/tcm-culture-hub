@@ -533,6 +533,14 @@ export default {
   overflow-y: auto;
   position: relative;
 }
+@media(prefers-color-scheme: light){
+  .modal{
+    background-color: rgba(255, 255, 255, 0.5);
+  }
+  .modal-content{
+    background-color: #d5edae;
+  }
+}
 
 .detail-modal h2 {
   margin-top: 0;

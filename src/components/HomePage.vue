@@ -15,6 +15,7 @@
         <button>去新页面</button>
       </router-link>
     </div>
+    <ChatBot />
   </div>
 </template>
 
@@ -26,6 +27,8 @@ import RankingList from './RankingList.vue';
 import PrescriptionRankingList from './PrescriptionRankingList.vue';
 // 引入养生信息组件
 import HealthSuggestion from './HealthSuggestion.vue';
+import ChatBot from '@/components/ChatBot.vue';
+
 </script>
 
 <style scoped>

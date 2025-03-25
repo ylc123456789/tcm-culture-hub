@@ -248,5 +248,9 @@ button.active {
   align-items: center;
   gap: 10px;
   margin: 10px;
+  padding: 6px 12px;
+  border: 1px solid #4CAF50;
+  border-radius: 5px;
+  cursor: pointer;
 }
 </style>
