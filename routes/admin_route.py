@@ -286,3 +286,19 @@ def update_user():
     user.role = role
     db.session.commit()
     return jsonify({'message': 'User updated successfully!'})
+
+@admin_dp.route('/getAllUsers', methods=['GET'])
+def get_all_user():
+    users = User.query.all()
+    result = []
+    for user in users:
+        result.append({
+            'id': user.id,
+            'username': user.username,
+            'password': user.password,
+            'height': user.height,
+            'weight': user.weight,
+            'age': user.age,
+            'role': user.role,
+        })
+    return jsonify(result)
