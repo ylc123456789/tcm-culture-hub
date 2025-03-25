@@ -306,3 +306,24 @@ def get_all_user():
         'code': 0,
         'data': result
     })
+
+@admin_dp.route('/addUser', methods=['POST'])
+def add_user():
+    data = request.get_json()
+    username = data.get('username')
+    password = data.get('password')
+    height = data.get('height')
+    weight = data.get('weight')
+    age = data.get('age')
+    role = data.get('role')
+    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+    try:
+        user = User(username=username, password=hashed_password, height=height, weight=weight, age=age, role=role)
+        db.session.add(user)
+        db.session.commit()
+    except Exception as e:
+        return jsonify({
+            'error': str(e),
+            'message': 'The Username may duplicate'
+        }), 404
+    return jsonify({'message': 'User added successfully!'})
