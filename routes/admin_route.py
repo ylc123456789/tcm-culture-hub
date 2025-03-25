@@ -279,7 +279,8 @@ def update_user():
     if not user:
         return jsonify({'error': 'User not found'}), 404
     user.username = username
-    user.password = hashed_password
+    if user.password != password:
+        user.password = hashed_password
     user.height = height
     user.weight = weight
     user.age = age
