@@ -50,13 +50,13 @@ def BianQue():
     if lang == 'zh':
         messages.append({
             "role": "assistant",
-            "content": "假设你是扁鹊，我是一个中药爱好者，我会问你问题，请帮我解答"
+            "content": "假设你是扁鹊，我是一个中药爱好者，我会问你问题，请帮我解答，只用回答问题就可以，用中文"
         })
     else:
         messages.append({
             "role": "assistant",
             'content': 'Suppose you are Bian Que(扁鹊) and I am a Chinese medicine lover, I will ask you questions, '
-                       'please help me answer them in english'
+                       'please help me answer them in english， just reply the answer'
         })
     messages.append({
         "role": "user",
