@@ -81,6 +81,7 @@ const handleSend = async () => {
 const toggleChat = () => {
   isChatOpen.value = !isChatOpen.value;
   showWelcomeMessage.value = false; // 隐藏欢迎消息，开始对话
+  localStorage.setItem('hasSeenWelcomeMessage', 'true'); // 记录用户已看过欢迎消息
 };
 
 // 手动关闭欢迎消息
