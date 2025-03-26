@@ -28,6 +28,7 @@ import PrescriptionRankingList from './PrescriptionRankingList.vue';
 // 引入养生信息组件
 import HealthSuggestion from './HealthSuggestion.vue';
 import ChatBot from '@/components/ChatBot.vue';
+import ChatComponent from "@/components/ChatComponent.vue";
 
 </script>
 

@@ -5,6 +5,15 @@
       <img src="/public/BianQue.jpg" alt="中医形象" />
     </div>
 
+    <!-- 初始弹出的欢迎消息 -->
+    <div v-if="showWelcomeMessage" class="welcome-message">
+      <div class="welcome-text">
+        <p class="message-zh">欢迎来到中药学习网站！我是中医扁鹊，点击我的头像即可与我对话</p>
+        <p class="message-en">Welcome to Chinese medicine learning website! I am Bian Que, click on my profile picture to talk to me</p>
+      </div>
+      <button class="close-btn" @click="closeWelcomeMessage">x</button>
+    </div>
+
     <!-- 对话框 -->
     <div v-if="isChatOpen" class="chatbot-dialog">
       <div class="chat-container">
@@ -32,19 +41,19 @@
   </div>
 </template>
 
+
 <script setup>
-import { ref, computed } from 'vue';
-import { useAuthStore } from '@/stores/authStore';
+import { ref, computed, onMounted } from 'vue';
 import { sendUserMessage } from '@/api/ai/chatApi';
 
 // 用户输入和消息存储
 const userInput = ref('');
 const messages = ref([]);
 const isChatOpen = ref(false);
+const showWelcomeMessage = ref(false); // 控制欢迎消息的显示
 
-// 获取当前用户名
-const authStore = useAuthStore();
-const username = computed(() => authStore.user ? authStore.user.username : '');
+// 默认语言，可以根据需求设置为 'zh' 或 'en'
+const lang = ref('zh');
 
 // 发送消息处理
 const handleSend = async () => {
@@ -58,7 +67,7 @@ const handleSend = async () => {
   const loadingIndex = messages.value.length - 1;
 
   try {
-    const response = await sendUserMessage(username.value, inputMessage);
+    const response = await sendUserMessage(lang.value, inputMessage);
     if (response.data && response.data.message) {
       messages.value[loadingIndex] = { type: 'ai', content: response.data.message };
     }
@@ -71,7 +80,21 @@ const handleSend = async () => {
 // 切换对话框显示
 const toggleChat = () => {
   isChatOpen.value = !isChatOpen.value;
+  showWelcomeMessage.value = false; // 隐藏欢迎消息，开始对话
 };
+
+// 手动关闭欢迎消息
+const closeWelcomeMessage = () => {
+  showWelcomeMessage.value = false;
+  localStorage.setItem('hasSeenWelcomeMessage', 'true'); // 记录用户已看过欢迎消息
+};
+
+// 检查是否首次访问，显示欢迎消息
+onMounted(() => {
+  if (!localStorage.getItem('hasSeenWelcomeMessage')) {
+    showWelcomeMessage.value = true; // 显示欢迎消息
+  }
+});
 </script>
 
 <style scoped>
@@ -93,10 +116,58 @@ const toggleChat = () => {
   object-fit: cover;
 }
 
+.welcome-message {
+  position: fixed;
+  bottom: 20px;
+  right: 180px;
+  background-color: #4CAF50;
+  color: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  font-size: 14px;
+  z-index: 1001;
+  max-width: 250px;
+  word-wrap: break-word; /* 强制换行 */
+}
+
+.welcome-message::after {
+  content: ''; /* 空内容 */
+  position: absolute;
+  top: 50%; /* 定位在消息框的垂直中部 */
+  right: -10px; /* 调整尖角位置，靠近右边缘 */
+  transform: translateY(-50%); /* 垂直居中 */
+  width: 0;
+  height: 0;
+  border-left: 10px solid #4CAF50; /* 设置尖角的颜色 */
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+}
+
+.welcome-text {
+  text-align: center;
+  line-height: 1.5; /* 提高行距 */
+}
+
+.message-zh, .message-en {
+  margin: 0;
+}
+
+.close-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background-color: transparent;
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
 .chatbot-dialog {
   position: fixed;
-  bottom: 20px; /* 保证对话框位于图标上方 */
-  right: 180px; /* 使对话框位于中医图标的左边，调整为图标宽度+边距 */
+  bottom: 20px;
+  right: 180px;
   width: 350px;
   height: 400px;
   border: 1px solid #ccc;
@@ -111,28 +182,35 @@ const toggleChat = () => {
   flex: 1;
   display: flex;
   flex-direction: column;
+  max-height: 100%;
 }
 
 .chat-messages {
   flex: 1;
-  overflow-y: auto;
+  overflow-y: auto; /* 确保消息区域有垂直滚动条 */
   padding: 10px;
+  max-height: 100%; /* 确保不会超出父容器 */
 }
 
 .chat-message {
   margin: 5px 0;
   padding: 8px;
-  border-radius: 5px;
+  border-radius: 20px; /* 圆角气泡样式 */
+  word-wrap: break-word; /* 强制换行 */
+  max-width: 90%; /* 限制消息的最大宽度 */
+  font-size: 14px;
 }
 
 .chat-message.user {
   background-color: #daf5d4;
   text-align: right;
+  border-bottom-right-radius: 0;
 }
 
 .chat-message.ai {
   background-color: #f0f0f0;
   text-align: left;
+  border-bottom-left-radius: 0;
 }
 
 .chat-message.loading {

@@ -1,30 +1,30 @@
 <template>
   <div class="chat-container">
-    <div class="chat-messages">
-      <div
-          v-for="(msg, index) in messages"
-          :key="index"
-          class="chat-message"
-          :class="msg.type"
-      >
-        <span>{{ msg.content }}</span>
-      </div>
-    </div>
+    <h1>{{ $t('chat.title') }}</h1>
+
+    <!-- 输入框和发送按钮 -->
     <div class="chat-input">
       <input
           type="text"
           v-model="userInput"
-          placeholder="请输入消息..."
+          placeholder="请输入问题..."
           @keyup.enter="handleSend"
       />
       <button @click="handleSend">发送</button>
+    </div>
+
+    <!-- 聊天记录显示 -->
+    <div class="chat-messages">
+      <div v-for="(msg, index) in messages" :key="index" class="chat-message">
+        <div v-if="msg.type === 'user'" class="user-message">{{ msg.content }}</div>
+        <div v-if="msg.type === 'ai'" class="assistant-message">{{ msg.content }}</div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useAuthStore } from '@/stores/authStore';
+import { ref } from 'vue';
 import { sendUserMessage } from '@/api/ai/chatApi';
 
 // 用于存放用户输入的内容
@@ -32,10 +32,8 @@ const userInput = ref('');
 // 用于存储对话消息，格式为 { type: 'user' | 'ai' | 'loading', content: '消息内容' }
 const messages = ref([]);
 
-// 从 authStore 中获取当前用户信息
-const authStore = useAuthStore();
-// 当用户已登录，用户名即 authStore.user.username；否则为空字符串
-const username = computed(() => authStore.user ? authStore.user.username : '');
+// 默认语言，可以根据需求设置为 'zh' 或 'en'
+const lang = ref('zh');
 
 // 发送消息给后端，并将回复添加到消息列表中
 const handleSend = async () => {
@@ -55,8 +53,8 @@ const handleSend = async () => {
   const loadingIndex = messages.value.length - 1;
 
   try {
-    // 将用户输入和用户名发送给后端
-    const response = await sendUserMessage(username.value, inputMessage);
+    // 将用户输入和语言发送给后端
+    const response = await sendUserMessage(lang.value, inputMessage);
     // 根据后端返回的格式 { message: 'AI回复的内容' } 更新加载消息为实际回复
     if (response.data && response.data.message) {
       messages.value[loadingIndex] = { type: 'ai', content: response.data.message };
@@ -69,60 +67,63 @@ const handleSend = async () => {
 };
 </script>
 
-
 <style scoped>
 .chat-container {
+  padding: 20px;
+  width: 400px;
+  margin: 0 auto;
   border: 1px solid #ccc;
-  padding: 10px;
-  width: 350px;
-  margin: 20px;
-  background-color: #fff;
-  color: #000;
+  border-radius: 10px;
+  background-color: #f9f9f9;
+  height: 500px; /* 设置固定的高度 */
 }
-.chat-messages {
-  max-height: 200px;
-  overflow-y: auto;
-  margin-bottom: 10px;
-}
-.chat-message {
-  margin: 5px 0;
-  padding: 8px;
-  border-radius: 5px;
-  color: #000;
-}
-.chat-message.user {
-  background-color: #daf5d4;
-  text-align: right;
-}
-.chat-message.ai {
-  background-color: #f0f0f0;
-  text-align: left;
-}
-.chat-message.loading {
-  background-color: #f0f0f0;
-  text-align: left;
-  font-style: italic;
-  color: #555;
-}
+
 .chat-input {
   display: flex;
+  margin-bottom: 15px;
 }
+
 .chat-input input {
   flex: 1;
   padding: 8px;
   border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: #fff;
-  color: #000;
+  border-radius: 5px;
 }
+
 .chat-input button {
-  margin-left: 5px;
   padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  background-color: #007bff;
-  color: #fff;
+  border: 1px solid #ccc;
+  background-color: #4CAF50;
+  color: white;
+  border-radius: 5px;
   cursor: pointer;
 }
-</style>
 
+.chat-messages {
+  max-height: 400px; /* 设置聊天框最大高度 */
+  overflow-y: auto; /* 当消息内容超出时显示滚动条 */
+  padding-right: 5px; /* 防止滚动条覆盖文本 */
+}
+
+.chat-message {
+  margin-bottom: 10px;
+}
+
+.user-message {
+  text-align: right;
+  background-color: #daf5d4;
+  padding: 8px;
+  border-radius: 5px;
+  word-wrap: break-word; /* 强制换行 */
+  max-width: 90%; /* 限制消息宽度，避免太宽 */
+}
+
+.assistant-message {
+  text-align: left;
+  background-color: #f0f0f0;
+  padding: 8px;
+  border-radius: 5px;
+  word-wrap: break-word; /* 强制换行 */
+  max-width: 90%; /* 限制消息宽度，避免太宽 */
+}
+</style>

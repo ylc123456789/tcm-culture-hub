@@ -15,6 +15,7 @@
     <!-- 根据模式加载对应的组件 -->
     <HerbGame v-if="currentMode === 'herb'" :lang="lang" />
     <PrescriptionGame v-if="currentMode === 'prescription'" :lang="lang" />
+    <ChatBot />
   </div>
 </template>
 
@@ -23,10 +24,12 @@ import { ref } from 'vue';
 import HerbGame from './HerbGame.vue';
 import PrescriptionGame from './PrescriptionGame.vue';
 import { useRoute } from 'vue-router';
+import ChatBot from "@/components/ChatBot.vue";
 
 export default {
   name: 'GamePage',
   components: {
+    ChatBot,
     HerbGame,
     PrescriptionGame
   },

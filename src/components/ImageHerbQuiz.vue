@@ -50,6 +50,7 @@
       </div>
       <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
     </div>
+    <ChatBot />
   </div>
 </template>
 
@@ -59,6 +60,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { getHerbIds, getHerbDetail, submitQuizScore } from '@/api/tcm/quiz.js';
 import { useAuthStore } from '@/stores/authStore';
+import ChatBot from "@/components/ChatBot.vue";
 
 const { t, locale } = useI18n();
 const route = useRoute();

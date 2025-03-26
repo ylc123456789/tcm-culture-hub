@@ -55,6 +55,7 @@
         </li>
       </ul>
     </div>
+    <ChatBot />
   </div>
 </template>
 
@@ -68,8 +69,10 @@ import {
   getHerbsByClassification,
   searchHerbsByName
 } from '@/api/tcm/herbwiki';
+import ChatBot from "@/components/ChatBot.vue";
 
 export default {
+  components: {ChatBot},
   setup() {
     const route = useRoute();
 

@@ -30,6 +30,7 @@
     <p v-if="searchPerformed && prescriptionsToShow.length === 0">
       {{ $t('prescriptions.noResults') }}
     </p>
+    <ChatBot />
   </div>
 </template>
 
@@ -37,8 +38,10 @@
 import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getPrescriptions, searchPrescriptionsByName } from '@/api/tcm/prewiki';
+import ChatBot from "@/components/ChatBot.vue";
 
 export default {
+  components: {ChatBot},
   setup() {
     const route = useRoute();
     const router = useRouter();

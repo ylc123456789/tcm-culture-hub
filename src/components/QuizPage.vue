@@ -20,6 +20,7 @@
     <ImageHerbQuiz v-if="currentQuiz === 'imageHerb'" :key="route.params.lang" />
     <PrescriptionQuiz v-if="currentQuiz === 'prescription'" :key="route.params.lang" />
   </div>
+  <ChatBot />
 </template>
 
 <script>
@@ -27,10 +28,11 @@ import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import ImageHerbQuiz from './ImageHerbQuiz.vue';
 import PrescriptionQuiz from './PrescriptionQuiz.vue';
+import ChatBot from "@/components/ChatBot.vue";
 
 export default {
   name: 'QuizPage',
-  components: { ImageHerbQuiz, PrescriptionQuiz },
+  components: {ChatBot, ImageHerbQuiz, PrescriptionQuiz },
   setup() {
     const route = useRoute();
     const currentQuiz = ref('imageHerb');
