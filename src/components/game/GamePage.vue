@@ -24,7 +24,7 @@ import { ref } from 'vue';
 import HerbGame from './HerbGame.vue';
 import PrescriptionGame from './PrescriptionGame.vue';
 import { useRoute } from 'vue-router';
-import ChatBot from "@/components/ChatBot.vue";
+import ChatBot from "@/components/AI/ChatBot.vue";
 
 export default {
   name: 'GamePage',

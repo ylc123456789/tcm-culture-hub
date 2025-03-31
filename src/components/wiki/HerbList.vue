@@ -68,8 +68,8 @@ import {
   getHerbsByCategory,
   getHerbsByClassification,
   searchHerbsByName
-} from '@/api/tcm/herbwiki';
-import ChatBot from "@/components/ChatBot.vue";
+} from '@/api/tcm/herbwiki.js';
+import ChatBot from "@/components/AI/ChatBot.vue";
 
 export default {
   components: {ChatBot},

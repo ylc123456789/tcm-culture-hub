@@ -92,13 +92,13 @@
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/authStore';
+import { useAuthStore } from '@/stores/authStore.js';
 import {
   getHerbCategories,
   getHerbsByCategory,
   getHerbClassifications,
   getHerbsByClassification
-} from '@/api/tcm/herbwiki';
+} from '@/api/tcm/herbwiki.js';
 import { getPrescriptionQuestion, submitPrescriptionQuizScore } from '@/api/tcm/quiz.js';
 
 // 多语言

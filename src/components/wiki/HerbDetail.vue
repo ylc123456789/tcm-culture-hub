@@ -51,10 +51,10 @@
 
 <script>
 import { ref, onMounted, computed, watch } from 'vue';
-import { getHerbDetail } from '@/api/tcm/herbwiki';
+import { getHerbDetail } from '@/api/tcm/herbwiki.js';
 import { useRoute } from 'vue-router';
 import { pinyin } from 'pinyin-pro';
-import Map from '@/components/Map.vue';
+import Map from '@/components/generalComponents/Map.vue';
 
 export default {
   components: {

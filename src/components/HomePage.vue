@@ -20,15 +20,15 @@
 </template>
 
 <script setup>
-import HelloWorld from './HelloWorld.vue';
-import TheWelcome from './TheWelcome.vue';
-import Map from './Map.vue';
-import RankingList from './RankingList.vue';
-import PrescriptionRankingList from './PrescriptionRankingList.vue';
+import HelloWorld from './origin/HelloWorld.vue';
+import TheWelcome from './origin/TheWelcome.vue';
+import Map from './generalComponents/Map.vue';
+import RankingList from './ranking/RankingList.vue';
+import PrescriptionRankingList from './ranking/PrescriptionRankingList.vue';
 // 引入养生信息组件
-import HealthSuggestion from './HealthSuggestion.vue';
-import ChatBot from '@/components/ChatBot.vue';
-import ChatComponent from "@/components/ChatComponent.vue";
+import HealthSuggestion from './AI/HealthSuggestion.vue';
+import ChatBot from '@/components/AI/ChatBot.vue';
+import ChatComponent from "@/components/AI/ChatComponent.vue";
 
 </script>
 

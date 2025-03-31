@@ -12,8 +12,8 @@
 
 <script setup>
 import { ref } from "vue";
-import Calendar from "@/components/Calendar.vue"; // 确保路径正确
-import RankingList from './RankingList.vue'; // 引入排名组件
+import Calendar from "@/components/generalComponents/Calendar.vue"; // 确保路径正确
+import RankingList from './ranking/RankingList.vue'; // 引入排名组件
 
 const selectedDate = ref(""); // 选中的日期
 </script>

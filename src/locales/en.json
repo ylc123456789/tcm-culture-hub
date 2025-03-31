@@ -157,5 +157,7 @@
     "ageUnit": "years old",
     "height": "Height",
     "weight": "Weight"
+  },"chat": {
+    "title": "AI Chat"
   }
 }

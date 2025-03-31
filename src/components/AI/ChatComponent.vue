@@ -25,7 +25,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { sendUserMessage } from '@/api/ai/chatApi';
+import { sendUserMessage } from '@/api/ai/chatApi.js';
 
 // 用于存放用户输入的内容
 const userInput = ref('');
@@ -76,6 +76,11 @@ const handleSend = async () => {
   border-radius: 10px;
   background-color: #f9f9f9;
   height: 500px; /* 设置固定的高度 */
+}
+
+/* 将 chat.title（即 h1）设置为绿色 */
+.chat-container h1 {
+  color: green;
 }
 
 .chat-input {

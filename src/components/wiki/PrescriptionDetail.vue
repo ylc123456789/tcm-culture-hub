@@ -36,7 +36,7 @@
 
 <script>
 import { ref, onMounted, computed, watch } from 'vue';
-import { getPrescriptionDetail } from '@/api/tcm/prewiki';
+import { getPrescriptionDetail } from '@/api/tcm/prewiki.js';
 import { useRoute } from 'vue-router';
 import { pinyin } from 'pinyin-pro';
 

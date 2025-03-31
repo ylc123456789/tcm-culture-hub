@@ -33,7 +33,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
-import ChatComponent from '@/components/ChatComponent.vue';
+import ChatComponent from '@/components/AI/ChatComponent.vue';
 import { updateUserInfo } from '@/api/auth/auth.js';
 
 const authStore = useAuthStore();

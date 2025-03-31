@@ -15,7 +15,7 @@
 import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getHealthSuggestion } from '@/api/ai/healthTip.js';
-import { useAuthStore } from '@/stores/authStore';
+import { useAuthStore } from '@/stores/authStore.js';
 import { useI18n } from 'vue-i18n';
 
 export default {

@@ -37,8 +37,8 @@
 <script>
 import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { getPrescriptions, searchPrescriptionsByName } from '@/api/tcm/prewiki';
-import ChatBot from "@/components/ChatBot.vue";
+import { getPrescriptions, searchPrescriptionsByName } from '@/api/tcm/prewiki.js';
+import ChatBot from "@/components/AI/ChatBot.vue";
 
 export default {
   components: {ChatBot},

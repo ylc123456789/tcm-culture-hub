@@ -73,9 +73,9 @@ import {
   getHerbsByCategory,
   getHerbClassifications,
   getHerbsByClassification
-} from '@/api/tcm/herbwiki';
-import { getPrescriptions } from '@/api/tcm/prewiki';
-import { checkHerbSelection } from '@/api/tcm/gameApi';
+} from '@/api/tcm/herbwiki.js';
+import { getPrescriptions } from '@/api/tcm/prewiki.js';
+import { checkHerbSelection } from '@/api/tcm/gameApi.js';
 
 export default {
   name: 'PrescriptionGame',

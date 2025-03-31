@@ -61,8 +61,8 @@ import {
   getHerbsByCategory,
   getHerbClassifications,
   getHerbsByClassification
-} from '@/api/tcm/herbwiki';
-import { getFuzzyPrescription } from '@/api/tcm/gameApi';
+} from '@/api/tcm/herbwiki.js';
+import { getFuzzyPrescription } from '@/api/tcm/gameApi.js';
 
 export default {
   name: 'HerbGame',

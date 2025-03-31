@@ -28,7 +28,7 @@ import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import ImageHerbQuiz from './ImageHerbQuiz.vue';
 import PrescriptionQuiz from './PrescriptionQuiz.vue';
-import ChatBot from "@/components/ChatBot.vue";
+import ChatBot from "@/components/AI/ChatBot.vue";
 
 export default {
   name: 'QuizPage',

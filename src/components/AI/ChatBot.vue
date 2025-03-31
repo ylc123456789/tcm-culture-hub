@@ -2,7 +2,7 @@
   <div>
     <!-- 中医形象按钮 -->
     <div class="chatbot-icon" @click="toggleChat">
-      <img src="/public/BianQue.jpg" alt="中医形象" />
+      <img src="/BianQue.jpg" alt="中医形象" />
     </div>
 
     <!-- 初始弹出的欢迎消息 -->
@@ -44,7 +44,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { sendUserMessage } from '@/api/ai/chatApi';
+import { sendUserMessage } from '@/api/ai/chatApi.js';
 
 // 用户输入和消息存储
 const userInput = ref('');
