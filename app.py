@@ -1,5 +1,4 @@
 import os
-
 from flask import Flask, send_from_directory, render_template
 from flask_bcrypt import Bcrypt
 from flask_cors import CORS
@@ -16,7 +15,7 @@ from routes.tcm_route import tcm_dp
 from routes.AIchat_route import aichat_bp
 from routes.admin_route import admin_dp
 
-app = Flask(__name__, static_folder='static', template_folder='templates',static_url_path='/static')
+app = Flask(__name__, static_folder='static',static_url_path='/static')
 app.config.from_pyfile('config.py')  # 加载配置文件
 
 # 初始化数据库
@@ -58,6 +57,10 @@ def serve_vue_app(path):
 @app.route('/static/<path:filename>')
 def serve_static(filename):
     return send_from_directory(os.path.join(app.root_path, 'static'), filename)
+
+@app.route('/')
+def index():
+    return send_from_directory(app.static_folder, 'index.html')
 
 if __name__ == '__main__':
     app.run(debug=True)
