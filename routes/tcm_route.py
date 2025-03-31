@@ -70,13 +70,25 @@ def checkHerbSelection():
     miss = set(stander_cons) - set(herbs_name)
     extra = set(herbs_name) - set(stander_cons)
     if len(miss) == 0 and len(extra) == 0:
-        return jsonify({'result': 'success', 'message': '恭喜你，选择正确'})
+        if lang == 'zh':
+            return jsonify({'result': 'success', 'message': '恭喜你，选择正确'})
+        else:
+            return jsonify({'result': 'success', 'message': 'Congratulations！You are right！'})
     elif len(miss) > 0 and len(extra) == 0:
-        return jsonify({'result': 'failure', 'message': f'缺少药材{miss}'})
+        if lang == 'zh':
+            return jsonify({'result': 'failure', 'message': f'缺少药材{miss}'})
+        else:
+            return jsonify({'result': 'failure', 'message': f'Lack of herbs: {miss}'})
     elif len(miss) == 0 and len(extra) > 0:
-        return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的'})
+        if lang == 'zh':
+            return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的'})
+        else:
+            return jsonify({'result': 'failure', 'message': f'Herbs: {extra} are additional'})
     else:
-        return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的并且缺少药材{miss}'})
+        if lang == 'zh':
+            return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的并且缺少药材{miss}'})
+        else:
+            return jsonify({'result': 'failure', 'message': f'Herbs: {extra} are additional, and lack of herbs: {miss}'})
 
 @tcm_dp.route('/herb-ids', methods=['GET'])
 def getHerbIds():
