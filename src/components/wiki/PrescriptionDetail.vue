@@ -20,7 +20,22 @@
       </div>
     </div>
 
-    <p><strong>{{ $t('prescription.constitute') }}：</strong> {{ prescription.constitute || $t('prescription.noData') }}</p>
+    <p><strong>{{ $t('prescription.constitute') }}：</strong>
+      <span v-if="prescription.constitute">
+        <span v-for="(herb, index) in herbLinks" :key="'herb-' + index">
+          <!-- 判断是否为-1 -->
+          <span v-if="herb.id === -1">
+            {{ herb.name }}  <!-- 仅显示药材名 -->
+          </span>
+          <router-link v-else :to="`/${route.params.lang}/herbs/${herb.id}`">
+            {{ herb.name }}  <!-- 超链接到药材详情 -->
+          </router-link>
+          <span v-if="index < herbLinks.length - 1">, </span>
+        </span>
+      </span>
+      <span v-else>{{ $t('prescription.noData') }}</span>
+    </p>
+
     <p><strong>{{ $t('prescription.action') }}：</strong> {{ prescription.action || $t('prescription.noData') }}</p>
     <p><strong>{{ $t('prescription.indication') }}：</strong> {{ prescription.indication || $t('prescription.noData') }}</p>
 
@@ -74,7 +89,17 @@ export default {
       }
     };
 
-    return { prescription, route, speakText, pinyinArray };
+    // 提取药材的链接和名称，处理constituteId为-1的情况
+    const herbLinks = computed(() => {
+      if (!prescription.value || !prescription.value.constituteId) return [];
+      return prescription.value.constituteId.map((id, index) => ({
+        id,
+        name: prescription.value.constitute.split('; ')[index],
+      }));
+    });
+
+
+    return { prescription, route, speakText, pinyinArray, herbLinks };
   }
 };
 </script>

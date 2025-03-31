@@ -158,6 +158,8 @@
     "height": "Height",
     "weight": "Weight"
   },"chat": {
-    "title": "AI Chat"
+    "title": "AI Chat",
+    "input": "Type your question...",
+    "send": "send"
   }
 }

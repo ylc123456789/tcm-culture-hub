@@ -7,10 +7,10 @@
       <input
           type="text"
           v-model="userInput"
-          placeholder="请输入问题..."
+          :placeholder="$t('chat.input')"
           @keyup.enter="handleSend"
       />
-      <button @click="handleSend">发送</button>
+      <button @click="handleSend">{{$t('chat.send')}}</button>
     </div>
 
     <!-- 聊天记录显示 -->
