@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from database import db, Prescription, ChinesePrescription
+from database import db, Prescription, ChinesePrescription, Herb, ChineseHerb
 
 prescription_dp = Blueprint('prescription', __name__, url_prefix='/api/prescriptions')
 
@@ -27,6 +27,16 @@ def get_prescription(id):
         prescription = ChinesePrescription.query.filter_by(id=id).first()
     if not prescription:
         return jsonify({'error': 'No prescription found'}), 404
+    constitutes_name = prescription.constitute
+    constitutes_name_list = constitutes_name.split('; ')
+    constitutes_id = []
+    for constitute_name in constitutes_name_list:
+        if lang == 'en':
+            herb = Herb.query.filter_by(name=constitute_name).first()
+        else:
+            herb = ChineseHerb.query.filter_by(name=constitute_name).first()
+        constitutes_id.append(herb.id)
+
     return jsonify({
         "id": prescription.id,
         "name": prescription.name,
@@ -34,6 +44,7 @@ def get_prescription(id):
         "constitute": prescription.constitute,
         "action": prescription.action,
         "indication": prescription.indication,
+        "constituteId": constitutes_id,
     })
 
 @prescription_dp.route('/search', methods=['GET'])
