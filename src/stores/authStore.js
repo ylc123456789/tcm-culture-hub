@@ -38,14 +38,17 @@ export const useAuthStore = defineStore('auth', {
             if (!this.token) return;
             try {
                 const response = await getUserInfo(this.token);
-                // 假设后端返回格式为 { code: 0, data: { id, username, role, height, weight, age } }
                 if (response.data.code === 0) {
                     this.user = response.data.data;
                 } else {
                     console.error('获取用户详细信息失败:', response.data.message);
+                    // token无效，清空数据
+                    this.logout();
                 }
             } catch (error) {
                 console.error('获取用户详细信息失败:', error);
+                // 请求失败也清空 token 和用户数据
+                this.logout();
             }
         },
         // 新增 updateUserInfo 方法，用于更新用户的身高、体重、年龄等数据

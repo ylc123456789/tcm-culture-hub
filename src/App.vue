@@ -14,11 +14,11 @@
         <!-- 只有登陆后且为管理员时显示管理界面入口 -->
         <button v-if="authStore.token && authStore.user && authStore.user.role === 'admin'" @click="navigateTo('AdminPage')">{{ $t('nav.management') }}</button>
 
-        <button v-if="!authStore.token" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
-        <button v-if="!authStore.token" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>
+        <button v-if="!authStore.user" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
+        <button v-if="!authStore.user" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>
 
-        <button v-if="authStore.token" @click="navigateTo('PersonalPage')">{{ $t('nav.personal') }}</button>
-        <button v-if="authStore.token" @click="handleLogout">{{ $t('nav.logout') }}</button>
+        <button v-if="authStore.user" @click="navigateTo('PersonalPage')">{{ $t('nav.personal') }}</button>
+        <button v-if="authStore.user" @click="handleLogout">{{ $t('nav.logout') }}</button>
 
         <!-- 语言切换 -->
         <button @click="switchLanguage">{{ $t('switch_language') }}</button>
