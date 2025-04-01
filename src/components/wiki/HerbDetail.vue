@@ -29,9 +29,11 @@
     <p><strong>{{ $t('herb.functions') }}：</strong> {{ herb.functions || $t('herb.noData') }}</p>
 
     <p><strong>{{ $t('herb.related_prescriptions') }}：</strong></p>
-    <ul v-if="herb.relate_prescription && herb.relate_prescription.length">
-      <li v-for="prescription in herb.relate_prescription" :key="prescription">
-        {{ prescription }}
+    <ul v-if="herb && herb.relate_prescription_id && herb.relate_prescription_id.length">
+      <li v-for="(prescriptionId, index) in herb.relate_prescription_id" :key="prescriptionId">
+        <router-link :to="`/${route.params.lang}/prescriptions/${prescriptionId}`">
+          {{ herb.relate_prescription[index] }}
+        </router-link>
       </li>
     </ul>
     <p v-else>{{ $t('herb.noData') }}</p>
@@ -55,6 +57,8 @@ import { getHerbDetail } from '@/api/tcm/herbwiki.js';
 import { useRoute } from 'vue-router';
 import { pinyin } from 'pinyin-pro';
 import Map from '@/components/generalComponents/Map.vue';
+import router from "@/router.js";
+import {getPrescriptionDetail} from "@/api/tcm/prewiki.js";
 
 export default {
   components: {
