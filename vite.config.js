@@ -5,11 +5,6 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import Inspect from 'vite-plugin-inspect' // 引入 vite-plugin-inspect
 
 export default defineConfig({
-  base: '/static/', // 👈 重点：告诉 Vite 所有资源路径以 /static/ 开始
-  build: {
-    outDir: '../smartsanitation_backend/static', // 👈 把打包输出的文件放到 Flask 的 static 目录中
-    emptyOutDir: true
-  },
   plugins: [
     vue(),
     vueDevTools(),
