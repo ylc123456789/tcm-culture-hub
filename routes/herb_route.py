@@ -87,6 +87,7 @@ def get_herb(id):
         "functions": herb.functions,
         "image": herb.image,
         "relate_prescription": relate_prescription_name,
+        'relate_prescription_id': relate_prescription_id,
         "classification": herb.classification,
     })
 

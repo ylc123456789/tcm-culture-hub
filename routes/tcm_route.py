@@ -71,24 +71,104 @@ def checkHerbSelection():
     extra = set(herbs_name) - set(stander_cons)
     if len(miss) == 0 and len(extra) == 0:
         if lang == 'zh':
-            return jsonify({'result': 'success', 'message': '恭喜你，选择正确'})
+            return jsonify({
+                'result': 'success',
+                'message': '恭喜你，选择正确',
+                'lack': [],
+                'extra': []
+            })
         else:
-            return jsonify({'result': 'success', 'message': 'Congratulations！You are right！'})
+            return jsonify({
+                'result': 'success',
+                'message': 'Congratulations！You are right！',
+                'lack': [],
+                'extra': []
+            })
     elif len(miss) > 0 and len(extra) == 0:
+        lack_id = []
+        for m in miss:
+            if lang == 'en':
+                herb = Herb.query.filter_by(name=m).first()
+            else:
+                herb = ChineseHerb.query.filter_by(name=m).first()
+            try:
+                lack_id.append(herb.id)
+            except:
+                lack_id.append(-1)
         if lang == 'zh':
-            return jsonify({'result': 'failure', 'message': f'缺少药材{miss}'})
+            return jsonify({
+                'result': 'failure',
+                'message': f'缺少药材{miss}',
+                'lack': lack_id,
+                'extra': []
+            })
         else:
-            return jsonify({'result': 'failure', 'message': f'Lack of herbs: {miss}'})
+            return jsonify({
+                'result': 'failure',
+                'message': f'Lack of herbs: {miss}',
+                'lack': lack_id,
+                'extra': []
+            })
     elif len(miss) == 0 and len(extra) > 0:
+        extra_id = []
+        for e in extra:
+            if lang == 'en':
+                herb = Herb.query.filter_by(name=e).first()
+            else:
+                herb = ChineseHerb.query.filter_by(name=e).first()
+            try:
+                extra_id.append(herb.id)
+            except:
+                extra_id.append(-1)
         if lang == 'zh':
-            return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的'})
+            return jsonify({
+                'result': 'failure',
+                'message': f'药材{extra}是多余的',
+                'extra': extra_id,
+                'lack': []
+            })
         else:
-            return jsonify({'result': 'failure', 'message': f'Herbs: {extra} are additional'})
+            return jsonify({
+                'result': 'failure',
+                'message': f'Herbs: {extra} are additional',
+                'extra': extra_id,
+                'lack': []
+            })
     else:
+        lack_id = []
+        for m in miss:
+            if lang == 'en':
+                herb = Herb.query.filter_by(name=m).first()
+            else:
+                herb = ChineseHerb.query.filter_by(name=m).first()
+            try:
+                lack_id.append(herb.id)
+            except:
+                lack_id.append(-1)
+        extra_id = []
+        for e in extra:
+            if lang == 'en':
+                herb = Herb.query.filter_by(name=e).first()
+            else:
+                herb = ChineseHerb.query.filter_by(name=e).first()
+            try:
+                extra_id.append(herb.id)
+            except:
+                extra_id.append(-1)
         if lang == 'zh':
-            return jsonify({'result': 'failure', 'message': f'药材{extra}是多余的并且缺少药材{miss}'})
+            return jsonify({
+                'result': 'failure',
+                'message': f'药材{extra}是多余的并且缺少药材{miss}',
+                'extra': extra_id,
+                'lack': lack_id
+            })
         else:
-            return jsonify({'result': 'failure', 'message': f'Herbs: {extra} are additional, and lack of herbs: {miss}'})
+            return jsonify({
+                'result': 'failure',
+                'message': f'Herbs: {extra} are additional, and lack of herbs: {miss}',
+                'extra': extra_id,
+                'lack': lack_id
+            })
 
 @tcm_dp.route('/herb-ids', methods=['GET'])
 def getHerbIds():
