@@ -35,7 +35,10 @@ def get_prescription(id):
             herb = Herb.query.filter_by(name=constitute_name).first()
         else:
             herb = ChineseHerb.query.filter_by(name=constitute_name).first()
-        constitutes_id.append(herb.id)
+        try:
+            constitutes_id.append(herb.id)
+        except:
+            constitutes_id.append(-1)
 
     return jsonify({
         "id": prescription.id,
