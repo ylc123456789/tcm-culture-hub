@@ -129,3 +129,34 @@ export const createUser = async (userData, lang = 'zh') => {
         return null;
     }
 };
+
+/**
+ * 获取养生图片
+ * 请求方式：GET
+ * 请求 URL: `${API_BASE_URL}/banner`
+ * 请求参数：语言参数（如 ?lang=zh）
+ * 前端请求示例：
+ * axios.get(`${API_BASE_URL}/banner`, { params: { lang } });
+ * 后端响应示例：
+ * {
+ *   "code": 0,
+ *   "data": { "imageUrl": "/path/to/new/banner.jpg" },
+ *   "message": "请求成功"
+ * }
+ */
+export async function getBannerImage(lang = 'zh') {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/banner`, {
+            params: { lang }
+        });
+        // 判断后端返回的 code 是否为 0，并且 data 中存在 imageUrl
+        if (response.data && response.data.code === 0 && response.data.data && response.data.data.imageUrl) {
+            return response.data.data.imageUrl;
+        }
+        return null;
+    } catch (error) {
+        console.error(`获取养生图片失败: ${error.message}`);
+        return null;
+    }
+}
+
