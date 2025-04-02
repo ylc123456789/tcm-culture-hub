@@ -21,6 +21,26 @@ def get_herbs():
         })
     return jsonify(result)
 
+@herb_dp.route('/usefulHerbs', methods=['POST'])
+def get_useful_herbs():
+    data = request.get_json()
+    lang = data.get('lang')
+    if lang == 'en':
+        herbs = Herb.query.limit(20).all()
+    else:
+        herbs = ChineseHerb.query.limit(20).all()
+
+    result = []
+    for herb in herbs:
+        result.append({
+            'id': herb.id,
+            'name': herb.name,
+            'image': herb.image
+        })
+
+    return jsonify(result)
+
+
 @herb_dp.route('/<string:category>', methods=['GET'])
 def get_herbs_by_category(category):
     lang = request.args.get('lang', 'zh')
