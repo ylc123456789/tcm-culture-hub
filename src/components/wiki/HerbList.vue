@@ -1,4 +1,5 @@
 <template>
+  <ChatBot />
   <div class="herb-list">
     <h1>{{ $t('herbs.title') }}</h1>
 
@@ -47,16 +48,21 @@
       </div>
 
       <!-- 当前分组的药材列表，采用居中布局 -->
-      <ul class="herb-items">
-        <li v-for="herb in herbs" :key="herb.id" class="herb-item">
-          <router-link :to="`/${$route.params.lang}/herbs/${herb.id}`">
-            {{ herb.name }}
-          </router-link>
-        </li>
-      </ul>
+      <div class="herb-items-container">
+        <div
+            v-for="herb in herbs"
+            :key="herb.id"
+            @click="viewHerbDetail(herb.id)"
+            class="herb-card"
+        >
+          <img :src="herb.image" alt="药材图片" class="herb-image" />
+          {{ herb.name }}
+        </div>
+      </div>
     </div>
-    <ChatBot />
+
   </div>
+
 </template>
 
 <script>
@@ -70,6 +76,7 @@ import {
   searchHerbsByName
 } from '@/api/tcm/herbwiki.js';
 import ChatBot from "@/components/AI/ChatBot.vue";
+import router from "@/router.js";
 
 export default {
   components: {ChatBot},
@@ -128,6 +135,7 @@ export default {
         herbs.value = await getHerbsByClassification(group, route.params.lang);
       } else {
         herbs.value = await getHerbsByCategory(group, route.params.lang);
+        console.log(herbs.value)
       }
     };
 
@@ -144,6 +152,10 @@ export default {
       if (!searchQuery.value.trim()) return;
       searchResults.value = await searchHerbsByName(searchQuery.value, route.params.lang);
       searchPerformed.value = true;
+    };
+
+    const viewHerbDetail = (id) => {
+      router.push(`/${route.params.lang}/herbs/${id}`);
     };
 
     // 初次加载时默认加载分类数据
@@ -173,15 +185,24 @@ export default {
       searchResults,
       searchPerformed,
       searchHerbs,
-      route
+      route,
+      viewHerbDetail
     };
   }
 };
 </script>
 
 <style scoped>
+/* 设置 herb-list 占满整个页面 */
 .herb-list {
+  position: fixed;
+  width: 80%;
+  margin-top: 20px;
+  height: 80%;
+  overflow-y: auto; /* 允许纵向滚动 */
+  background-color: #f9f9f9; /* 设置背景色 */
   padding: 20px;
+  box-sizing: border-box; /* 包括 padding 在内的宽高 */
 }
 
 .toggle-mode-btn {
@@ -255,5 +276,39 @@ button.active {
   border: 1px solid #4CAF50;
   border-radius: 5px;
   cursor: pointer;
+}
+
+.herb-items-container {
+  display: flex;
+  flex-wrap: wrap;         /* 允许换行 */
+  justify-content: space-between; /* 保证每行均匀分布 */
+  gap: 20px;               /* 设置卡片之间的间距 */
+}
+
+/* 修改 herb-card 样式，使其与 prescription-item 样式类似 */
+.herb-card {
+  padding: 10px;
+  border: none;
+  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0; /* 两层浅色灰线 */
+  cursor: pointer;
+  width: 8%;  /* 保证每个 herb-card 宽度与药方项一致 */
+  text-align: center;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  transition: box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.herb-card:hover {
+  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50; /* 鼠标悬停时变成绿色 */
+}
+
+.herb-image {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  margin-bottom: 10px;  /* 给图片和文字之间加些间隔 */
 }
 </style>
