@@ -111,6 +111,10 @@ onMounted(() => {
   border: 2px solid #4CAF50; /* 添加圆形轮廓 */
 }
 
+.chatbot-icon:hover{
+  filter: brightness(0.8);
+}
+
 .chatbot-icon img {
   width: 100%;
   height: 100%;

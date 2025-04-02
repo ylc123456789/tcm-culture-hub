@@ -61,9 +61,9 @@ const switchLanguage = () => {
 
 <style scoped>
 header {
-  background-color: #2a2f2a;
+  background-color: #d7efeb;
   padding: 15px;
-  color: white;
+  color: #000000;
   text-align: center;
   display: flex;
   align-items: center;
@@ -75,6 +75,14 @@ header {
   left: 0;
   right: 0;
   z-index: 1000;
+}
+
+@media (prefers-color-scheme: dark) {
+  header{
+    background-color: #000000;
+    color: white;
+  }
+
 }
 
 main {

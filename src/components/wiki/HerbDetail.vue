@@ -102,6 +102,13 @@ export default {
 </script>
 
 <style scoped>
+/* 给整个页面添加背景渐变 */
+body {
+  background: linear-gradient(to right, purple, lightyellow);
+  height: 100vh; /* 确保背景覆盖整个页面的高度 */
+  margin: 0; /* 移除默认的页面间距 */
+}
+
 .herb-detail {
   padding: 20px;
 }
