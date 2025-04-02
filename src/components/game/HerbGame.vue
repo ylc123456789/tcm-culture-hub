@@ -1,54 +1,80 @@
 <template>
   <div class="herb-game">
-    <h2>{{ $t('game.selectHerb') }}</h2>
+    <div class="herb-game-herbs">
 
-    <!-- 切换分类 / 性味模式按钮 -->
-    <button @click="toggleDisplayMode" class="toggle-mode-btn">
-      {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
-    </button>
-
-    <!-- 性味分类模式下 -->
-    <div v-if="isClassificationMode">
-      <div class="classifications">
-        <button
-            v-for="classf in classifications"
-            :key="classf"
-            @click="selectClassification(classf)"
-            :class="{ active: classf === selectedClassification }"
-        >
-          {{ classf }}
-        </button>
-      </div>
-    </div>
-    <!-- 分类模式下 -->
-    <div v-else>
-      <div class="categories">
-        <button
-            v-for="cat in categories"
-            :key="cat"
-            @click="selectCategory(cat)"
-            :class="{ active: cat === selectedCategory }"
-        >
-          {{ cat }}
-        </button>
-      </div>
-    </div>
-
-    <!-- 药材列表 -->
-    <div class="herb-list">
-      <button
-          v-for="herb in herbs"
-          :key="herb.id"
-          :class="{ selected: selectedHerbs.includes(herb.id) }"
-          @click="toggleHerb(herb.id)"
-      >
-        {{ herb.name }}
+      <!-- 切换分类 / 性味模式按钮 -->
+      <button @click="toggleDisplayMode" class="toggle-mode-btn">
+        {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
       </button>
+
+      <!-- 性味分类模式下 -->
+      <div v-if="isClassificationMode">
+        <div class="classifications">
+          <button
+              v-for="classf in classifications"
+              :key="classf"
+              @click="selectClassification(classf)"
+              :class="{ active: classf === selectedClassification }"
+          >
+            {{ classf }}
+          </button>
+        </div>
+      </div>
+      <!-- 分类模式下 -->
+      <div v-else>
+        <div class="categories">
+          <button
+              v-for="cat in categories"
+              :key="cat"
+              @click="selectCategory(cat)"
+              :class="{ active: cat === selectedCategory }"
+          >
+            {{ cat }}
+          </button>
+        </div>
+      </div>
+
+      <!-- 药材列表 -->
+      <div class="herb-list">
+        <button
+            v-for="herb in herbs"
+            :key="herb.id"
+            :class="{ selected: selectedHerbs.includes(herb.id) }"
+            @click="toggleHerb(herb.id)"
+        >
+          <img :src="herb.image" alt="药材图片" class="herb-image" />
+          <span>{{ herb.name }}</span>
+        </button>
+      </div>
     </div>
 
-    <button @click="submitHerbGame">{{ $t('game.submit') }}</button>
-    <div v-if="herbGameResult" class="result">
-      <p>{{ $t('game.result') }}: {{ herbGameResult }}</p>
+    <div class="herb-submit">
+      <!-- 显示已选择药材 -->
+      <!-- 显示已选择药材 -->
+      <div class="selected-herbs">
+        <h3>{{ $t('game.selectedHerbs') }}</h3>
+        <div class="selected-herb-list">
+          <div
+              v-for="(herb, index) in selectedHerbs"
+              :key="herb"
+              class="herb-ball"
+              :style="getHerbStyle(index)"
+          >
+            <img :src="herbs.find(h => h.id === herb).image" alt="药材图片" class="herb-image" />
+            <span>{{ herbs.find(h => h.id === herb).name }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 炉子按钮 -->
+      <button @click="submitHerbGame" class="cauldron-btn">
+        <img src="/cauldron.png" alt="Cauldron" />
+      </button>
+
+      <!-- 游戏结果 -->
+      <div v-if="herbGameResult" class="result">
+        <p>{{ $t('game.result') }}: {{ herbGameResult }}</p>
+      </div>
     </div>
   </div>
 </template>
@@ -64,6 +90,29 @@ import {
 } from '@/api/tcm/herbwiki.js';
 import { getFuzzyPrescription } from '@/api/tcm/gameApi.js';
 
+// 模拟药材的选择
+const selectedHerbs = ref([1, 2, 3, 4, 5]);
+
+const herbs = ref([
+  { id: 1, name: '药材1', image: '/herb1.jpg' },
+  { id: 2, name: '药材2', image: '/herb2.jpg' },
+  { id: 3, name: '药材3', image: '/herb3.jpg' },
+  { id: 4, name: '药材4', image: '/herb4.jpg' },
+  { id: 5, name: '药材5', image: '/herb5.jpg' }
+]);
+
+// 动态生成药材的样式，避免重叠并按顺序排列
+const getHerbStyle = (index) => {
+  const row = Math.floor(index / 3); // 每行显示三个药材
+  const col = index % 3; // 每列一个药材
+  const gap = 20; // 每个药材之间的间隔
+
+  return {
+    top: `${row * (80 + gap)}px`, // 控制药材的上下位置
+    left: `${col * (80 + gap)}px`, // 控制药材的左右位置
+  };
+};
+
 export default {
   name: 'HerbGame',
   props: {
@@ -72,20 +121,17 @@ export default {
       default: 'zh'
     }
   },
-  setup(props) {
+  setup() {
     const route = useRoute();
 
-    // 原有 category 相关
     const categories = ref([]);
     const selectedCategory = ref('');
     const herbs = ref([]);
 
-    // classification 相关
     const isClassificationMode = ref(false);
     const classifications = ref([]);
     const selectedClassification = ref('');
 
-    // 游戏结果
     const selectedHerbs = ref([]);
     const herbGameResult = ref(null);
 
@@ -112,7 +158,6 @@ export default {
           await selectCategory(categories.value[0]);
         }
       }
-      // 切换后清空结果
       herbGameResult.value = null;
     };
 
@@ -169,7 +214,8 @@ export default {
       selectedHerbs,
       toggleHerb,
       submitHerbGame,
-      herbGameResult
+      herbGameResult,
+      getHerbStyle
     };
   }
 };
@@ -177,8 +223,21 @@ export default {
 
 <style scoped>
 .herb-game {
+  height: 90%;
+  display: flex;
+  flex-direction: row; /* 改为横向排列 */
+}
+
+.herb-game-herbs {
+  width: 70%;
   padding: 20px;
 }
+
+.herb-submit {
+  width: 30%;
+  padding: 20px;
+}
+
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
@@ -226,5 +285,113 @@ export default {
 .result {
   margin-top: 20px;
   font-weight: bold;
+}
+
+.herb-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 10px;
+  height: 80%;
+  overflow-y: auto; /* 允许纵向滚动 */
+  padding: 10px;
+}
+
+.herb-list button {
+  padding: 10px;
+  border: none;
+  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0; /* 两层浅色灰线 */
+  cursor: pointer;
+  width: 12%;  /* 增大宽度以适应图片和文本 */
+  text-align: center;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  transition: box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.herb-list button:hover {
+  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50; /* 鼠标悬停时变成绿色 */
+}
+
+.herb-image {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  margin-bottom: 10px; /* 给图片和文字之间加些间隔 */
+}
+
+.herb-list button.selected {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.selected-herbs {
+  width: 90%;
+  height: 60%;
+  position: relative;
+  overflow: hidden; /* 确保药材不会超出容器 */
+}
+
+.selected-herb-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+}
+
+.herb-ball {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%; /* 药材为圆形 */
+  background-color: #4CAF50;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  opacity: 0; /* 初始设置透明 */
+  animation: fall 1s forwards; /* 药材掉落的动画 */
+}
+
+.herb-ball img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-200px); /* 从顶部掉下 */
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0); /* 到达最终位置 */
+    opacity: 1;
+  }
+}
+
+.cauldron-btn {
+  padding: 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  width: 50%;
+}
+
+.cauldron-btn:hover {
+  filter: brightness(0.8);
+}
+
+.cauldron-btn img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 </style>

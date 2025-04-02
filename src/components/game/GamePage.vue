@@ -15,7 +15,7 @@
     <!-- 根据模式加载对应的组件 -->
     <HerbGame v-if="currentMode === 'herb'" :lang="lang" />
     <PrescriptionGame v-if="currentMode === 'prescription'" :lang="lang" />
-    <ChatBot />
+
   </div>
 </template>
 
@@ -54,7 +54,13 @@ export default {
 
 <style scoped>
 .game-page {
+  position: fixed;
+  width: 90%;
+  margin-top: 20px;
+  height: 90%;
+  background-color: #f9f9f9; /* 设置背景色 */
   padding: 20px;
+  box-sizing: border-box; /* 包括 padding 在内的宽高 */
 }
 .mode-tabs {
   margin-bottom: 20px;
