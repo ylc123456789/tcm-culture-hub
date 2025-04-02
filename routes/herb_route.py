@@ -52,10 +52,11 @@ def get_herbs_by_category(category):
     if not herbs:
         return jsonify({'error': 'No herbs found with category {}'.format(category)})
     for herb in herbs:
+        print(herb.image)
         result.append({
             'id': herb.id,
             'name': herb.name,
-            'image:': herb.image
+            'image': herb.image
         })
     return jsonify(result)
 
