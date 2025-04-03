@@ -21,10 +21,14 @@ def get_herbs():
         })
     return jsonify(result)
 
+
 @herb_dp.route('/usefulHerbs', methods=['POST'])
 def get_useful_herbs():
-    data = request.get_json()
-    lang = data.get('lang')
+    # 使用 request.args.get 获取查询参数
+    lang = request.args.get('lang', 'zh')  # 默认是 'zh'，如果没有传递 lang 参数
+    print(lang)
+
+    # 获取药材列表
     if lang == 'en':
         herbs = Herb.query.limit(20).all()
     else:
@@ -39,7 +43,6 @@ def get_useful_herbs():
         })
 
     return jsonify(result)
-
 
 @herb_dp.route('/<string:category>', methods=['GET'])
 def get_herbs_by_category(category):
