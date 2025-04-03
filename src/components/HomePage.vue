@@ -73,6 +73,7 @@ const router = useRouter();
 const loadUsefulHerbs = async () =>{
   herbs.value = await getUsefulHerbs(route.params.lang);
   herbs.value = herbs.value.slice(0,10);
+  console.log(herbs.value);
 }
 
 // 获取药方

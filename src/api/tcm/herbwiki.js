@@ -22,15 +22,15 @@ export const getHerbCategories = async (lang = 'zh') => {
 //获取前二十个药材
 export const getUsefulHerbs = async (lang = 'zh') =>{
     try {
-        const response = await axios.post(`${API_BASE_URL}/herbs/usefulHerbs`,{
-            params: {lang}
+        const response = await axios.post(`${API_BASE_URL}/herbs/usefulHerbs`, null, {
+            params: { lang }  // 通过 params 传递 lang
         });
         return response.data;
-    }catch (error){
+    } catch (error) {
         console.error(`获取常用药材失败: ${error.message}`);
         return [];
     }
-}
+};
 
 // 获取所有药材性味分类
 export const getHerbClassifications = async (lang = 'zh') => {
