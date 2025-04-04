@@ -160,3 +160,35 @@ export async function getBannerImage(lang = 'zh') {
     }
 }
 
+/**
+ * 修改首页图片的URL（供管理员使用）
+ * 请求方式：POST
+ * 请求 URL: `${API_BASE_URL}/homepage-image`
+ * 请求参数：图片URL 和 语言参数（如 { imageUrl, lang }）
+ * 前端请求示例：
+ * axios.post(`${API_BASE_URL}/homepage-image`, { imageUrl, lang });
+ * 后端响应示例：
+ * {
+ *   "code": 0,
+ *   "data": {},
+ *   "message": "修改成功"
+ * }
+ */
+export async function updateHomepageImage(imageUrl, lang = 'zh') {
+    try {
+        const response = await axios.post(`${API_BASE_URL}/homepage-image`, {
+            imageUrl,
+            lang
+        });
+        // 判断后端返回的 code 是否为 0 表示请求成功
+        if (response.data && response.data.code === 0) {
+            return true;
+        }
+        return false;
+    } catch (error) {
+        console.error(`修改首页图片失败: ${error.message}`);
+        return false;
+    }
+}
+
+
