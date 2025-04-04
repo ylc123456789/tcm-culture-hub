@@ -16,6 +16,8 @@ import PrescriptionManagement from './components/admin/PrescriptionManagement.vu
 import { useAuthStore } from '@/stores/authStore'
 import i18n from './i18n'
 import UserManagement from "@/components/admin/UserManagement.vue";
+// 新增首页图片管理页面
+import HomepageManagement from './components/admin/HomepageManagement.vue'
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -40,6 +42,8 @@ const routes = [
             { path: 'herbs', name: 'HerbManagement', component: HerbManagement, props: true },
             { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement, props: true },
             { path: 'users', name: 'UserManagement', component: UserManagement, props: true },
+            // 新增：首页图片管理路由
+            { path: 'homepage', name: 'HomepageManagement', component: HomepageManagement, props: true }
         ]
     },
 ]

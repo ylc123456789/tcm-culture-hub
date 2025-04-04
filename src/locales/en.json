@@ -122,7 +122,8 @@
     "title": "Management Page",
     "herbManagement": "Herb management",
     "prescriptionManagement": "Prescription management",
-    "userManagement": "User management"
+    "userManagement": "User management",
+    "homepageManagement": "Home page management"
   },
   "map": {
     "noData": "No region data available for this herb."
@@ -157,7 +158,20 @@
     "ageUnit": "years old",
     "height": "Height",
     "weight": "Weight"
-  },"chat": {
+  },
+  "homepageManagement": {
+    "title": "Home page management",
+    "currentImage": "Current image",
+    "noImage": "No image",
+    "newImageUrl": "New image url",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "emptyUrl": "Url can not be empty",
+    "updateSuccess": "Update success",
+    "UpdateFail": "Update fail"
+  },
+  "chat": {
     "title": "AI Chat",
     "input": "Type your question...",
     "send": "send"

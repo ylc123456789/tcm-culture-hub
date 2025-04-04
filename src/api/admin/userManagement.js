@@ -190,5 +190,3 @@ export async function updateHomepageImage(imageUrl, lang = 'zh') {
         return false;
     }
 }
-
-
