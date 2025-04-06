@@ -1,141 +1,151 @@
 <template>
   <div class="homepage-management">
     <h2>{{ t('homepageManagement.title') }}</h2>
-    <!-- 当前首页图片预览 -->
-    <div class="image-preview" v-if="homepageImageUrl">
-      <p>{{ t('homepageManagement.currentImage') }}:</p>
-      <img :src="homepageImageUrl" alt="首页图片" />
+    <!-- 图片列表（显示所有中英文图片） -->
+    <div class="image-list" v-if="images.length">
+      <div v-for="img in images" :key="img.id" class="image-item">
+        <img :src="img.imageUrl" alt="首页图片" />
+        <p>{{ t('homepageManagement.lang') }}: {{ img.lang }}</p>
+        <button class="delete-btn" @click="deleteImage(img.id)">
+          {{ t('homepageManagement.delete') }}
+        </button>
+      </div>
     </div>
     <div v-else>
       <p>{{ t('homepageManagement.noImage') }}</p>
     </div>
-    <!-- 编辑区域：显示输入框和操作按钮 -->
-    <div class="edit-area" v-if="isEditing">
-      <label>{{ t('homepageManagement.newImageUrl') }}:</label>
-      <input type="text" v-model="newImageUrl" placeholder="请输入新的图片 URL" />
-      <div class="actions">
-        <button class="save-btn" @click="saveImage">{{ t('homepageManagement.save') }}</button>
-        <button class="cancel-btn" @click="cancelEdit">{{ t('homepageManagement.cancel') }}</button>
+    <!-- 添加新图片区域：一次性提交中英文图片 URL -->
+    <div class="add-image">
+      <h3>{{ t('homepageManagement.addImageTitle') }}</h3>
+      <div class="form-group">
+        <label>{{ t('homepageManagement.newImageUrlZh') }}:</label>
+        <input type="text" v-model="newImageUrlZh" placeholder="请输入中文图片 URL" />
       </div>
-    </div>
-    <!-- 非编辑状态：显示编辑按钮 -->
-    <div v-else>
-      <button class="edit-btn" @click="startEdit">{{ t('homepageManagement.edit') }}</button>
+      <div class="form-group">
+        <label>{{ t('homepageManagement.newImageUrlEn') }}:</label>
+        <input type="text" v-model="newImageUrlEn" placeholder="请输入英文图片 URL" />
+      </div>
+      <button class="add-btn" @click="addImage">
+        {{ t('homepageManagement.add') }}
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { getBannerImage } from '@/api/admin/homeManagement.js' // 调用获取首页图片接口
-import { updateHomepageImage } from '@/api/admin/homeManagement.js' // 调用修改首页图片接口
-import { useRoute } from 'vue-router';
+import { ref, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import {
+  getHomepageImages,
+  addHomepageImages,
+  deleteHomepageImage
+} from '@/api/admin/homeManagement.js';
 
-const { t } = useI18n()
+const { t } = useI18n();
 
-// 当前首页图片 URL
-const homepageImageUrl = ref('')
-// 编辑状态标识
-const isEditing = ref(false)
-// 编辑时输入的新图片 URL
-const newImageUrl = ref('')
+// 图片数组，存放所有获取到的图片（每个对象包含 { id, imageUrl, lang }）
+const images = ref([]);
 
-const route = useRoute();
+// 管理员新增图片相关数据
+const newImageUrlZh = ref('');
+const newImageUrlEn = ref('');
 
-// 加载当前首页图片
-const fetchHomepageImage = async () => {
-  const url = await getBannerImage(route.params.lang);
-  if (url) {
-    homepageImageUrl.value = url
-  } else {
-    console.error('加载首页图片失败')
+// 获取中文和英文的图片数据，并合并
+const fetchImages = async () => {
+  const zhImages = await getHomepageImages('zh');
+  const enImages = await getHomepageImages('en');
+  images.value = [...zhImages, ...enImages];
+};
+
+// 添加新图片（一次性提交中英文图片 URL）
+const addImage = async () => {
+  if (!newImageUrlZh.value || !newImageUrlEn.value) {
+    alert(t('homepageManagement.emptyUrl'));
+    return;
   }
-}
-
-// 开始编辑时，将当前图片 URL 填入输入框
-const startEdit = () => {
-  newImageUrl.value = homepageImageUrl.value
-  isEditing.value = true
-}
-
-// 取消编辑
-const cancelEdit = () => {
-  isEditing.value = false
-  newImageUrl.value = ''
-}
-
-// 保存新的首页图片 URL
-const saveImage = async () => {
-  if (!newImageUrl.value) {
-    alert(t('homepageManagement.emptyUrl'))
-    return
-  }
-  const result = await updateHomepageImage(newImageUrl.value, route.params.lang)
+  const result = await addHomepageImages(newImageUrlZh.value, newImageUrlEn.value);
   if (result) {
-    alert(t('homepageManagement.updateSuccess'))
-    homepageImageUrl.value = newImageUrl.value
-    isEditing.value = false
+    alert(t('homepageManagement.addSuccess'));
+    newImageUrlZh.value = '';
+    newImageUrlEn.value = '';
+    await fetchImages();
   } else {
-    alert(t('homepageManagement.updateFail'))
+    alert(t('homepageManagement.addFail'));
   }
-}
+};
 
-onMounted(() => {
-  fetchHomepageImage()
-})
+// 删除指定图片（传递图片 id）
+const deleteImage = async (imageId) => {
+  if (!confirm(t('homepageManagement.confirmDelete'))) return;
+  const result = await deleteHomepageImage(imageId);
+  if (result) {
+    alert(t('homepageManagement.deleteSuccess'));
+    await fetchImages();
+  } else {
+    alert(t('homepageManagement.deleteFail'));
+  }
+};
+
+onMounted(async () => {
+  await fetchImages();
+});
 </script>
 
 <style scoped>
 .homepage-management {
   padding: 20px;
 }
-.image-preview {
+.image-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
   margin-bottom: 20px;
 }
-.image-preview img {
-  max-width: 100%;
+.image-item {
   border: 1px solid #ccc;
   border-radius: 4px;
+  padding: 10px;
+  text-align: center;
 }
-.edit-area {
-  margin-top: 20px;
+.image-item img {
+  max-width: 150px;
+  max-height: 100px;
+  margin-bottom: 5px;
 }
-.edit-area label {
+.delete-btn {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.add-image {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 15px;
+  max-width: 400px;
+}
+.add-image .form-group {
+  margin-bottom: 10px;
+}
+.add-image label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
   font-weight: bold;
 }
-.edit-area input {
+.add-image input {
   width: 100%;
   padding: 6px;
   border: 1px solid #ccc;
   border-radius: 4px;
 }
-.actions {
-  margin-top: 10px;
-}
-.actions button {
-  margin-right: 10px;
-  padding: 8px 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.edit-btn {
-  padding: 8px 15px;
-  border: none;
-  border-radius: 4px;
-  background-color: #3498db;
-  color: white;
-  cursor: pointer;
-}
-.save-btn {
+.add-btn {
   background-color: #4CAF50;
   color: white;
-}
-.cancel-btn {
-  background-color: #e74c3c;
-  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
 }
 </style>

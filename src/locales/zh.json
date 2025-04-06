@@ -160,16 +160,20 @@
     "weight": "体重"
   },
   "homepageManagement": {
-    "title": "主页管理",
-    "currentImage": "当前图片",
-    "noImage": "还没有图片",
-    "newImageUrl": "新的图片url",
-    "save": "保存",
-    "cancel": "取消",
-    "edit": "编辑",
-    "emptyUrl": "Url不可以为空",
-    "updateSuccess": "更新成功",
-    "UpdateFail": "更新失败"
+    "title": "首页管理",
+    "lang": "语言",
+    "delete": "删除",
+    "noImage": "暂无图片",
+    "addImageTitle": "添加新图片",
+    "newImageUrlZh": "中文图片 URL",
+    "newImageUrlEn": "英文图片 URL",
+    "add": "添加",
+    "emptyUrl": "请输入中文和英文图片 URL",
+    "addSuccess": "添加成功",
+    "addFail": "添加失败",
+    "confirmDelete": "确认删除该图片吗？",
+    "deleteSuccess": "删除成功",
+    "deleteFail": "删除失败"
   },
   "chat": {
     "title": "AI聊天",

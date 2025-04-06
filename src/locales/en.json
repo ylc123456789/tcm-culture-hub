@@ -160,16 +160,20 @@
     "weight": "Weight"
   },
   "homepageManagement": {
-    "title": "Home page management",
-    "currentImage": "Current image",
-    "noImage": "No image",
-    "newImageUrl": "New image url",
-    "save": "Save",
-    "cancel": "Cancel",
-    "edit": "Edit",
-    "emptyUrl": "Url can not be empty",
-    "updateSuccess": "Update success",
-    "UpdateFail": "Update fail"
+    "title": "Homepage Management",
+    "lang": "Language",
+    "delete": "Delete",
+    "noImage": "No images available",
+    "addImageTitle": "Add New Image",
+    "newImageUrlZh": "Chinese Image URL",
+    "newImageUrlEn": "English Image URL",
+    "add": "Add",
+    "emptyUrl": "Please enter both Chinese and English image URLs",
+    "addSuccess": "Image added successfully",
+    "addFail": "Failed to add image",
+    "confirmDelete": "Are you sure you want to delete this image?",
+    "deleteSuccess": "Image deleted successfully",
+    "deleteFail": "Failed to delete image"
   },
   "chat": {
     "title": "AI Chat",

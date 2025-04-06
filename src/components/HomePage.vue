@@ -1,8 +1,15 @@
 <template>
   <div class="container">
-    <!-- 图片显示区域 -->
-    <div class="image-container">
-      <img src="/ic_banner_new.webp" alt="养生图片" class="image" />
+    <!-- 轮播图片区域 -->
+    <div class="image-container" v-if="bannerImages.length">
+      <img
+          :src="bannerImages[currentBannerIndex].imageUrl"
+          alt="养生图片"
+          class="image"
+      />
+    </div>
+    <div class="image-container" v-else>
+      <p>{{ t('banner.noImage') }}</p>
     </div>
 
     <div class="content-container">
@@ -55,31 +62,59 @@
 </template>
 
 <script setup>
-import {ref, onMounted, watch} from 'vue';
+import { ref, onMounted, watch, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import HealthSuggestion from './AI/HealthSuggestion.vue';
 import RankingList from './ranking/RankingList.vue';
 import PrescriptionRankingList from './ranking/PrescriptionRankingList.vue';
 import ChatBot from "@/components/AI/ChatBot.vue";
-import {getPrescriptions} from "@/api/tcm/prewiki.js";
-import {getUsefulHerbs} from "@/api/tcm/herbwiki.js";
-import {useRoute, useRouter} from "vue-router";
+import { getPrescriptions } from "@/api/tcm/prewiki.js";
+import { getUsefulHerbs } from "@/api/tcm/herbwiki.js";
+import { useRoute, useRouter } from "vue-router";
+// 假设已有用于获取banner图片的接口方法
+import { getHomepageImages } from '@/api/admin/homeManagement.js';
 
-// 保存药材和药方的数据
-const herbs = ref();
-const prescriptions = ref([]);
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-const loadUsefulHerbs = async () =>{
-  herbs.value = await getUsefulHerbs(route.params.lang);
-  herbs.value = herbs.value.slice(0,10);
-  console.log(herbs.value);
-}
+// 保存药材和药方数据
+const herbs = ref([]);
+const prescriptions = ref([]);
 
-// 获取药方
+// 轮播图片相关数据
+const bannerImages = ref([]);
+const currentBannerIndex = ref(0);
+let bannerTimer = null;
+
+// 加载banner图片（根据当前语言获取）
+const fetchBannerImages = async () => {
+  // 调用 getBannerImages 获取一个图片数组（每个对象包含 imageUrl 等字段）
+  const images = await getHomepageImages(route.params.lang || 'zh');
+  bannerImages.value = images;
+};
+
+// 启动轮播（如果有多张图片，每隔3秒切换）
+const startBannerCarousel = () => {
+  if (bannerImages.value.length > 1) {
+    bannerTimer = setInterval(() => {
+      currentBannerIndex.value = (currentBannerIndex.value + 1) % bannerImages.value.length;
+    }, 3000);
+  }
+};
+const stopBannerCarousel = () => {
+  if (bannerTimer) clearInterval(bannerTimer);
+};
+
+const loadUsefulHerbs = async () => {
+  herbs.value = await getUsefulHerbs(route.params.lang);
+  herbs.value = herbs.value.slice(0, 10);
+  console.log(herbs.value);
+};
+
 const loadPrescriptions = async () => {
   const allPrescriptions = await getPrescriptions(route.params.lang);
-  prescriptions.value = allPrescriptions.slice(0, 18);  // 只取前20个药方
+  prescriptions.value = allPrescriptions.slice(0, 18); // 取前18个药方
 };
 
 const viewPrescriptionDetail = (id) => {
@@ -93,15 +128,22 @@ const viewHerbDetail = (id) => {
 watch(() => route.params.lang, async () => {
   await loadPrescriptions();
   await loadUsefulHerbs();
+  await fetchBannerImages();
+  currentBannerIndex.value = 0;
+  stopBannerCarousel();
+  startBannerCarousel();
 });
 
-// 页面加载时获取数据
-onMounted(() => {
-  loadUsefulHerbs()
-  loadPrescriptions();
+onMounted(async () => {
+  await loadUsefulHerbs();
+  await loadPrescriptions();
+  await fetchBannerImages();
+  startBannerCarousel();
 });
 
-
+onUnmounted(() => {
+  stopBannerCarousel();
+});
 </script>
 
 <style scoped>
@@ -116,6 +158,7 @@ onMounted(() => {
   width: 100%;
   height: 40%;
   overflow: hidden;
+  position: relative;
 }
 
 .image {
@@ -145,53 +188,45 @@ onMounted(() => {
   align-items: center;
 }
 
+/* 以下样式保持不变 */
 .prescription-list {
   margin-bottom: 40px;
   display: flex;
-  flex-direction: column; /* 让标题和药方项垂直排列 */
+  flex-direction: column;
 }
-
 .prescription-list h3 {
-  margin-bottom: 20px; /* 给标题和药方项之间添加间隔 */
-  display: block; /* 确保标题占一整行 */
+  margin-bottom: 20px;
+  display: block;
 }
-
 .prescription-items-container {
   display: flex;
-  flex-wrap: wrap;       /* 允许多行排列 */
-  justify-content: space-between;  /* 药方项均匀分布 */
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
-
 .prescription-item {
   padding: 6px 12px;
-  border: none; /* 去掉原有的边框 */
-  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0; /* 两层浅色灰线 */
+  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0;
   cursor: pointer;
-  width: 15%;            /* 每个药方项占据 15% 的宽度 */
-  text-align: center;    /* 居中显示药方名字 */
-  margin-bottom: 10px;   /* 每个药方之间的间隔 */
-  box-sizing: border-box; /* 包括 padding 和 border 在内 */
-  transition: box-shadow 0.3s ease; /* 平滑过渡效果 */
+  width: 15%;
+  text-align: center;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  transition: box-shadow 0.3s ease;
 }
-
 .prescription-item:hover {
-  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50; /* 鼠标悬停时变成绿色 */
+  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
 }
-
 .herb-items-container {
   display: flex;
-  flex-wrap: wrap;         /* 允许换行 */
-  justify-content: space-between; /* 保证每行均匀分布 */
-  gap: 20px;               /* 设置卡片之间的间距 */
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
 }
-
-/* 修改 herb-card 样式，使其与 prescription-item 样式类似 */
 .herb-card {
   padding: 10px;
-  border: none;
-  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0; /* 两层浅色灰线 */
+  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0;
   cursor: pointer;
-  width: 15%;  /* 保证每个 herb-card 宽度与药方项一致 */
+  width: 15%;
   text-align: center;
   margin-bottom: 10px;
   box-sizing: border-box;
@@ -200,22 +235,18 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
 }
-
 .herb-card:hover {
-  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50; /* 鼠标悬停时变成绿色 */
+  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
 }
-
 .herb-image {
   width: 80px;
   height: 80px;
   object-fit: cover;
-  margin-bottom: 10px;  /* 给图片和文字之间加些间隔 */
+  margin-bottom: 10px;
 }
-
 ul {
   padding-left: 20px;
 }
-
 li {
   margin: 10px 0;
 }
