@@ -30,6 +30,7 @@ import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getBannerImage } from '@/api/admin/homeManagement.js' // 调用获取首页图片接口
 import { updateHomepageImage } from '@/api/admin/homeManagement.js' // 调用修改首页图片接口
+import { useRoute } from 'vue-router';
 
 const { t } = useI18n()
 
@@ -40,9 +41,11 @@ const isEditing = ref(false)
 // 编辑时输入的新图片 URL
 const newImageUrl = ref('')
 
+const route = useRoute();
+
 // 加载当前首页图片
 const fetchHomepageImage = async () => {
-  const url = await getBannerImage('zh')
+  const url = await getBannerImage(route.params.lang);
   if (url) {
     homepageImageUrl.value = url
   } else {
@@ -68,7 +71,7 @@ const saveImage = async () => {
     alert(t('homepageManagement.emptyUrl'))
     return
   }
-  const result = await updateHomepageImage(newImageUrl.value, 'zh')
+  const result = await updateHomepageImage(newImageUrl.value, route.params.lang)
   if (result) {
     alert(t('homepageManagement.updateSuccess'))
     homepageImageUrl.value = newImageUrl.value
