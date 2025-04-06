@@ -1,9 +1,9 @@
 from flask import Blueprint, jsonify, request
 from database import db, Prescription, ChinesePrescription, Herb, ChineseHerb
 
-prescription_dp = Blueprint('prescription', __name__, url_prefix='/api/prescriptions')
+prescription_bp = Blueprint('prescription', __name__, url_prefix='/api/prescriptions')
 
-@prescription_dp.route('', methods=['GET'])
+@prescription_bp.route('', methods=['GET'])
 def get_prescriptions():
     lang = request.args.get('lang', 'zh')
     result = []
@@ -18,7 +18,7 @@ def get_prescriptions():
         })
     return jsonify(result)
 
-@prescription_dp.route('/<int:id>', methods=['GET'])
+@prescription_bp.route('/<int:id>', methods=['GET'])
 def get_prescription(id):
     lang = request.args.get('lang', 'zh')
     if lang == 'en':
@@ -50,7 +50,7 @@ def get_prescription(id):
         "constituteId": constitutes_id,
     })
 
-@prescription_dp.route('/search', methods=['GET'])
+@prescription_bp.route('/search', methods=['GET'])
 def get_prescription_by_name():
     name = request.args.get('name', '').strip()
     lang = request.args.get('lang', 'zh')  # 默认中文

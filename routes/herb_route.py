@@ -3,9 +3,9 @@ import json
 from flask import Blueprint, jsonify, request
 from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb
 
-herb_dp = Blueprint('herb', __name__, url_prefix='/api/herbs')
+herb_bp = Blueprint('herb', __name__, url_prefix='/api/herbs')
 
-@herb_dp.route('/', methods=['GET'])
+@herb_bp.route('/', methods=['GET'])
 def get_herbs():
     lang = request.args.get('lang', 'zh')
     result = []
@@ -22,7 +22,7 @@ def get_herbs():
     return jsonify(result)
 
 
-@herb_dp.route('/usefulHerbs', methods=['POST'])
+@herb_bp.route('/usefulHerbs', methods=['POST'])
 def get_useful_herbs():
     # 使用 request.args.get 获取查询参数
     lang = request.args.get('lang', 'zh')  # 默认是 'zh'，如果没有传递 lang 参数
@@ -44,7 +44,7 @@ def get_useful_herbs():
 
     return jsonify(result)
 
-@herb_dp.route('/<string:category>', methods=['GET'])
+@herb_bp.route('/<string:category>', methods=['GET'])
 def get_herbs_by_category(category):
     lang = request.args.get('lang', 'zh')
     result = []
@@ -63,7 +63,7 @@ def get_herbs_by_category(category):
         })
     return jsonify(result)
 
-@herb_dp.route('/classification/<string:classification>', methods=['GET'])
+@herb_bp.route('/classification/<string:classification>', methods=['GET'])
 def get_herbs_by_classification(classification):
     lang = request.args.get('lang', 'zh')
     result = []
@@ -81,7 +81,7 @@ def get_herbs_by_classification(classification):
         })
     return jsonify(result)
 
-@herb_dp.route('/<int:id>', methods=['GET'])
+@herb_bp.route('/<int:id>', methods=['GET'])
 def get_herb(id):
     lang = request.args.get('lang', 'zh')
     if lang == 'en':
@@ -115,7 +115,7 @@ def get_herb(id):
         "classification": herb.classification,
     })
 
-@herb_dp.route('/categories', methods=['GET'])
+@herb_bp.route('/categories', methods=['GET'])
 def get_category():
     lang = request.args.get('lang', 'zh')
     if lang == 'en':
@@ -129,7 +129,7 @@ def get_category():
     result = json.dumps(categories)
     return result
 
-@herb_dp.route('/classifications', methods=['GET'])
+@herb_bp.route('/classifications', methods=['GET'])
 def get_classification():
     lang = request.args.get('lang', 'zh')
     if lang == 'en':
@@ -143,7 +143,7 @@ def get_classification():
     result = json.dumps(classifications)
     return result
 
-@herb_dp.route('/search', methods=['GET'])
+@herb_bp.route('/search', methods=['GET'])
 def get_herb_by_name():
     lang = request.args.get('lang', 'zh')
     name = request.args.get("name", "").strip()

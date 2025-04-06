@@ -146,6 +146,14 @@ class Score(db.Model):
     def __repr__(self):
         return f"<Score {self.username}>"
 
+class Image(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    imageUrl_en = db.Column(db.String, nullable=False)
+    imageUrl_zh = db.Column(db.String, nullable=False)
+
+    def __repr__(self):
+        return f"<Image {self.imageUrl}>"
+
 # 初始化数据库并插入默认数据
 def init_db(app):
     with app.app_context():

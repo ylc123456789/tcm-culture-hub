@@ -4,13 +4,12 @@ from flask import Blueprint, jsonify, request
 from fuzzywuzzy import fuzz
 from flask_bcrypt import Bcrypt
 
-from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb, User
+from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb, User, Image
 
-admin_dp = Blueprint('admin', __name__, url_prefix='/api/admin')
+admin_bp = Blueprint('admin', __name__, url_prefix='/api/admin')
 bcrypt = Bcrypt()
 
-
-@admin_dp.route('/addHerb', methods=['POST'])
+@admin_bp.route('/addHerb', methods=['POST'])
 def add_herb():
     data = request.get_json()
     standardAction = data.get('action')
@@ -95,7 +94,7 @@ def add_herb():
     db.session.commit()
     return jsonify({'message': 'Success!'})
 
-@admin_dp.route('/deleteHerb', methods=['DELETE'])
+@admin_bp.route('/deleteHerb', methods=['DELETE'])
 def delete_herb():
     data = request.get_json()
     id = data.get('id')
@@ -110,7 +109,7 @@ def delete_herb():
         'data': None
     })
 
-@admin_dp.route('/addPrescription', methods=['POST'])
+@admin_bp.route('/addPrescription', methods=['POST'])
 def add_prescription():
     data = request.get_json()
     standardAction = data.get('action')
@@ -152,7 +151,7 @@ def add_prescription():
     return jsonify({'message': 'Success!'})
 
 
-@admin_dp.route('/getHerbDetails/<int:id>', methods=['GET'])
+@admin_bp.route('/getHerbDetails/<int:id>', methods=['GET'])
 def get_herb_detail(id):
     herb = Herb.query.filter_by(id=id).first()
     cHerb = ChineseHerb.query.filter_by(id=id).first()
@@ -177,7 +176,7 @@ def get_herb_detail(id):
     })
 
 
-@admin_dp.route('/getPrescriptionDetails/<int:id>', methods=['GET'])
+@admin_bp.route('/getPrescriptionDetails/<int:id>', methods=['GET'])
 def get_prescription_details(id):
     prescription = Prescription.query.filter_by(id=id).first()
     cPrescription = ChinesePrescription.query.filter_by(id=id).first()
@@ -193,7 +192,7 @@ def get_prescription_details(id):
         "indication_zh": cPrescription.indication,
     })
 
-@admin_dp.route('/deletePrescription', methods=['DELETE'])
+@admin_bp.route('/deletePrescription', methods=['DELETE'])
 def delete_prescription_group():
     data = request.get_json()
     id = data.get('id', 1)
@@ -253,7 +252,7 @@ def delete_prescription_group():
 
     return jsonify({'message': 'Prescription group and related herb links deleted successfully!'})
 
-@admin_dp.route('/deleteUser', methods=['DELETE'])
+@admin_bp.route('/deleteUser', methods=['DELETE'])
 def delete_user():
     data = request.get_json()
     id = data.get('id')
@@ -264,7 +263,7 @@ def delete_user():
     db.session.commit()
     return jsonify({'message': 'User deleted successfully!'})
 
-@admin_dp.route('/updateUser', methods=['PUT'])
+@admin_bp.route('/updateUser', methods=['PUT'])
 def update_user():
     data = request.get_json()
     id = data.get('id')
@@ -288,7 +287,7 @@ def update_user():
     db.session.commit()
     return jsonify({'message': 'User updated successfully!'})
 
-@admin_dp.route('/getAllUsers', methods=['GET'])
+@admin_bp.route('/getAllUsers', methods=['GET'])
 def get_all_user():
     users = User.query.all()
     result = []
@@ -307,7 +306,7 @@ def get_all_user():
         'data': result
     })
 
-@admin_dp.route('/addUser', methods=['POST'])
+@admin_bp.route('/addUser', methods=['POST'])
 def add_user():
     data = request.get_json()
     username = data.get('username')
@@ -327,3 +326,28 @@ def add_user():
             'message': 'The Username may duplicate'
         }), 404
     return jsonify({'message': 'User added successfully!'})
+
+@admin_bp.route('/addMainImage', methods=['POST'])
+def add_main_image():
+    data = request.get_json()
+    imageUrl_en = data.get('imageUrl_en')
+    imageUrl_zh = data.get('imageUrl_zh')
+    new_image = Image(imageUrl_en=imageUrl_en, imageUrl_zh=imageUrl_zh)
+    try:
+        db.session.add(new_image)
+        db.session.commit()
+        return jsonify({'message': 'Image added successfully!'})
+    except:
+        return jsonify({'message': 'Something went wrong!'}), 500
+
+@admin_bp.route('/deleteMainImage', methods=['POST'])
+def delete_main_image():
+    data = request.get_json()
+    image_id = data.get('image_id')
+    image = Image.query.filter_by(id=image_id).first()
+    try:
+        db.session.delete(image)
+        db.session.commit()
+        return jsonify({'message': 'Image deleted successfully!'})
+    except:
+        return jsonify({'message': 'Something went wrong!'}), 500

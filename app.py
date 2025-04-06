@@ -9,11 +9,12 @@ from routes.marker_route import marker_bp
 from routes.user_route import user_bp
 from routes.worker_route import worker_bp
 from routes.algorithm_route import algorithm_bp
-from routes.prescription_route import prescription_dp
-from routes.herb_route import herb_dp
-from routes.tcm_route import tcm_dp
+from routes.prescription_route import prescription_bp
+from routes.herb_route import herb_bp
+from routes.tcm_route import tcm_bp
 from routes.AIchat_route import aichat_bp
-from routes.admin_route import admin_dp
+from routes.admin_route import admin_bp
+from routes.image_route import image_bp
 
 app = Flask(__name__, static_folder='static',static_url_path='/static')
 app.config.from_pyfile('config.py')  # 加载配置文件
@@ -33,11 +34,12 @@ app.register_blueprint(marker_bp)
 app.register_blueprint(user_bp)
 app.register_blueprint(worker_bp)
 app.register_blueprint(algorithm_bp)
-app.register_blueprint(prescription_dp)
-app.register_blueprint(herb_dp)
-app.register_blueprint(tcm_dp)
+app.register_blueprint(prescription_bp)
+app.register_blueprint(herb_bp)
+app.register_blueprint(tcm_bp)
 app.register_blueprint(aichat_bp)
-app.register_blueprint(admin_dp)
+app.register_blueprint(admin_bp)
+app.register_blueprint(image_bp)
 
 
 

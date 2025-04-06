@@ -4,9 +4,9 @@ import random
 from flask import Blueprint, jsonify, request
 from database import db, Prescription, Herb, ChineseHerb, ChinesePrescription, Rank, Score
 
-tcm_dp = Blueprint('tcm_dp', __name__, url_prefix='/api/tcm')
+tcm_bp = Blueprint('tcm_dp', __name__, url_prefix='/api/tcm')
 
-@tcm_dp.route('/getFuzzyPrescription', methods=['POST'])
+@tcm_bp.route('/getFuzzyPrescription', methods=['POST'])
 def getFuzzyPrescription():
     # lang = request.args.get('lang', 'zh')
     # herbs_id = request.args.get('herbs')
@@ -36,7 +36,7 @@ def getFuzzyPrescription():
                 })
     return jsonify(result)
 
-@tcm_dp.route('/checkHerbSelection', methods=['POST'])
+@tcm_bp.route('/checkHerbSelection', methods=['POST'])
 def checkHerbSelection():
     # lang = request.args.get('lang', 'zh')
     # prescription_id = request.args.get('prescriptionId')
@@ -170,7 +170,7 @@ def checkHerbSelection():
                 'lack': lack_id
             })
 
-@tcm_dp.route('/herb-ids', methods=['GET'])
+@tcm_bp.route('/herb-ids', methods=['GET'])
 def getHerbIds():
     herb_ids = []
     while len(herb_ids) < 5:
@@ -181,7 +181,7 @@ def getHerbIds():
         'ids': herb_ids
     })
 
-@tcm_dp.route('/herb-detail/<int:id>', methods=['GET'])
+@tcm_bp.route('/herb-detail/<int:id>', methods=['GET'])
 def getHerbDetail(id):
     lang = request.args.get('lang', 'zh')
     option_id = []
@@ -210,7 +210,7 @@ def getHerbDetail(id):
         'options': option_name
     })
 
-@tcm_dp.route('/quiz-result', methods=['POST'])
+@tcm_bp.route('/quiz-result', methods=['POST'])
 def quizResultInput():
     data = request.get_json()
     username = data.get('username')
@@ -231,7 +231,7 @@ def quizResultInput():
     db.session.commit()
     return jsonify({'message': 'Input succeed'})
 
-@tcm_dp.route('/ranking', methods=['GET'])
+@tcm_bp.route('/ranking', methods=['GET'])
 def getRanking():
     ranks = Rank.query.order_by((Rank.accuracy - 0.23 * Rank.totalTime).desc()).all()
     data = []
@@ -248,7 +248,7 @@ def getRanking():
         "data": data
     })
 
-@tcm_dp.route('/ranking/prescription', methods=['GET'])
+@tcm_bp.route('/ranking/prescription', methods=['GET'])
 def getRankingPrescription():
     scores = Score.query.order_by((Score.accuracy - 0.13 * Score.totalTime).desc()).all()
     data = []
@@ -265,7 +265,7 @@ def getRankingPrescription():
         "data": data
     })
 
-@tcm_dp.route('/prescriptionQuiz/question', methods=['GET'])
+@tcm_bp.route('/prescriptionQuiz/question', methods=['GET'])
 def getQuizQuestion():
     lang = request.args.get('lang', 'zh')
     difficulty = request.args.get('difficulty')
@@ -340,7 +340,7 @@ def ifQuestionValue(id, lang):
             return value
     return value
 
-@tcm_dp.route('/score', methods=['POST'])
+@tcm_bp.route('/score', methods=['POST'])
 def prescriptionScore():
     data = request.get_json()
     username = data.get('username')
