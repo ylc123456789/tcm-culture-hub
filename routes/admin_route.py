@@ -1,13 +1,26 @@
 import json
+import os
+import time
 
 from flask import Blueprint, jsonify, request
 from fuzzywuzzy import fuzz
 from flask_bcrypt import Bcrypt
+from werkzeug.utils import secure_filename
 
 from database import db, Herb, Prescription, ChinesePrescription, ChineseHerb, User, Image
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/api/admin')
+
 bcrypt = Bcrypt()
+# 配置文件上传
+UPLOAD_FOLDER = 'uploadImage/banners'  # 上传目录，建议放在static下
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}  # 允许的文件类型
+# 确保上传目录存在
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @admin_bp.route('/addHerb', methods=['POST'])
 def add_herb():
@@ -351,3 +364,36 @@ def delete_main_image():
         return jsonify({'message': 'Image deleted successfully!'})
     except:
         return jsonify({'message': 'Something went wrong!'}), 500
+
+@admin_bp.route('/uploadImages', methods=['POST'])
+def upload_banner():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file found!'}), 400
+
+    file_en = request.files['image_en']
+    file_zh = request.files['image_zh']
+    if file_en.filename == '' or file_zh.filename == '':
+        return jsonify({'error': 'No file selected!'}), 400
+    if file_en and allowed_file(file_en.filename) and file_zh and allowed_file(file_zh.filename):
+        filename_en = secure_filename(file_en.filename)
+        filename_zh = secure_filename(file_zh.filename)
+        # 可以添加时间戳或随机字符串防止重名
+        unique_filename_en = f"{int(time.time())}_{filename_en}"
+        unique_filename_zh = f"{int(time.time())}_{filename_zh}"
+        filepath_en = os.path.join(UPLOAD_FOLDER, unique_filename_en)
+        filepath_zh = os.path.join(UPLOAD_FOLDER, unique_filename_zh)
+        file_en.save(filepath_en)
+        file_zh.save(filepath_zh)
+        # 这里将文件路径保存到数据库
+        # 假设你有一个Banner模型
+        new_image = Image(imageUrl_en=filepath_en, imageUrl_zh=filepath_zh)
+        db.session.add(new_image)
+        db.session.commit()
+
+        return jsonify({
+            'message': 'File uploaded successfully',
+            'filename': unique_filename_en,
+            'path': filepath_en
+        }), 200
+
+    return jsonify({'error': 'File type not allowed'}), 400
