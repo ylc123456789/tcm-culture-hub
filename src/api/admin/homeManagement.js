@@ -6,7 +6,7 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     : '/api';
 
 /**
- * 获取首页图片（供管理员使用）
+ * 获取首页图片（//供管理员使用）
  * 请求方式：GET
  * 请求 URL: `${API_BASE_URL}/banner`
  * 请求参数：语言参数（如 ?lang=zh）
@@ -97,6 +97,29 @@ export async function deleteHomepageImage(imageId) {
         return response.data && response.data.message === 'Image deleted successfully!';
     } catch (error) {
         console.error(`删除首页图片失败: ${error.message}`);
+        return false;
+    }
+}
+
+/**
+ * 上传图片（供管理员使用，通过文件上传方式添加图片）
+ * 请求方式：POST
+ * URL: ${API_BASE_URL}/admin/uploadImages
+ * 请求参数：FormData 格式，包含两个文件：
+ *   - 'image_zh'：中文图片
+ *   - 'image_en'：英文图片
+ */
+export async function uploadHomepageImages(fileZh, fileEn) {
+    try {
+        const formData = new FormData();
+        formData.append('image_zh', fileZh);
+        formData.append('image_en', fileEn);
+        const response = await axios.post(`${API_BASE_URL}/admin/uploadImages`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        return response.data && response.data.message === 'Images uploaded successfully!';
+    } catch (error) {
+        console.error(`上传图片失败: ${error.message}`);
         return false;
     }
 }

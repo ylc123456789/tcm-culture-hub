@@ -14,16 +14,39 @@
     <div v-else>
       <p>{{ t('homepageManagement.noImage') }}</p>
     </div>
-    <!-- 添加新图片区域：一次性提交中英文图片 URL -->
+    <!-- 添加新图片区域 -->
     <div class="add-image">
       <h3>{{ t('homepageManagement.addImageTitle') }}</h3>
-      <div class="form-group">
-        <label>{{ t('homepageManagement.newImageUrlZh') }}:</label>
-        <input type="text" v-model="newImageUrlZh" placeholder="请输入中文图片 URL" />
+      <!-- 模式选择 -->
+      <div class="form-group mode-select">
+        <label>
+          <input type="radio" value="url" v-model="inputMode" /> {{ t('homepageManagement.urlMode') }}
+        </label>
+        <label>
+          <input type="radio" value="upload" v-model="inputMode" /> {{ t('homepageManagement.uploadMode') }}
+        </label>
       </div>
-      <div class="form-group">
-        <label>{{ t('homepageManagement.newImageUrlEn') }}:</label>
-        <input type="text" v-model="newImageUrlEn" placeholder="请输入英文图片 URL" />
+      <!-- URL 输入方式 -->
+      <div v-if="inputMode === 'url'">
+        <div class="form-group">
+          <label>{{ t('homepageManagement.newImageUrlZh') }}:</label>
+          <input type="text" v-model="newImageUrlZh" placeholder="请输入中文图片 URL" />
+        </div>
+        <div class="form-group">
+          <label>{{ t('homepageManagement.newImageUrlEn') }}:</label>
+          <input type="text" v-model="newImageUrlEn" placeholder="请输入英文图片 URL" />
+        </div>
+      </div>
+      <!-- 文件上传方式 -->
+      <div v-else-if="inputMode === 'upload'">
+        <div class="form-group">
+          <label>{{ t('homepageManagement.uploadImageZh') }}:</label>
+          <input type="file" @change="handleFileChangeZh" />
+        </div>
+        <div class="form-group">
+          <label>{{ t('homepageManagement.uploadImageEn') }}:</label>
+          <input type="file" @change="handleFileChangeEn" />
+        </div>
       </div>
       <button class="add-btn" @click="addImage">
         {{ t('homepageManagement.add') }}
@@ -38,27 +61,64 @@ import { useI18n } from 'vue-i18n';
 import {
   getHomepageImages,
   addHomepageImages,
-  deleteHomepageImage
+  deleteHomepageImage,
+  uploadHomepageImages
 } from '@/api/admin/homeManagement.js';
 
 const { t } = useI18n();
 
-// 图片数组，存放所有获取到的图片（每个对象包含 { id, imageUrl, lang }）
+// 图片数组
 const images = ref([]);
 
-// 管理员新增图片相关数据
+// 模式选择：'url' 或 'upload'（默认 URL 模式）
+const inputMode = ref('url');
+
+// URL 输入方式数据
 const newImageUrlZh = ref('');
 const newImageUrlEn = ref('');
 
-// 获取中文和英文的图片数据，并合并
+// 文件上传方式数据
+const fileZh = ref(null);
+const fileEn = ref(null);
+
+// 获取图片数据（中文和英文）
 const fetchImages = async () => {
   const zhImages = await getHomepageImages('zh');
   const enImages = await getHomepageImages('en');
   images.value = [...zhImages, ...enImages];
 };
 
-// 添加新图片（一次性提交中英文图片 URL）
+// 处理文件选择（中文图片）
+const handleFileChangeZh = (event) => {
+  fileZh.value = event.target.files[0];
+};
+
+// 处理文件选择（英文图片）
+const handleFileChangeEn = (event) => {
+  fileEn.value = event.target.files[0];
+};
+
+// 添加新图片
 const addImage = async () => {
+  // 文件上传模式
+  if (inputMode.value === 'upload') {
+    if (!fileZh.value || !fileEn.value) {
+      alert(t('homepageManagement.emptyFile'));
+      return;
+    }
+    const result = await uploadHomepageImages(fileZh.value, fileEn.value);
+    if (result) {
+      alert(t('homepageManagement.addSuccess'));
+      fileZh.value = null;
+      fileEn.value = null;
+      // 清空文件控件值（需要操作对应 DOM，可通过 ref 获取）
+      await fetchImages();
+    } else {
+      alert(t('homepageManagement.addFail'));
+    }
+    return;
+  }
+  // URL 方式模式
   if (!newImageUrlZh.value || !newImageUrlEn.value) {
     alert(t('homepageManagement.emptyUrl'));
     return;
@@ -74,7 +134,6 @@ const addImage = async () => {
   }
 };
 
-// 删除指定图片（传递图片 id）
 const deleteImage = async (imageId) => {
   if (!confirm(t('homepageManagement.confirmDelete'))) return;
   const result = await deleteHomepageImage(imageId);
@@ -134,11 +193,17 @@ onMounted(async () => {
   margin-bottom: 5px;
   font-weight: bold;
 }
-.add-image input {
+.add-image input[type="text"],
+.add-image input[type="file"] {
   width: 100%;
   padding: 6px;
   border: 1px solid #ccc;
   border-radius: 4px;
+}
+.mode-select {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
 }
 .add-btn {
   background-color: #4CAF50;

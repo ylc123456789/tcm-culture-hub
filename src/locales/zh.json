@@ -173,7 +173,9 @@
     "addFail": "添加失败",
     "confirmDelete": "确认删除该图片吗？",
     "deleteSuccess": "删除成功",
-    "deleteFail": "删除失败"
+    "deleteFail": "删除失败",
+    "urlMode": "输入 url",
+    "uploadMode": "上传本地图片"
   },
   "chat": {
     "title": "AI聊天",
