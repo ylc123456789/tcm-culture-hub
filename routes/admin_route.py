@@ -367,7 +367,7 @@ def delete_main_image():
 
 @admin_bp.route('/uploadImages', methods=['POST'])
 def upload_banner():
-    if 'file' not in request.files:
+    if 'image_en' not in request.files or 'image_zh' not in request.files:
         return jsonify({'error': 'No file found!'}), 400
 
     file_en = request.files['image_en']
@@ -379,7 +379,7 @@ def upload_banner():
         filename_zh = secure_filename(file_zh.filename)
         # 可以添加时间戳或随机字符串防止重名
         unique_filename_en = f"{int(time.time())}_{filename_en}"
-        unique_filename_zh = f"{int(time.time())}_{filename_zh}"
+        unique_filename_zh = f"{int(time.time()) + 1}_{filename_zh}"
         filepath_en = os.path.join(UPLOAD_FOLDER, unique_filename_en)
         filepath_zh = os.path.join(UPLOAD_FOLDER, unique_filename_zh)
         file_en.save(filepath_en)
