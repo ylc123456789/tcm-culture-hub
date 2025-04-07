@@ -69,12 +69,12 @@ router.beforeEach(async (to, from, next) => {
     i18n.global.locale = lang
     console.log(`当前语言设置为: ${lang}`)
 
-    // 如果需要登录且 token 存在但用户信息未加载，则先加载用户信息
-    if (to.meta.requiresAuth && authStore.token && !authStore.user) {
+    // 如果 token 存在但用户信息为空，则尝试加载用户信息
+    if (authStore.token && !authStore.user) {
         try {
-            await authStore.fetchUserInfo()
+            await authStore.fetchUserInfo();
         } catch (error) {
-            console.error('加载用户信息失败', error)
+            console.error('加载用户信息失败', error);
         }
     }
 
