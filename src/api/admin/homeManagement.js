@@ -117,7 +117,7 @@ export async function uploadHomepageImages(fileZh, fileEn) {
         const response = await axios.post(`${API_BASE_URL}/admin/uploadImages`, formData, {
             headers: { 'Content-Type': 'multipart/form-data' }
         });
-        return response.data && response.data.message === 'Images uploaded successfully!';
+        return response.data && response.data.message === 'File uploaded successfully';
     } catch (error) {
         console.error(`上传图片失败: ${error.message}`);
         return false;
