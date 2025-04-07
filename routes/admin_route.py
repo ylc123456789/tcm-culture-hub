@@ -13,7 +13,8 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/api/admin')
 
 bcrypt = Bcrypt()
 # 配置文件上传
-UPLOAD_FOLDER = 'uploadImage/banners'  # 上传目录，建议放在static下
+# UPLOAD_FOLDER = 'uploadImage/banners'  # 上传目录，建议放在static下
+UPLOAD_FOLDER = 'static'  # 上传目录，建议放在static下
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}  # 允许的文件类型
 # 确保上传目录存在
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -386,7 +387,9 @@ def upload_banner():
         file_zh.save(filepath_zh)
         # 这里将文件路径保存到数据库
         # 假设你有一个Banner模型
-        new_image = Image(imageUrl_en='../' + '../' + filepath_en, imageUrl_zh='../' + '../' + filepath_zh)
+        new_image = Image(imageUrl_en='/' + UPLOAD_FOLDER + '/' + unique_filename_en,
+                          imageUrl_zh='/' + UPLOAD_FOLDER + '/' + unique_filename_zh)
+        # new_image = Image(imageUrl_en=filepath_en, imageUrl_zh=filepath_zh)
         db.session.add(new_image)
         db.session.commit()
 
