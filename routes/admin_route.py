@@ -386,7 +386,7 @@ def upload_banner():
         file_zh.save(filepath_zh)
         # 这里将文件路径保存到数据库
         # 假设你有一个Banner模型
-        new_image = Image(imageUrl_en=filepath_en, imageUrl_zh=filepath_zh)
+        new_image = Image(imageUrl_en='../' + '../' + filepath_en, imageUrl_zh='../' + '../' + filepath_zh)
         db.session.add(new_image)
         db.session.commit()
 
