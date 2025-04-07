@@ -77,7 +77,7 @@ def get_herbs_by_classification(classification):
         result.append({
             'id': herb.id,
             'name': herb.name,
-            'image:': herb.image
+            'image': herb.image
         })
     return jsonify(result)
 
