@@ -77,7 +77,8 @@
     "selectPrescription": "请选择一个药方",
     "selectPrescriptionHerbs": "请按照药方要求选择药材",
     "submit": "提交选择",
-    "result": "结果"
+    "result": "结果",
+    "selectedHerbs": "已选择的药材："
   },
   "quiz": {
     "title": "小测",

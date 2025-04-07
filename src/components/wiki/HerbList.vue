@@ -311,4 +311,55 @@ button.active {
   object-fit: cover;
   margin-bottom: 10px;  /* 给图片和文字之间加些间隔 */
 }
+
+@media (prefers-color-scheme: dark) {
+  .herb-list {
+    background-color: #1e1e1e;
+    color: #f0f0f0;
+  }
+
+  .toggle-mode-btn {
+    background-color: #2a2a2a;
+    border-color: #4CAF50;
+    color: #f0f0f0;
+  }
+
+  .groups button {
+    background-color: #2a2a2a;
+    color: #f0f0f0;
+    border-color: #4CAF50;
+  }
+
+  button.active {
+    background-color: #4CAF50;
+    color: white;
+  }
+
+  .search-input {
+    background-color: #2a2a2a;
+    border-color: #555;
+    color: #f0f0f0;
+  }
+
+  .search-btn {
+    background-color: #4CAF50;
+    color: white;
+  }
+
+  .herb-item {
+    background-color: #2a2a2a;
+    color: #f0f0f0;
+    border-color: #4CAF50;
+  }
+
+  .herb-card {
+    box-shadow: 0 0 0 1px #444, 0 0 0 4px #333;
+    background-color: #2a2a2a;
+    color: #f0f0f0;
+  }
+
+  .herb-card:hover {
+    box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
+  }
+}
 </style>

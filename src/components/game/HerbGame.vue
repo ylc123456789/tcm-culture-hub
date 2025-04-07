@@ -50,7 +50,6 @@
 
     <div class="herb-submit">
       <!-- 显示已选择药材 -->
-      <!-- 显示已选择药材 -->
       <div class="selected-herbs">
         <h3>{{ $t('game.selectedHerbs') }}</h3>
         <div class="selected-herb-list">
@@ -59,8 +58,8 @@
               :key="herb"
               class="herb-ball"
               :style="getHerbStyle(index)"
+              @click="removeHerb(herb)"
           >
-            <img :src="herbs.find(h => h.id === herb).image" alt="药材图片" class="herb-image" />
             <span>{{ herbs.find(h => h.id === herb).name }}</span>
           </div>
         </div>
@@ -164,11 +163,13 @@ export default {
     const selectCategory = async (category) => {
       selectedCategory.value = category;
       herbs.value = await getHerbsByCategory(category, route.params.lang);
+      console.log(herbs.value)
     };
 
     const selectClassification = async (classf) => {
       selectedClassification.value = classf;
       herbs.value = await getHerbsByClassification(classf, route.params.lang);
+      console.log(herbs.value)
     };
 
     const toggleHerb = (id) => {
@@ -177,6 +178,10 @@ export default {
       } else {
         selectedHerbs.value.push(id);
       }
+    };
+
+    const removeHerb = (id) => {
+      selectedHerbs.value = selectedHerbs.value.filter(h => h !== id);
     };
 
     const submitHerbGame = async () => {
@@ -213,6 +218,7 @@ export default {
       selectClassification,
       selectedHerbs,
       toggleHerb,
+      removeHerb,
       submitHerbGame,
       herbGameResult,
       getHerbStyle
@@ -265,18 +271,14 @@ export default {
   background-color: #4CAF50;
   color: white;
 }
-.herb-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 20px;
-}
+
 .herb-list button {
   padding: 8px 15px;
   background-color: white;
   border: 1px solid #4CAF50;
   border-radius: 5px;
   cursor: pointer;
+  height: 30%;
 }
 .herb-list button.selected {
   background-color: #4CAF50;
@@ -291,8 +293,8 @@ export default {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  margin: 10px;
-  height: 80%;
+  margin-top: 10px;
+  height: 90%;
   overflow-y: auto; /* 允许纵向滚动 */
   padding: 10px;
 }
@@ -317,8 +319,8 @@ export default {
 }
 
 .herb-image {
-  width: 80px;
-  height: 80px;
+  width: 90%;
+  height: 70%;
   object-fit: cover;
   margin-bottom: 10px; /* 给图片和文字之间加些间隔 */
 }
@@ -357,6 +359,16 @@ export default {
   position: absolute;
   opacity: 0; /* 初始设置透明 */
   animation: fall 1s forwards; /* 药材掉落的动画 */
+
+  text-align: center; /* 文字居中 */
+  padding: 4px; /* 防止文字太贴边 */
+  font-size: 12px; /* 控制字体大小 */
+  word-break: break-word; /* 长单词换行 */
+  line-height: 1.1;
+}
+
+.herb-ball:hover {
+  filter: brightness(0.8);
 }
 
 .herb-ball img {
@@ -393,5 +405,51 @@ export default {
   width: 100%;
   height: auto;
   display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  .herb-game,
+  .herb-game-herbs,
+  .herb-submit {
+    background-color: #1e1e1e;
+    color: #f0f0f0;
+  }
+
+  .toggle-mode-btn,
+  .categories button,
+  .classifications button {
+    background-color: #2a2a2a;
+    border-color: #4CAF50;
+    color: #f0f0f0;
+  }
+
+  .categories button.active,
+  .classifications button.active {
+    background-color: #4CAF50;
+    color: #ffffff;
+  }
+
+  .herb-list button {
+    background-color: #2a2a2a;
+    box-shadow: 0 0 0 1px #555, 0 0 0 4px #333;
+    color: #f0f0f0;
+  }
+
+  .herb-list button.selected {
+    background-color: #4CAF50;
+    color: #fff;
+  }
+
+  .herb-list button:hover {
+    box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
+  }
+
+  .herb-ball {
+    background-color: #388e3c;
+  }
+
+  .result {
+    color: #f0f0f0;
+  }
 }
 </style>

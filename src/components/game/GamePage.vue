@@ -55,12 +55,12 @@ export default {
 <style scoped>
 .game-page {
   position: fixed;
-  width: 90%;
-  margin-top: 20px;
+  width: 100%;
   height: 90%;
   background-color: #f9f9f9; /* 设置背景色 */
   padding: 20px;
   box-sizing: border-box; /* 包括 padding 在内的宽高 */
+
 }
 .mode-tabs {
   margin-bottom: 20px;
@@ -76,5 +76,23 @@ export default {
 .mode-tabs button.active {
   background-color: #4CAF50;
   color: white;
+}
+
+@media (prefers-color-scheme: dark) {
+  .game-page {
+    background-color: #1e1e1e;
+    color: #f0f0f0;
+  }
+
+  .mode-tabs button {
+    background-color: #2a2a2a;
+    color: #f0f0f0;
+    border-color: #4CAF50;
+  }
+
+  .mode-tabs button.active {
+    background-color: #4CAF50;
+    color: #ffffff;
+  }
 }
 </style>

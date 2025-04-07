@@ -250,4 +250,31 @@ ul {
 li {
   margin: 10px 0;
 }
+
+@media (prefers-color-scheme: dark) {
+  .container {
+    background-color: #121212;
+    color: #f0f0f0;
+  }
+
+  .prescription-item {
+    box-shadow: 0 0 0 1px #444, 0 0 0 4px #333;
+    color: #f0f0f0;
+    background-color: #1e1e1e;
+  }
+
+  .prescription-item:hover {
+    box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
+  }
+
+  .herb-card {
+    box-shadow: 0 0 0 1px #444, 0 0 0 4px #333;
+    background-color: #1e1e1e;
+    color: #f0f0f0;
+  }
+
+  .herb-card:hover {
+    box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
+  }
+}
 </style>

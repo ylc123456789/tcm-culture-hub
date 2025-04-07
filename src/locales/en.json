@@ -77,7 +77,8 @@
     "selectPrescription": "Please select a prescription",
     "selectPrescriptionHerbs": "Select herbs according to the prescription",
     "submit": "Submit Selection",
-    "result": "Result"
+    "result": "Result",
+    "selectedHerbs": "Selected Herbs："
   },
   "quiz": {
     "title": "Quiz",
