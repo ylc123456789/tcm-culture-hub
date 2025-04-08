@@ -5,6 +5,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import Inspect from 'vite-plugin-inspect' // 引入 vite-plugin-inspect
 
 export default defineConfig({
+  base: '/static/',  // 设置打包输出的基础路径
   plugins: [
     vue(),
     vueDevTools(),

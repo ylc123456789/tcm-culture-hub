@@ -51,16 +51,18 @@
     <div class="herb-submit">
       <!-- 显示已选择药材 -->
       <div class="selected-herbs">
-        <h3>{{ $t('game.selectedHerbs') }}</h3>
-        <div class="selected-herb-list">
-          <div
-              v-for="(herb, index) in selectedHerbs"
-              :key="herb"
-              class="herb-ball"
-              :style="getHerbStyle(index)"
-              @click="removeHerb(herb)"
-          >
-            <span>{{ herbs.find(h => h.id === herb).name }}</span>
+        <div class="selected-herbs__content">
+          <h3>{{ $t('game.selectedHerbs') }}</h3>
+          <div class="selected-herb-list">
+            <div
+                v-for="(herb, index) in selectedHerbs"
+                :key="herb"
+                class="herb-ball"
+                :style="getHerbStyle(index)"
+                @click="removeHerb(herb)"
+            >
+              <span>{{ herbs.find(h => h.id === herb).name }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -89,16 +91,6 @@ import {
 } from '@/api/tcm/herbwiki.js';
 import { getFuzzyPrescription } from '@/api/tcm/gameApi.js';
 
-// 模拟药材的选择
-const selectedHerbs = ref([1, 2, 3, 4, 5]);
-
-const herbs = ref([
-  { id: 1, name: '药材1', image: '/herb1.jpg' },
-  { id: 2, name: '药材2', image: '/herb2.jpg' },
-  { id: 3, name: '药材3', image: '/herb3.jpg' },
-  { id: 4, name: '药材4', image: '/herb4.jpg' },
-  { id: 5, name: '药材5', image: '/herb5.jpg' }
-]);
 
 // 动态生成药材的样式，避免重叠并按顺序排列
 const getHerbStyle = (index) => {
@@ -334,7 +326,31 @@ export default {
   width: 90%;
   height: 60%;
   position: relative;
-  overflow: hidden; /* 确保药材不会超出容器 */
+  overflow: visible; /* 允许伪元素显示在外面 */
+  border: 1px solid #ccc; /* 添加边框 */
+  border-radius: 8px;      /* 圆角 */
+  /* 不在这里加 padding 和滚动条 */
+}
+
+.selected-herbs__content {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto; /* 内部滚动 */
+  padding: 10px;    /* 内边距保证内容不贴边 */
+  box-sizing: border-box;
+}
+
+/* 调整伪元素位置，让它紧贴容器外侧 */
+.selected-herbs::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;   /* 紧贴容器下方 */
+  left: 20%;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid #ccc; /* 使用边框色 */
 }
 
 .selected-herb-list {
@@ -438,6 +454,14 @@ export default {
   .herb-list button.selected {
     background-color: #4CAF50;
     color: #fff;
+  }
+
+  .selected-herbs {
+    border: 1px solid #555;
+  }
+
+  .selected-herbs::after {
+    border-top-color: #555; /* 深色边框颜色 */
   }
 
   .herb-list button:hover {
