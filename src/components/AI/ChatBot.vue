@@ -143,16 +143,17 @@ const startDrag = (event) => {
 <style scoped>
 .chatbot-icon {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 2vh;
+  right: 2vw;
   cursor: pointer;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%; /* 保证图标是圆形 */
-  overflow: hidden; /* 确保图标内的内容不超出边界 */
-  border: 2px solid #4CAF50; /* 添加圆形轮廓 */
+  width: clamp(80px, 10vw, 150px); /* 小屏最小 80px，大屏最大 150px */
+  height: clamp(80px, 10vw, 150px);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #4CAF50;
   z-index: 999;
   user-select: none;
+  transition: all 0.3s ease;
 }
 
 .chatbot-icon:hover{

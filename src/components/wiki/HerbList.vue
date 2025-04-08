@@ -285,13 +285,13 @@ button.active {
   gap: 20px;               /* 设置卡片之间的间距 */
 }
 
-/* 修改 herb-card 样式，使其与 prescription-item 样式类似 */
+
 .herb-card {
   padding: 10px;
   border: none;
   box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0; /* 两层浅色灰线 */
   cursor: pointer;
-  width: 8%;  /* 保证每个 herb-card 宽度与药方项一致 */
+  width: 8%;
   text-align: center;
   margin-bottom: 10px;
   box-sizing: border-box;
@@ -306,8 +306,8 @@ button.active {
 }
 
 .herb-image {
-  width: 80px;
-  height: 80px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   margin-bottom: 10px;  /* 给图片和文字之间加些间隔 */
 }

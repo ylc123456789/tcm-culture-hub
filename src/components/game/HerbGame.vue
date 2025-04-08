@@ -72,13 +72,15 @@
         <div v-if="showSmoke" class="smoke smoke1"></div>
         <div v-if="showSmoke" class="smoke smoke2"></div>
         <div v-if="showSmoke" class="smoke smoke3"></div>
-        <div v-if="showFlash" class="flash"></div>
 
         <button
             @click="submitHerbGame"
             :class="['cauldron-btn', { shaking: isShaking }]"
         >
-          <img src="/cauldron.png" alt="Cauldron" />
+          <div class="cauldron-img-wrapper">
+            <img src="/cauldron.png" alt="Cauldron" />
+            <div v-if="showFlash" class="flash"></div>
+          </div>
         </button>
       </div>
 
@@ -260,7 +262,7 @@ export default {
 };
 </script>
 
-<style>
+<style scoped>
 .herb-game {
   height: 90%;
   display: flex;
@@ -523,6 +525,18 @@ export default {
   }
 }
 
+.cauldron-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.cauldron-img-wrapper img {
+  width: 100%;
+  display: block;
+}
+
+/* 改动的重点：让闪光只覆盖图片本身 */
 .flash {
   position: absolute;
   top: 0;
@@ -534,7 +548,7 @@ export default {
   z-index: 3;
   animation: flash-blink 0.5s ease-out 3;
   pointer-events: none;
-  border-radius: 50%;
+  border-radius: 0; /* 不再是椭圆，随图片形状 */
 }
 
 @keyframes flash-blink {
@@ -638,9 +652,24 @@ export default {
   .herb-ball {
     background-color: #388e3c;
   }
-
-  .result {
-    color: #f0f0f0;
+  .result-modal-overlay {
+    background-color: rgba(0, 0, 0, 0.7); /* 更深的遮罩颜色 */
   }
+
+  .result-modal {
+    background-color: #2a2a2a;
+    color: #f0f0f0;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.3); /* 绿色高亮边缘可选 */
+  }
+
+  .close-btn {
+    background-color: #4CAF50;
+    color: white;
+  }
+
+  .smoke{
+    background: #cccccc;
+  }
+
 }
 </style>
