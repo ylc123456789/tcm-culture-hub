@@ -39,7 +39,7 @@
         <button
             v-for="herb in herbs"
             :key="herb.id"
-            :class="{ selected: selectedHerbs.includes(herb.id) }"
+            :class="{ selected: selectedHerbs.some(h => h.id === herb.id) }"
             @click="toggleHerb(herb.id)"
         >
           <img :src="herb.image" alt="药材图片" class="herb-image" />
@@ -56,25 +56,39 @@
           <div class="selected-herb-list">
             <div
                 v-for="(herb, index) in selectedHerbs"
-                :key="herb"
+                :key="herb.id"
                 class="herb-ball"
                 :style="getHerbStyle(index)"
-                @click="removeHerb(herb)"
+                @click="removeHerb(herb.id)"
             >
-              <span>{{ herbs.find(h => h.id === herb).name }}</span>
+              <span>{{ herb.name }}</span>
             </div>
           </div>
         </div>
       </div>
 
       <!-- 炉子按钮 -->
-      <button @click="submitHerbGame" class="cauldron-btn">
-        <img src="/cauldron.png" alt="Cauldron" />
-      </button>
+      <div class="cauldron-wrapper">
+        <div v-if="showSmoke" class="smoke smoke1"></div>
+        <div v-if="showSmoke" class="smoke smoke2"></div>
+        <div v-if="showSmoke" class="smoke smoke3"></div>
+        <div v-if="showFlash" class="flash"></div>
 
-      <!-- 游戏结果 -->
-      <div v-if="herbGameResult" class="result">
-        <p>{{ $t('game.result') }}: {{ herbGameResult }}</p>
+        <button
+            @click="submitHerbGame"
+            :class="['cauldron-btn', { shaking: isShaking }]"
+        >
+          <img src="/cauldron.png" alt="Cauldron" />
+        </button>
+      </div>
+
+      <!-- 游戏结果弹窗 -->
+      <div v-if="showResultModal" class="result-modal-overlay">
+        <div class="result-modal">
+          <h2>{{ $t('game.result') }}</h2>
+          <p>{{ herbGameResult }}</p>
+          <button class="close-btn" @click="showResultModal = false">关闭</button>
+        </div>
       </div>
     </div>
   </div>
@@ -126,6 +140,12 @@ export default {
     const selectedHerbs = ref([]);
     const herbGameResult = ref(null);
 
+    const isShaking = ref(false);
+    const showSmoke = ref(false);
+    const showFlash = ref(false);
+
+    const showResultModal = ref(false);
+
     const loadGameData = async () => {
       categories.value = await getHerbCategories(route.params.lang);
       if (categories.value.length > 0) {
@@ -155,25 +175,27 @@ export default {
     const selectCategory = async (category) => {
       selectedCategory.value = category;
       herbs.value = await getHerbsByCategory(category, route.params.lang);
-      console.log(herbs.value)
     };
 
     const selectClassification = async (classf) => {
       selectedClassification.value = classf;
       herbs.value = await getHerbsByClassification(classf, route.params.lang);
-      console.log(herbs.value)
     };
 
     const toggleHerb = (id) => {
-      if (selectedHerbs.value.includes(id)) {
-        selectedHerbs.value = selectedHerbs.value.filter(herbId => herbId !== id);
+      const herb = herbs.value.find(h => h.id === id);
+      if (!herb) return;
+
+      const exists = selectedHerbs.value.find(h => h.id === id);
+      if (exists) {
+        selectedHerbs.value = selectedHerbs.value.filter(h => h.id !== id);
       } else {
-        selectedHerbs.value.push(id);
+        selectedHerbs.value.push({ id: herb.id, name: herb.name });
       }
     };
 
     const removeHerb = (id) => {
-      selectedHerbs.value = selectedHerbs.value.filter(h => h !== id);
+      selectedHerbs.value = selectedHerbs.value.filter(h => h.id !== id);
     };
 
     const submitHerbGame = async () => {
@@ -181,9 +203,23 @@ export default {
         alert("请选择至少一种药材");
         return;
       }
-      const result = await getFuzzyPrescription(selectedHerbs.value, route.params.lang);
-      console.log(result);
-      herbGameResult.value = result.error ? result.error : JSON.stringify(result);
+
+      isShaking.value = true;
+      showSmoke.value = true;
+      showFlash.value = true;
+      showResultModal.value = false; // 每次提交前先隐藏结果框
+
+      const herbIds = selectedHerbs.value.map(h => h.id);
+      const result = await getFuzzyPrescription(herbIds, route.params.lang);
+
+      setTimeout(() => {
+        isShaking.value = false;
+        showSmoke.value = false;
+        showFlash.value = false;
+
+        herbGameResult.value = result.error ? result.error : JSON.stringify(result);
+        showResultModal.value = true; // 显示结果弹窗
+      }, 2000);
     };
 
     onMounted(loadGameData);
@@ -214,13 +250,17 @@ export default {
       removeHerb,
       submitHerbGame,
       herbGameResult,
-      getHerbStyle
+      getHerbStyle,
+      isShaking,
+      showSmoke,
+      showFlash,
+      showResultModal
     };
   }
 };
 </script>
 
-<style scoped>
+<style>
 .herb-game {
   height: 90%;
   display: flex;
@@ -245,12 +285,14 @@ export default {
   border-radius: 5px;
   cursor: pointer;
 }
+
 .categories, .classifications {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 20px;
 }
+
 .categories button,
 .classifications button {
   padding: 8px 15px;
@@ -273,10 +315,12 @@ export default {
   cursor: pointer;
   height: 30%;
 }
+
 .herb-list button.selected {
   background-color: #4CAF50;
   color: white;
 }
+
 .result {
   margin-top: 20px;
   font-weight: bold;
@@ -412,6 +456,7 @@ export default {
   background: none;
   cursor: pointer;
   width: 50%;
+  display: inline-block;
 }
 
 .cauldron-btn:hover {
@@ -422,6 +467,131 @@ export default {
   width: 100%;
   height: auto;
   display: block;
+}
+
+@keyframes shake {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(3deg); }
+  50% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.cauldron-btn.shaking {
+  animation: shake 0.5s ease-in-out 3;
+}
+
+.cauldron-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.smoke {
+  position: absolute;
+  top: -10%;
+  width: 30px;
+  height: 30px;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.5), transparent);
+  border-radius: 50%;
+  animation: smoke-rise 2s ease-out forwards;
+  opacity: 0.6;
+  z-index: 2;
+}
+
+/* 三团烟雾的位置偏移一点点 */
+.smoke1 {
+  left: 15%;
+  transform: translateX(-50%);
+}
+
+.smoke2 {
+  left: 25%;
+  transform: translateX(-50%) scale(0.9);
+  animation-delay: 0.1s;
+}
+
+.smoke3 {
+  left: 31%;
+  transform: translateX(-50%) scale(1.1);
+  animation-delay: 0.2s;
+}
+
+@keyframes smoke-rise {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(-50%, -80px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.flash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  opacity: 0.8;
+  z-index: 3;
+  animation: flash-blink 0.5s ease-out 3;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+@keyframes flash-blink {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.8; }
+}
+
+.result-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* 背景遮罩 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.result-modal {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 400px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  animation: fadeIn 0.4s ease;
+}
+
+.result-modal h2 {
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.result-modal p {
+  font-size: 16px;
+  word-break: break-word;
+}
+
+.close-btn {
+  margin-top: 20px;
+  padding: 8px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-color-scheme: dark) {
