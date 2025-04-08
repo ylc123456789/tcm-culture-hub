@@ -2,14 +2,15 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import Inspect from 'vite-plugin-inspect' // 引入 vite-plugin-inspect
+import Inspect from 'vite-plugin-inspect'
 
-export default defineConfig({
-  base: '/static/',  // 设置打包输出的基础路径
+export default defineConfig(({ command }) => ({
+  // command === 'serve'（开发）时用 '/'，否则（build）用 '/static/'
+  base: command === 'serve' ? '/' : '/static/',
   plugins: [
     vue(),
     vueDevTools(),
-    Inspect(), // 启用 Vite Inspect 插件
+    Inspect(),
   ],
   resolve: {
     alias: {
@@ -18,7 +19,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': 'http://127.0.0.1:5000', // 将所有以 /api 开头的请求代理到 Flask 后端
+      '/api': 'http://127.0.0.1:5000',
     },
+    // （可选）如果你需要更细的 SPA fallback 配置，也可以在这里接入 connect-history-api-fallback
   },
-})
+}))
