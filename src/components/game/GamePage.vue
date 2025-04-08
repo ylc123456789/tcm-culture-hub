@@ -60,7 +60,7 @@ export default {
   background-color: #f9f9f9; /* 设置背景色 */
   padding: 20px;
   box-sizing: border-box; /* 包括 padding 在内的宽高 */
-
+  overflow-y: auto;
 }
 .mode-tabs {
   margin-bottom: 20px;

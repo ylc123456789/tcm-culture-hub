@@ -321,10 +321,6 @@ export default {
   color: white;
 }
 
-.result {
-  margin-top: 20px;
-  font-weight: bold;
-}
 
 .herb-list {
   display: flex;
