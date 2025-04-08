@@ -55,14 +55,14 @@ def serve_vue_app(path):
     # 让 Flask 返回 index.html，由 Vue Router 处理路由
     return send_from_directory("templates", "index.html")
 
-# 使用 Flask 提供静态文件的 route
-@app.route('/static/<path:filename>')
-def serve_static(filename):
-    return send_from_directory(os.path.join(app.root_path, 'static'), filename)
-
 @app.route('/')
 def index():
     return send_from_directory(app.static_folder, 'index.html')
+
+# 捕获所有其它路由，用于返回前端静态文件（单页面应用）
+@app.route('/<path:path>')
+def static_proxy(path):
+    return send_from_directory(app.static_folder, path)
 
 if __name__ == '__main__':
     app.run(debug=True)
