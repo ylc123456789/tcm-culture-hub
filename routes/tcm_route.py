@@ -14,7 +14,34 @@ def getFuzzyPrescription():
     herbs_id = data.get('herbs', [])
     lang = data.get('lang')
     prescriptions_id = []
-    result = []
+    fuzzyResult = []
+    precisionResult = []
+
+    if lang == 'en':
+        prescriptions = Prescription.query.all()
+    else:
+        prescriptions = ChinesePrescription.query.all()
+    for prescription in prescriptions:
+        cons = prescription.constitute
+        cons_list = cons.split('; ')
+        isPrecision = True
+        if len(cons_list) != len(herbs_id):
+            isPrecision = False
+        else:
+            for herbId in herbs_id:
+                if lang == 'en':
+                    herb = Herb.query.filter_by(id=herbId).first()
+                else:
+                    herb = ChineseHerb.query.filter_by(id=herbId).first()
+                if herb.name not in cons_list:
+                    isPrecision = False
+                    break
+        if isPrecision:
+            precisionResult.append({
+                'id': prescription.id,
+                'name': prescription.name
+            })
+
     for hid in herbs_id:
         if lang == 'en':
             herb = Herb.query.filter_by(id=hid).first()
@@ -30,11 +57,19 @@ def getFuzzyPrescription():
             pName = p.name
             if pid not in prescriptions_id:
                 prescriptions_id.append(pid)
-                result.append({
+                fuzzyResult.append({
                     'id': pid,
                     'name': pName
                 })
-    return jsonify(result)
+
+    if len(fuzzyResult) <= 3:
+        guess = fuzzyResult
+    else:
+        guess = random.sample(fuzzyResult, 3)
+    return jsonify({
+        'precisionResult': precisionResult,
+        'guessResult': guess,
+    })
 
 @tcm_bp.route('/checkHerbSelection', methods=['POST'])
 def checkHerbSelection():
