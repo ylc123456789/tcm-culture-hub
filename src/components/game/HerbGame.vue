@@ -182,6 +182,7 @@ export default {
         return;
       }
       const result = await getFuzzyPrescription(selectedHerbs.value, route.params.lang);
+      console.log(result);
       herbGameResult.value = result.error ? result.error : JSON.stringify(result);
     };
 
