@@ -143,7 +143,7 @@ const editData = ref({})
 const originalPassword = ref('')
 
 // 默认头像
-const defaultAvatar = '/Bianque.png'
+const defaultAvatar = '/BlankAvatar.png'
 
 // 拉取用户列表并打印 avatar 列表
 const fetchUsers = async () => {

@@ -113,6 +113,9 @@
   },
   "personal": {
     "welcome": "Welcome to the profile page",
+    "username": "User name",
+    "userId": "User id",
+    "role": "Role",
     "height": "Height:",
     "weight": "Weight:",
     "age": "Age:",
@@ -160,7 +163,8 @@
     "age": "Age",
     "ageUnit": "years old",
     "height": "Height",
-    "weight": "Weight"
+    "weight": "Weight",
+    "changeAvatar": "Change avatar"
   },
   "homepageManagement": {
     "title": "Homepage Management",

@@ -28,6 +28,19 @@
 
     <!-- 身高、体重、年龄编辑区域 -->
     <div class="info-section">
+      <!-- 只读的用户名和用户 ID -->
+      <p>
+        {{ $t('personal.username') }}:
+        <span class="readonly-field">{{ authStore.user.username }}</span>
+      </p>
+      <p>
+        {{ $t('personal.userId') }}:
+        <span class="readonly-field">{{ authStore.user.id }}</span>
+      </p>
+      <p>
+        {{ $t('personal.role') }}:
+        <span class="readonly-field">{{ authStore.user.role }}</span>
+      </p>
       <p>
         {{ $t('personal.height') }}
         <input v-model="height" type="number" :placeholder="$t('personal.height')" />
