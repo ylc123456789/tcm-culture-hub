@@ -32,3 +32,37 @@ export const updateUserInfo = (data, token) => {
         headers: { Authorization: `Bearer ${token}` },
     });
 };
+
+/**
+ * 上传用户头像
+ * 请求方式：POST
+ * 请求 URL: `${API_BASE_URL}/user/avatar`
+ * 请求头：Authorization: Bearer <token>
+ * Content-Type: multipart/form-data
+ * 请求体：FormData，字段名为 avatar
+ * 后端响应示例：
+ * {
+ *   "message": "File uploaded successfully"
+ * }
+ */
+export const uploadAvatar = async (file, token) => {
+    try {
+        const formData = new FormData();
+        formData.append('avatar', file);
+
+        const response = await axios.post(
+            `${API_BASE_URL}/user/avatar`,
+            formData,
+            {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+        return response.data; // { message: 'File uploaded successfully' }
+    } catch (error) {
+        console.error(`上传头像失败: ${error.message}`);
+        throw error;
+    }
+};

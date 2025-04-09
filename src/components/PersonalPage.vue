@@ -60,8 +60,8 @@ import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import ChatComponent from '@/components/AI/ChatComponent.vue';
-import { updateUserInfo } from '@/api/auth/auth.js';
-import { uploadAvatar , getAvatar} from '@/api/admin/userManagement.js';
+import { updateUserInfo , uploadAvatar } from '@/api/auth/auth.js';
+import { getAvatar } from '@/api/admin/userManagement.js';
 
 const authStore = useAuthStore();
 const router = useRouter();

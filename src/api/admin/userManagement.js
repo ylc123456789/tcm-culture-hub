@@ -131,96 +131,31 @@ export const createUser = async (userData, lang = 'zh') => {
 };
 
 /**
- * 获取养生图片
- * 请求方式：GET
- * 请求 URL: `${API_BASE_URL}/banner`
- * 请求参数：语言参数（如 ?lang=zh）
- * 前端请求示例：
- * axios.get(`${API_BASE_URL}/banner`, { params: { lang } });
- * 后端响应示例：
- * {
- *   "code": 0,
- *   "data": { "imageUrl": "/path/to/new/banner.jpg" },
- *   "message": "请求成功"
- * }
- */
-export async function getBannerImage(lang = 'zh') {
-    try {
-        const response = await axios.get(`${API_BASE_URL}/banner`, {
-            params: { lang }
-        });
-        // 判断后端返回的 code 是否为 0，并且 data 中存在 imageUrl
-        if (response.data && response.data.code === 0 && response.data.data && response.data.data.imageUrl) {
-            return response.data.data.imageUrl;
-        }
-        return null;
-    } catch (error) {
-        console.error(`获取养生图片失败: ${error.message}`);
-        return null;
-    }
-}
-
-/**
- * 修改首页图片的URL（供管理员使用）
+ * 修改用户头像（管理员接口）
  * 请求方式：POST
- * 请求 URL: `${API_BASE_URL}/homepage-image`
- * 请求参数：图片URL 和 语言参数（如 { imageUrl, lang }）
- * 前端请求示例：
- * axios.post(`${API_BASE_URL}/homepage-image`, { imageUrl, lang });
- * 后端响应示例：
- * {
- *   "code": 0,
- *   "data": {},
- *   "message": "修改成功"
- * }
+ * 请求 URL: `${API_BASE_URL}/admin/changeUserAvatar/${userId}`
+ * 请求参数：
+ *   - lang (可选，query 参数)
+ * 请求体 (FormData)：
+ *   - avatar: File
  */
-export async function updateHomepageImage(imageUrl, lang = 'zh') {
-    try {
-        const response = await axios.post(`${API_BASE_URL}/homepage-image`, {
-            imageUrl,
-            lang
-        });
-        // 判断后端返回的 code 是否为 0 表示请求成功
-        if (response.data && response.data.code === 0) {
-            return true;
-        }
-        return false;
-    } catch (error) {
-        console.error(`修改首页图片失败: ${error.message}`);
-        return false;
-    }
-}
-
-/**
- * 上传用户头像
- * 请求方式：POST
- * 请求 URL: `${API_BASE_URL}/user/avatar`
- * 请求头：Authorization: Bearer <token>
- * Content-Type: multipart/form-data
- * 请求体：FormData，字段名为 avatar
- * 后端响应示例：
- * {
- *   "message": "File uploaded successfully"
- * }
- */
-export const uploadAvatar = async (file, token) => {
+export const changeUserAvatar = async (file, userId, lang = 'zh') => {
     try {
         const formData = new FormData();
         formData.append('avatar', file);
 
         const response = await axios.post(
-            `${API_BASE_URL}/user/avatar`,
+            `${API_BASE_URL}/admin/changeUserAvatar/${userId}`,
             formData,
             {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                    Authorization: `Bearer ${token}`
-                }
+                params: { lang }
+                // 不要手动设置 Content-Type，axios 会自动补全 boundary
             }
         );
+
         return response.data; // { message: 'File uploaded successfully' }
     } catch (error) {
-        console.error(`上传头像失败: ${error.message}`);
+        console.error(`修改用户头像失败: ${error.message}`);
         throw error;
     }
 };
