@@ -16,9 +16,11 @@
     <div v-if="selectedPrescriptionId" class="prescription-herbs">
       <h3>{{ $t('game.selectPrescriptionHerbs') }}</h3>
 
-      <!-- 同样提供切换分类/性味分类按钮 -->
+      <!-- 切换分类/性味模式按钮 -->
       <button @click="toggleDisplayMode" class="toggle-mode-btn">
-        {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
+        {{ isClassificationMode
+          ? $t('herbs.backToCategoryMode')
+          : $t('herbs.enterClassificationMode') }}
       </button>
 
       <div v-if="isClassificationMode">
@@ -57,16 +59,46 @@
         </button>
       </div>
 
-      <button @click="submitPrescriptionGame">{{ $t('game.submit') }}</button>
+      <button @click="submitPrescriptionGame" class="submit-btn">
+        {{ $t('game.submit') }}
+      </button>
+
+      <!-- 结构化结果展示 -->
       <div v-if="prescriptionGameResult" class="result">
-        <p>{{ $t('game.result') }}: {{ prescriptionGameResult }}</p>
+        <!-- 后端错误 -->
+        <p v-if="prescriptionGameResult.error" class="error">
+          {{ prescriptionGameResult.error }}
+        </p>
+        <!-- 正常结果 -->
+        <template v-else>
+          <h3>多余的药材：</h3>
+          <ul>
+            <li v-if="extraNames.length === 0">无</li>
+            <li v-for="(name, idx) in extraNames" :key="'e-'+idx">{{ name }}</li>
+          </ul>
+
+          <h3>缺少的药材：</h3>
+          <ul>
+            <li v-if="lackNames.length === 0">无</li>
+            <li v-for="(name, idx) in lackNames" :key="'l-'+idx">{{ name }}</li>
+          </ul>
+
+          <h3>结果：</h3>
+          <p>
+            {{ prescriptionGameResult.result === 'failure'
+              ? '匹配失败'
+              : '匹配成功' }}
+          </p>
+
+          <p class="detail">{{ prescriptionGameResult.message }}</p>
+        </template>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   getHerbCategories,
@@ -85,7 +117,7 @@ export default {
       default: 'zh'
     }
   },
-  setup(props) {
+  setup() {
     const route = useRoute();
 
     const prescriptions = ref([]);
@@ -93,16 +125,36 @@ export default {
     const selectedPrescriptionHerbs = ref([]);
     const prescriptionGameResult = ref(null);
 
-    // 原有分类相关数据
     const categories = ref([]);
     const selectedCategory = ref('');
     const herbs = ref([]);
 
-    // classification 相关
     const isClassificationMode = ref(false);
     const classifications = ref([]);
     const selectedClassification = ref('');
 
+    // 提交后端结果后，从 message 中提取名字
+    const extraNames = computed(() => {
+      const msg = prescriptionGameResult.value?.message || '';
+      // 提取所有 {...} 里的内容
+      const matches = [...msg.matchAll(/{\s*([^}]*)\s*}/g)].map(m => m[1]);
+      if (!matches[0]) return [];
+      // 第一个匹配组：多余的药材，可能多个，用','分隔
+      return matches[0]
+          .split(/'\s*,\s*'/)
+          .map(s => s.replace(/'/g, '').trim());
+    });
+
+    const lackNames = computed(() => {
+      const msg = prescriptionGameResult.value?.message || '';
+      const matches = [...msg.matchAll(/{\s*([^}]*)\s*}/g)].map(m => m[1]);
+      if (!matches[1]) return [];
+      return matches[1]
+          .split(/'\s*,\s*'/)
+          .map(s => s.replace(/'/g, '').trim());
+    });
+
+    // 加载初始数据
     const loadGameData = async () => {
       categories.value = await getHerbCategories(route.params.lang);
       if (categories.value.length > 0) {
@@ -122,10 +174,8 @@ export default {
       isClassificationMode.value = !isClassificationMode.value;
       if (isClassificationMode.value) {
         await loadClassificationData();
-      } else {
-        if (categories.value.length > 0) {
-          await selectCategory(categories.value[0]);
-        }
+      } else if (categories.value.length > 0) {
+        await selectCategory(categories.value[0]);
       }
       prescriptionGameResult.value = null;
     };
@@ -148,7 +198,9 @@ export default {
 
     const togglePrescriptionHerb = (id) => {
       if (selectedPrescriptionHerbs.value.includes(id)) {
-        selectedPrescriptionHerbs.value = selectedPrescriptionHerbs.value.filter(herbId => herbId !== id);
+        selectedPrescriptionHerbs.value = selectedPrescriptionHerbs.value.filter(
+            herbId => herbId !== id
+        );
       } else {
         selectedPrescriptionHerbs.value.push(id);
       }
@@ -168,21 +220,38 @@ export default {
           selectedPrescriptionHerbs.value,
           route.params.lang
       );
-      prescriptionGameResult.value = result.error ? result.error : JSON.stringify(result);
+      if (result.error) {
+        prescriptionGameResult.value = { error: result.error };
+      } else {
+        // 直接保留原始字段
+        prescriptionGameResult.value = {
+          extra: result.extra || [],
+          lack: result.lack || [],
+          message: result.message,
+          result: result.result
+        };
+      }
     };
 
     onMounted(loadGameData);
 
-    watch(() => route.params.lang, async () => {
-      if (!isClassificationMode.value) {
-        await loadGameData();
-      } else {
-        await loadClassificationData();
-      }
-      if (prescriptionGameResult.value && selectedPrescriptionId.value && selectedPrescriptionHerbs.value.length > 0) {
-        await submitPrescriptionGame();
-      }
-    });
+    watch(
+        () => route.params.lang,
+        async () => {
+          if (!isClassificationMode.value) {
+            await loadGameData();
+          } else {
+            await loadClassificationData();
+          }
+          if (
+              prescriptionGameResult.value &&
+              selectedPrescriptionId.value &&
+              selectedPrescriptionHerbs.value.length > 0
+          ) {
+            await submitPrescriptionGame();
+          }
+        }
+    );
 
     return {
       prescriptions,
@@ -200,7 +269,9 @@ export default {
       selectedClassification,
       toggleDisplayMode,
       selectCategory,
-      selectClassification
+      selectClassification,
+      extraNames,
+      lackNames
     };
   }
 };
@@ -233,7 +304,8 @@ export default {
   border-radius: 5px;
   cursor: pointer;
 }
-.categories, .classifications {
+.categories,
+.classifications {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -269,8 +341,67 @@ export default {
   background-color: #4CAF50;
   color: white;
 }
+.submit-btn {
+  margin-top: 10px;
+  padding: 8px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
 .result {
   margin-top: 20px;
+  text-align: left;
+}
+.result h3 {
+  margin: 10px 0 5px;
+  color: #4CAF50;
+}
+.result ul {
+  padding-left: 20px;
+  margin-bottom: 10px;
+}
+.result li {
+  margin-bottom: 4px;
+}
+.error {
+  color: #f44336;
   font-weight: bold;
+}
+.detail {
+  font-size: 0.9em;
+  color: #666;
+}
+
+/* 夜间模式适配 */
+@media (prefers-color-scheme: dark) {
+  .prescription-game,
+  .prescription-list button,
+  .toggle-mode-btn,
+  .categories button,
+  .classifications button,
+  .herb-list button,
+  .submit-btn {
+    background-color: #2a2a2a;
+    color: #f0f0f0;
+    border-color: #4CAF50;
+  }
+  .prescription-list button.active,
+  .categories button.active,
+  .classifications button.active,
+  .submit-btn {
+    background-color: #4CAF50;
+    color: #fff;
+  }
+  .result h3 {
+    color: #8BC34A;
+  }
+  .result li {
+    color: #ccc;
+  }
+  .detail {
+    color: #aaa;
+  }
 }
 </style>
