@@ -125,7 +125,11 @@
     "update": "更新",
     "logout": "退出登录",
     "noAvatar": "没有头像",
-    "uploadAvatar": "上传头像"
+    "uploadAvatar": "上传头像",
+    "selectFile": "选择文件",
+    "phh": "输入身高",
+    "phw": "输入体重",
+    "pha": "输入年龄"
   },
   "admin": {
     "title": "管理界面",

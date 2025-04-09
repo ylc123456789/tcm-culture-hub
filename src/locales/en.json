@@ -125,7 +125,11 @@
     "update": "Update",
     "logout": "Logout",
     "noAvatar": "No Avatar",
-    "uploadAvatar": "Upload Avatar"
+    "uploadAvatar": "Upload Avatar",
+    "selectFile": "Select File",
+    "phh": "Input height",
+    "phw": "Input weight",
+    "pha": "Input age"
   },
   "admin": {
     "title": "Management Page",
