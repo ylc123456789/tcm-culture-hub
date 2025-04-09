@@ -12,7 +12,7 @@
       />
       <p v-else class="no-avatar">{{ $t('personal.noAvatar') }}</p>
       <div class="upload-section">
-        <!-- 自定义文件选择按钮 -->
+        <!-- 自定义文件选择按钮，只做预览 -->
         <label class="file-btn">
           {{ $t('personal.selectFile') }}
           <input
@@ -34,7 +34,6 @@
 
     <!-- 身高、体重、年龄编辑区域 -->
     <div class="info-section card">
-      <!-- 只读的用户名和用户 ID -->
       <p>
         <strong>{{ $t('personal.username') }}:</strong>
         <span class="readonly-field">{{ authStore.user.username }}</span>
@@ -50,15 +49,27 @@
       <div class="field-group">
         <label>
           {{ $t('personal.height') }}
-          <input v-model="height" type="number" :placeholder="$t('personal.phh')" />
+          <input
+              v-model="height"
+              type="number"
+              :placeholder="$t('personal.height')"
+          />
         </label>
         <label>
           {{ $t('personal.weight') }}
-          <input v-model="weight" type="number" :placeholder="$t('personal.phw')" />
+          <input
+              v-model="weight"
+              type="number"
+              :placeholder="$t('personal.weight')"
+          />
         </label>
         <label>
           {{ $t('personal.age') }}
-          <input v-model="age" type="number" :placeholder="$t('personal.pha')" />
+          <input
+              v-model="age"
+              type="number"
+              :placeholder="$t('personal.age')"
+          />
         </label>
       </div>
 
@@ -79,11 +90,13 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/authStore';
 import ChatComponent from '@/components/AI/ChatComponent.vue';
 import { updateUserInfo, uploadAvatar } from '@/api/auth/auth.js';
 import { getAvatar } from '@/api/admin/userManagement.js';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const router = useRouter();
 const route = useRoute();
@@ -107,6 +120,7 @@ onMounted(async () => {
   age.value = authStore.user.age || '';
 });
 
+// 只做预览，不上传
 const onFileChange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -118,15 +132,16 @@ const onFileChange = (e) => {
   reader.readAsDataURL(file);
 };
 
+// 点击按钮时才上传
 const handleAvatarUpload = async () => {
   if (!selectedFile.value) return;
   try {
     await uploadAvatar(selectedFile.value, authStore.token);
     await authStore.fetchUserInfo();
-    alert($t('personal.uploadSuccess'));
+    alert(t('personal.uploadSuccess'));
     selectedFile.value = null;
   } catch {
-    alert($t('personal.uploadFail'));
+    alert(t('personal.uploadFail'));
   }
 };
 
@@ -139,9 +154,9 @@ const handleUpdate = async () => {
     };
     const res = await updateUserInfo(updatedData, authStore.token);
     authStore.updateUserInfo(res.data.data);
-    alert($t('personal.updateSuccess'));
+    alert(t('personal.updateSuccess'));
   } catch {
-    alert($t('personal.updateFail'));
+    alert(t('personal.updateFail'));
   }
 };
 
@@ -158,7 +173,7 @@ const handleLogout = () => {
   --text: #333333;
   --card-bg: #f9f9f9;
   --border: #e0e0e0;
-  --btn-bg: #4CAF50;
+  --btn-bg: #4caf50;
   --btn-text: #ffffff;
 
   background-color: var(--bg);
@@ -173,7 +188,7 @@ const handleLogout = () => {
     --text: #e0e0e0;
     --card-bg: #1e1e1e;
     --border: #333333;
-    --btn-bg: #4CAF50;
+    --btn-bg: #4caf50;
     --btn-text: #ffffff;
   }
 }
@@ -289,3 +304,4 @@ h2 {
   color: var(--btn-text);
 }
 </style>
+

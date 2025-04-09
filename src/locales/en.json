@@ -129,7 +129,11 @@
     "selectFile": "Select File",
     "phh": "Input height",
     "phw": "Input weight",
-    "pha": "Input age"
+    "pha": "Input age",
+    "updateSuccess": "personal info updated success",
+    "updateFail": "personal info updated fail",
+    "uploadSuccess": "personal avatar upload success",
+    "uploadFail": "personal avatar upload fail"
   },
   "admin": {
     "title": "Management Page",

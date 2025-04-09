@@ -129,7 +129,11 @@
     "selectFile": "选择文件",
     "phh": "输入身高",
     "phw": "输入体重",
-    "pha": "输入年龄"
+    "pha": "输入年龄",
+    "updateSuccess": "个人信息更新成功",
+    "updateFail": "个人信息更新失败",
+    "uploadSuccess": "个人头像上传成功",
+    "uploadFail": "个人头像上传失败"
   },
   "admin": {
     "title": "管理界面",
