@@ -117,7 +117,9 @@
     "weight": "Weight:",
     "age": "Age:",
     "update": "Update",
-    "logout": "Logout"
+    "logout": "Logout",
+    "noAvatar": "No Avatar",
+    "uploadAvatar": "Upload Avatar"
   },
   "admin": {
     "title": "Management Page",
@@ -176,7 +178,9 @@
     "deleteSuccess": "Image deleted successfully",
     "deleteFail": "Failed to delete image",
     "urlMode": "Input url",
-    "uploadMode": "upload image"
+    "uploadMode": "upload image",
+    "uploadImageZh": "Upload image in Chinese",
+    "uploadImageEn": "Upload image in English"
   },
   "chat": {
     "title": "AI Chat",

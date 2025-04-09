@@ -3,6 +3,7 @@
     <h2>{{ $t('ranking.title') }}</h2>
     <ul v-if="rankingData.length">
       <li v-for="(user, index) in rankingData" :key="user.username">
+        <img :src="user.avatar" alt="avatar" class="avatar" />
         <span class="rank">{{ index + 1 }}</span>
         <span class="username">{{ user.username }}</span>
         <span class="accuracy">
@@ -52,6 +53,14 @@ export default {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   background-color: #f5f5f5; /* 默认浅灰色 */
   color: #333; /* 默认文字颜色 */
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 8px;
 }
 
 /* 深色模式 */

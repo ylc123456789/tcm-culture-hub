@@ -117,7 +117,9 @@
     "weight": "体重:",
     "age": "年龄:",
     "update": "更新",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "noAvatar": "没有头像",
+    "uploadAvatar": "上传头像"
   },
   "admin": {
     "title": "管理界面",
@@ -176,7 +178,9 @@
     "deleteSuccess": "删除成功",
     "deleteFail": "删除失败",
     "urlMode": "输入 url",
-    "uploadMode": "上传本地图片"
+    "uploadMode": "上传本地图片",
+    "uploadImageZh": "上传中文资源图片",
+    "uploadImageEn": "上传英文资源图片"
   },
   "chat": {
     "title": "AI聊天",
