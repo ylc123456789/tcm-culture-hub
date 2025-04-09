@@ -16,7 +16,7 @@
       <div class="left-container">
         <!-- 显示常见药材 -->
         <div class="herb-list">
-          <h3>常用药材</h3>
+          <h3>{{ $t('homePage.usefulHerbs') }}</h3>
           <div class="herb-items-container">
             <div
                 v-for="herb in herbs"
@@ -32,7 +32,7 @@
 
         <!-- 药方列表 -->
         <div class="prescription-list">
-          <h3>经典方剂</h3>
+          <h3>{{ $t('homePage.classicPrescriptions') }}</h3>
           <div class="prescription-items-container">
             <div
                 v-for="prescription in prescriptions"

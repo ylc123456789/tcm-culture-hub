@@ -78,7 +78,10 @@
     "selectPrescriptionHerbs": "请按照药方要求选择药材",
     "submit": "提交选择",
     "result": "结果",
-    "selectedHerbs": "已选择的药材："
+    "selectedHerbs": "已选择的药材：",
+    "made": "你做出了这个药方：",
+    "guess": "猜你想做这些药方：",
+    "none": "无"
   },
   "quiz": {
     "title": "小测",
@@ -190,5 +193,10 @@
     "title": "AI聊天",
     "input": "请输入您的问题...",
     "send": "发送"
+  },
+  "homePage": {
+    "usefulHerbs": "常用药材",
+    "classicPrescriptions": "经典方剂"
   }
+
 }

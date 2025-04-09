@@ -88,7 +88,19 @@
       <div v-if="showResultModal" class="result-modal-overlay">
         <div class="result-modal">
           <h2>{{ $t('game.result') }}</h2>
-          <p>{{ herbGameResult }}</p>
+          <div class="result-section">
+            <h3>{{$t('game.made')}}</h3>
+            <ul>
+              <li v-if="!herbGameResult.precisionResult || herbGameResult.precisionResult.length === 0">{{$t('game.none')}}</li>
+              <li v-for="item in herbGameResult.precisionResult" :key="'p-' + item.id">{{ item.name }}</li>
+            </ul>
+
+            <h3>{{ $t('game.guess') }}</h3>
+            <ul>
+              <li v-if="!herbGameResult.guessResult || herbGameResult.guessResult.length === 0">无</li>
+              <li v-for="item in herbGameResult.guessResult" :key="'g-' + item.id">{{ item.name }}</li>
+            </ul>
+          </div>
           <button class="close-btn" @click="showResultModal = false">关闭</button>
         </div>
       </div>
@@ -219,8 +231,9 @@ export default {
         showSmoke.value = false;
         showFlash.value = false;
 
-        herbGameResult.value = result.error ? result.error : JSON.stringify(result);
-        showResultModal.value = true; // 显示结果弹窗
+        // 保存结构化结果
+        herbGameResult.value = result;
+        showResultModal.value = true;
       }, 2000);
     };
 
@@ -602,6 +615,35 @@ export default {
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
+}
+
+.result-section {
+  text-align: left;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.result-section h3 {
+  margin-top: 10px;
+  font-size: 16px;
+  color: #4CAF50;
+}
+
+.result-section ul {
+  padding-left: 20px;
+  margin-bottom: 10px;
+}
+
+.result-section li {
+  font-size: 14px;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+@media (prefers-color-scheme: dark) {
+  .result-section li {
+    color: #ccc;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

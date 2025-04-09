@@ -78,7 +78,10 @@
     "selectPrescriptionHerbs": "Select herbs according to the prescription",
     "submit": "Submit Selection",
     "result": "Result",
-    "selectedHerbs": "Selected Herbs："
+    "selectedHerbs": "Selected Herbs：",
+    "made": "You made these prescriptions：",
+    "guess": "Guess you want to make these prescriptions：",
+    "none": "none"
   },
   "quiz": {
     "title": "Quiz",
@@ -190,5 +193,9 @@
     "title": "AI Chat",
     "input": "Type your question...",
     "send": "send"
+  },
+  "homePage": {
+    "usefulHerbs": "Useful Herbs",
+    "classicPrescriptions": "Classic Prescriptions"
   }
 }
