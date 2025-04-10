@@ -124,6 +124,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import defaultAvatar from '/public/BlankAvatar.png';
 import {
   getAllUsers,
   updateUser,
@@ -142,8 +143,6 @@ const isEditing = ref(false)
 const editData = ref({})
 const originalPassword = ref('')
 
-// 默认头像
-const defaultAvatar = '/BlankAvatar.png'
 
 // 拉取用户列表并打印 avatar 列表
 const fetchUsers = async () => {
