@@ -4,7 +4,9 @@
 
       <!-- 切换分类 / 性味模式按钮 -->
       <button @click="toggleDisplayMode" class="toggle-mode-btn">
-        {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
+        {{ isClassificationMode
+          ? $t('herbs.backToCategoryMode')
+          : $t('herbs.enterClassificationMode') }}
       </button>
 
       <!-- 性味分类模式下 -->
@@ -42,7 +44,11 @@
             :class="{ selected: selectedHerbs.some(h => h.id === herb.id) }"
             @click="toggleHerb(herb.id)"
         >
-          <img :src="herb.image" alt="药材图片" class="herb-image" />
+          <img
+              :src="herb.image"
+              :alt="$t('herbs.herbImageAlt')"
+              class="herb-image"
+          />
           <span>{{ herb.name }}</span>
         </button>
       </div>
@@ -78,7 +84,10 @@
             :class="['cauldron-btn', { shaking: isShaking }]"
         >
           <div class="cauldron-img-wrapper">
-            <img src="/cauldron.png" alt="Cauldron" />
+            <img
+                src="/cauldron.png"
+                :alt="$t('game.cauldronAlt')"
+            />
             <div v-if="showFlash" class="flash"></div>
           </div>
         </button>
@@ -89,19 +98,39 @@
         <div class="result-modal">
           <h2>{{ $t('game.result') }}</h2>
           <div class="result-section">
-            <h3>{{$t('game.made')}}</h3>
+            <h3>{{ $t('game.made') }}</h3>
             <ul>
-              <li v-if="!herbGameResult.precisionResult || herbGameResult.precisionResult.length === 0">{{$t('game.none')}}</li>
-              <li v-for="item in herbGameResult.precisionResult" :key="'p-' + item.id">{{ item.name }}</li>
+              <li
+                  v-if="!herbGameResult.precisionResult || herbGameResult.precisionResult.length === 0"
+              >
+                {{ $t('game.none') }}
+              </li>
+              <li
+                  v-for="item in herbGameResult.precisionResult"
+                  :key="'p-' + item.id"
+              >
+                {{ item.name }}
+              </li>
             </ul>
 
             <h3>{{ $t('game.guess') }}</h3>
             <ul>
-              <li v-if="!herbGameResult.guessResult || herbGameResult.guessResult.length === 0">无</li>
-              <li v-for="item in herbGameResult.guessResult" :key="'g-' + item.id">{{ item.name }}</li>
+              <li
+                  v-if="!herbGameResult.guessResult || herbGameResult.guessResult.length === 0"
+              >
+                {{ $t('game.none') }}
+              </li>
+              <li
+                  v-for="item in herbGameResult.guessResult"
+                  :key="'g-' + item.id"
+              >
+                {{ item.name }}
+              </li>
             </ul>
           </div>
-          <button class="close-btn" @click="showResultModal = false">关闭</button>
+          <button class="close-btn" @click="showResultModal = false">
+            {{ $t('game.close') }}
+          </button>
         </div>
       </div>
     </div>
@@ -111,6 +140,7 @@
 <script>
 import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import {
   getHerbCategories,
   getHerbsByCategory,
@@ -119,16 +149,14 @@ import {
 } from '@/api/tcm/herbwiki.js';
 import { getFuzzyPrescription } from '@/api/tcm/gameApi.js';
 
-
 // 动态生成药材的样式，避免重叠并按顺序排列
 const getHerbStyle = (index) => {
-  const row = Math.floor(index / 3); // 每行显示三个药材
-  const col = index % 3; // 每列一个药材
-  const gap = 20; // 每个药材之间的间隔
-
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+  const gap = 20;
   return {
-    top: `${row * (80 + gap)}px`, // 控制药材的上下位置
-    left: `${col * (80 + gap)}px`, // 控制药材的左右位置
+    top: `${row * (80 + gap)}px`,
+    left: `${col * (80 + gap)}px`
   };
 };
 
@@ -141,6 +169,7 @@ export default {
     }
   },
   setup() {
+    const { t } = useI18n();
     const route = useRoute();
 
     const categories = ref([]);
@@ -178,10 +207,8 @@ export default {
       isClassificationMode.value = !isClassificationMode.value;
       if (isClassificationMode.value) {
         await loadClassificationData();
-      } else {
-        if (categories.value.length > 0) {
-          await selectCategory(categories.value[0]);
-        }
+      } else if (categories.value.length > 0) {
+        await selectCategory(categories.value[0]);
       }
       herbGameResult.value = null;
     };
@@ -199,7 +226,6 @@ export default {
     const toggleHerb = (id) => {
       const herb = herbs.value.find(h => h.id === id);
       if (!herb) return;
-
       const exists = selectedHerbs.value.find(h => h.id === id);
       if (exists) {
         selectedHerbs.value = selectedHerbs.value.filter(h => h.id !== id);
@@ -214,14 +240,14 @@ export default {
 
     const submitHerbGame = async () => {
       if (selectedHerbs.value.length === 0) {
-        alert("请选择至少一种药材");
+        alert(t('game.alertSelectHerb'));
         return;
       }
 
       isShaking.value = true;
       showSmoke.value = true;
       showFlash.value = true;
-      showResultModal.value = false; // 每次提交前先隐藏结果框
+      showResultModal.value = false;
 
       const herbIds = selectedHerbs.value.map(h => h.id);
       const result = await getFuzzyPrescription(herbIds, route.params.lang);
@@ -231,7 +257,6 @@ export default {
         showSmoke.value = false;
         showFlash.value = false;
 
-        // 保存结构化结果
         herbGameResult.value = result;
         showResultModal.value = true;
       }, 2000);
@@ -274,6 +299,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 .herb-game {

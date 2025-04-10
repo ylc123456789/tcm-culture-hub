@@ -1,5 +1,7 @@
+// src/stores/auth.js
 import { defineStore } from 'pinia';
 import { register, login, getProfile, getUserInfo, updateUserInfo } from '/src/api/auth/auth.js';
+import i18n from '@/i18n'; // 假设你在 src/i18n.js 中 export default i18n
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -10,9 +12,12 @@ export const useAuthStore = defineStore('auth', {
         async registerUser(username, password) {
             try {
                 await register(username, password);
-                alert('注册成功，请登录！');
+                // 注册成功提示
+                alert(i18n.global.t('auth.registerSuccess'));
             } catch (error) {
-                alert(error.response.data.msg || '注册失败');
+                // 后端返回的 msg 优先，否则使用通用失败文案
+                const msg = error.response?.data?.msg;
+                alert(msg || i18n.global.t('auth.registerFail'));
             }
         },
         async loginUser(username, password) {
@@ -21,7 +26,8 @@ export const useAuthStore = defineStore('auth', {
                 this.token = data.access_token;
                 localStorage.setItem('token', data.access_token);
             } catch (error) {
-                alert(error.response.data.msg || '登录失败');
+                const msg = error.response?.data?.msg;
+                alert(msg || i18n.global.t('auth.loginFail'));
             }
         },
         async fetchProfile() {
@@ -30,10 +36,9 @@ export const useAuthStore = defineStore('auth', {
                 const { data } = await getProfile(this.token);
                 this.user = data.msg;
             } catch (error) {
-                console.error('获取用户信息失败');
+                console.error(i18n.global.t('auth.fetchProfileFail'));
             }
         },
-        // 修改 fetchUserInfo 方法，适配后端返回的新格式，包括身高、体重、年龄等数据
         async fetchUserInfo() {
             if (!this.token) return;
             try {
@@ -41,22 +46,18 @@ export const useAuthStore = defineStore('auth', {
                 if (response.data.code === 0) {
                     this.user = response.data.data;
                 } else {
-                    console.error('获取用户详细信息失败:', response.data.message);
-                    // token无效，清空数据
+                    console.error(i18n.global.t('auth.fetchUserInfoFail'), response.data.message);
                     this.logout();
                 }
             } catch (error) {
-                console.error('获取用户详细信息失败:', error);
-                // 请求失败也清空 token 和用户数据
+                console.error(i18n.global.t('auth.fetchUserInfoFail'), error);
                 this.logout();
             }
         },
-        // 新增 updateUserInfo 方法，用于更新用户的身高、体重、年龄等数据
         async updateUserInfo(updatedData) {
             if (!this.token) return;
             try {
                 const response = await updateUserInfo(updatedData, this.token);
-                // 假设返回格式为 { code: 0, data: { id, username, height, weight, age }, message: 'Profile updated successfully!' }
                 if (response.data.code === 0) {
                     this.user = response.data.data;
                     return response.data;
@@ -64,7 +65,7 @@ export const useAuthStore = defineStore('auth', {
                     throw new Error(response.data.message);
                 }
             } catch (error) {
-                console.error('更新用户详细信息失败:', error);
+                console.error(i18n.global.t('auth.updateUserInfoFail'), error);
                 throw error;
             }
         },
@@ -75,3 +76,4 @@ export const useAuthStore = defineStore('auth', {
         },
     },
 });
+

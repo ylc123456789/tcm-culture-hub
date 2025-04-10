@@ -71,23 +71,23 @@
         </p>
         <!-- 正常结果 -->
         <template v-else>
-          <h3>多余的药材：</h3>
+          <h3>{{ $t('game.extraHerbs') }}</h3>
           <ul>
-            <li v-if="extraNames.length === 0">无</li>
+            <li v-if="extraNames.length === 0">{{ $t('game.none') }}</li>
             <li v-for="(name, idx) in extraNames" :key="'e-'+idx">{{ name }}</li>
           </ul>
 
-          <h3>缺少的药材：</h3>
+          <h3>{{ $t('game.lackHerbs') }}</h3>
           <ul>
-            <li v-if="lackNames.length === 0">无</li>
+            <li v-if="lackNames.length === 0">{{ $t('game.none') }}</li>
             <li v-for="(name, idx) in lackNames" :key="'l-'+idx">{{ name }}</li>
           </ul>
 
-          <h3>结果：</h3>
+          <h3>{{ $t('game.result') }}</h3>
           <p>
             {{ prescriptionGameResult.result === 'failure'
-              ? '匹配失败'
-              : '匹配成功' }}
+              ? $t('game.matchFailure')
+              : $t('game.matchSuccess') }}
           </p>
 
           <p class="detail">{{ prescriptionGameResult.message }}</p>
@@ -100,6 +100,7 @@
 <script>
 import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import {
   getHerbCategories,
   getHerbsByCategory,
@@ -118,6 +119,7 @@ export default {
     }
   },
   setup() {
+    const { t } = useI18n();
     const route = useRoute();
 
     const prescriptions = ref([]);
@@ -133,13 +135,10 @@ export default {
     const classifications = ref([]);
     const selectedClassification = ref('');
 
-    // 提交后端结果后，从 message 中提取名字
     const extraNames = computed(() => {
       const msg = prescriptionGameResult.value?.message || '';
-      // 提取所有 {...} 里的内容
       const matches = [...msg.matchAll(/{\s*([^}]*)\s*}/g)].map(m => m[1]);
       if (!matches[0]) return [];
-      // 第一个匹配组：多余的药材，可能多个，用','分隔
       return matches[0]
           .split(/'\s*,\s*'/)
           .map(s => s.replace(/'/g, '').trim());
@@ -154,7 +153,6 @@ export default {
           .map(s => s.replace(/'/g, '').trim());
     });
 
-    // 加载初始数据
     const loadGameData = async () => {
       categories.value = await getHerbCategories(route.params.lang);
       if (categories.value.length > 0) {
@@ -197,10 +195,9 @@ export default {
     };
 
     const togglePrescriptionHerb = (id) => {
-      if (selectedPrescriptionHerbs.value.includes(id)) {
-        selectedPrescriptionHerbs.value = selectedPrescriptionHerbs.value.filter(
-            herbId => herbId !== id
-        );
+      const idx = selectedPrescriptionHerbs.value.indexOf(id);
+      if (idx > -1) {
+        selectedPrescriptionHerbs.value.splice(idx, 1);
       } else {
         selectedPrescriptionHerbs.value.push(id);
       }
@@ -208,11 +205,11 @@ export default {
 
     const submitPrescriptionGame = async () => {
       if (!selectedPrescriptionId.value) {
-        alert("请先选择一个药方");
+        alert(t('game.alertSelectPrescription'));
         return;
       }
       if (selectedPrescriptionHerbs.value.length === 0) {
-        alert("请选择至少一种药材");
+        alert(t('game.alertSelectHerb'));
         return;
       }
       const result = await checkHerbSelection(
@@ -223,7 +220,6 @@ export default {
       if (result.error) {
         prescriptionGameResult.value = { error: result.error };
       } else {
-        // 直接保留原始字段
         prescriptionGameResult.value = {
           extra: result.extra || [],
           lack: result.lack || [],
@@ -254,6 +250,7 @@ export default {
     );
 
     return {
+      t,
       prescriptions,
       selectedPrescriptionId,
       selectPrescription,
@@ -276,6 +273,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 .prescription-game {

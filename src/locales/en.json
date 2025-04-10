@@ -81,7 +81,15 @@
     "selectedHerbs": "Selected Herbs：",
     "made": "You made these prescriptions：",
     "guess": "Guess you want to make these prescriptions：",
-    "none": "none"
+    "none": "none",
+    "close": "Close",
+    "alertSelectPrescription": "Please select a prescription first",
+    "alertSelectHerb": "Please select at least one herb",
+    "extraHerbs": "Extra herbs:",
+    "lackHerbs": "Missing herbs:",
+    "matchFailure": "Match failed",
+    "matchSuccess": "Match succeeded",
+    "cauldronAlt": "Cauldron"
   },
   "quiz": {
     "title": "Quiz",
@@ -112,7 +120,13 @@
     "confirmPassword": "Confirm Password",
     "passwordMismatch": "Passwords do not match",
     "noAccount": "Don't have an account?",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "registerSuccess": "Registration successful, please log in!",
+    "registerFail": "Registration failed",
+    "loginFail": "Login failed",
+    "fetchProfileFail": "Failed to fetch profile",
+    "fetchUserInfoFail": "Failed to fetch user details",
+    "updateUserInfoFail": "Failed to update user information"
   },
   "personal": {
     "welcome": "Welcome to the profile page",

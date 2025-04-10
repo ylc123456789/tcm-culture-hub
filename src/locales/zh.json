@@ -81,7 +81,15 @@
     "selectedHerbs": "已选择的药材：",
     "made": "你做出了这个药方：",
     "guess": "猜你想做这些药方：",
-    "none": "无"
+    "none": "无",
+    "close": "关闭",
+    "alertSelectPrescription": "请先选择一个药方",
+    "alertSelectHerb": "请选择至少一种药材",
+    "extraHerbs": "多余的药材：",
+    "lackHerbs": "缺少的药材：",
+    "matchFailure": "匹配失败",
+    "matchSuccess": "匹配成功",
+    "cauldronAlt": "药炉"
   },
   "quiz": {
     "title": "小测",
@@ -112,7 +120,13 @@
     "confirmPassword": "确认密码",
     "passwordMismatch": "两次输入的密码不一致",
     "noAccount": "没有账号？",
-    "haveAccount": "已有账号？"
+    "haveAccount": "已有账号？",
+    "registerSuccess": "注册成功，请登录！",
+    "registerFail": "注册失败",
+    "loginFail": "登录失败",
+    "fetchProfileFail": "获取用户信息失败",
+    "fetchUserInfoFail": "获取用户详细信息失败",
+    "updateUserInfoFail": "更新用户信息失败"
   },
   "personal": {
     "welcome": "欢迎来到个人中心",
