@@ -1,7 +1,7 @@
 <template>
   <header>
     <div class="navbar">
-      <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="100" height="100" />
+      <img alt="Vue logo" class="logo" src="/huaxiaLogo.png" width="100" height="100" />
       <h1>{{ $t('title') }}</h1>
       <nav>
         <button @click="navigateTo('Home')">{{ $t('nav.home') }}</button>
@@ -122,4 +122,3 @@ button:hover {
   background-color: #ddd;
 }
 </style>
-
