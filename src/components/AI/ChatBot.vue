@@ -57,7 +57,7 @@ const isChatOpen = ref(false);
 const showWelcomeMessage = ref(false); // 控制欢迎消息的显示
 
 // 默认语言，可以根据需求设置为 'zh' 或 'en'
-const lang = ref('zh');
+const lang = ref();
 
 // 发送消息处理
 const handleSend = async () => {
@@ -67,7 +67,7 @@ const handleSend = async () => {
   messages.value.push({ type: 'user', content: inputMessage });
   userInput.value = '';
 
-  messages.value.push({ type: 'loading', content: '正在加载...' });
+  messages.value.push({ type: 'loading', content: lang.value === 'zh' ? '正在加载...' : 'Loading...' });
   const loadingIndex = messages.value.length - 1;
 
   try {
@@ -77,7 +77,7 @@ const handleSend = async () => {
     }
   } catch (error) {
     console.error('发送消息失败：', error);
-    messages.value[loadingIndex] = { type: 'ai', content: '回复失败，请重试' };
+    messages.value[loadingIndex] = { type: 'ai', content: lang.value === 'zh' ? '回复失败，请重试' : 'Failed to respond, please try again' };
   }
 };
 
