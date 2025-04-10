@@ -41,7 +41,8 @@
     "cancel": "Cancel",
     "addNew": "Add new herb",
     "delete": "Delete",
-    "confirmDelete": "Confirm Delete"
+    "confirmDelete": "Confirm Delete",
+    "editInfo" : "Edit Info"
   },
   "loading": "Loading...",
   "herb": {
