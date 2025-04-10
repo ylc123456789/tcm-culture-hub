@@ -49,15 +49,17 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { sendUserMessage } from '@/api/ai/chatApi.js';
+import {useRoute} from "vue-router";
 
 // 用户输入和消息存储
 const userInput = ref('');
 const messages = ref([]);
 const isChatOpen = ref(false);
 const showWelcomeMessage = ref(false); // 控制欢迎消息的显示
+const route = useRoute();
 
 // 默认语言，可以根据需求设置为 'zh' 或 'en'
-const lang = ref();
+const lang = route.params.lang;
 
 // 发送消息处理
 const handleSend = async () => {
@@ -71,7 +73,7 @@ const handleSend = async () => {
   const loadingIndex = messages.value.length - 1;
 
   try {
-    const response = await sendUserMessage(lang.value, inputMessage);
+    const response = await sendUserMessage(lang, inputMessage);
     if (response.data && response.data.message) {
       messages.value[loadingIndex] = { type: 'ai', content: response.data.message };
     }
