@@ -17,5 +17,16 @@ const API_BASE_URL = window.location.origin.includes('localhost')
  * @returns {Promise} axios 请求的 Promise
  */
 export const getHealthSuggestion = (params) => {
-    return axios.post(`${API_BASE_URL}/health-suggestion`, params);
+    // 假设登录时已经把 token 存到 localStorage
+    const token = localStorage.getItem('jwt_token');
+    return axios.post(
+        `${API_BASE_URL}/health-suggestion`,
+        params,
+        {
+            headers: {
+                // 后端使用 flask-jwt-extended 默认是 Bearer
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
 };
