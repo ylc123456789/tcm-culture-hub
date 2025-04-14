@@ -18,7 +18,7 @@ const API_BASE_URL = window.location.origin.includes('localhost')
  */
 export const getHealthSuggestion = (params) => {
     // 假设登录时已经把 token 存到 localStorage
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('jwt_token');
     return axios.post(
         `${API_BASE_URL}/health-suggestion`,
         params,
