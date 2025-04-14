@@ -3,7 +3,7 @@
     <!-- ====== 静态封面区域 ====== -->
     <section class="hero-container">
       <img
-          src="/hero-static.jpg"
+          src="/hero-static.png"
           alt="静态封面"
           class="hero-image"
       />
