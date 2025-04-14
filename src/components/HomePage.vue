@@ -12,6 +12,97 @@
         <p class="hero-subtitle">{{ $t('homePage.tagLine') }}</p>
       </div>
     </section>
+    <!-- Phantom-style cards -->
+    <section class="tiles">
+      <article class="style1">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Magna</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+      <article class="style2">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Lorem</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+      <article class="style3">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Feugiat</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+      <article class="style4">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Tempus</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+      <article class="style5">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Aliquam</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+      <article class="style6">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Veroeros</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+      <article class="style2">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Ipsum</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+      <article class="style3">
+        <span class="image">
+          <img src="/BianQue.jpg" alt="" />
+        </span>
+        <a href="generic.html">
+          <h2>Dolor</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </a>
+      </article>
+    </section>
     <!-- 轮播图片区域 -->
     <div class="image-container" v-if="bannerImages.length">
       <img
@@ -69,7 +160,7 @@
         <PrescriptionRankingList />
       </div>
     </div>
-    <chat-bot />
+
   </div>
 </template>
 
@@ -159,6 +250,8 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+@import '@/assets/css/tile.css';
+
 .container {
   display: flex;
   flex-direction: column;
@@ -171,15 +264,32 @@ onUnmounted(() => {
 .hero-container {
   position: relative;
   width: 100%;
-  height: 100vh;           /* 占满整个视口 */
-  overflow: hidden;
+  /* height: 100vh;           占满整个视口 */
+  /* overflow: hidden; */
+  min-height: 100vh;
 }
 .hero-image {
   width: 100%;
-  height: 100%;
+  height: auto;
   object-fit: cover;
+  margin-top: -15vh;      /* 向上移动 20% 视口高度，可根据需求调整 */
   /* 简单的放大并淡入动画 */
   animation: heroZoomFade 10s ease-out forwards;
+}
+
+.hero-container::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 150px; /* 根据需要调整高度 */
+  background: linear-gradient(
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,1) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
 }
 @keyframes heroZoomFade {
   0% {
@@ -322,6 +432,9 @@ ul {
 li {
   margin: 10px 0;
 }
+tiles{
+  padding:5%
+}
 
 @media (prefers-color-scheme: dark) {
   .container {
@@ -347,6 +460,12 @@ li {
 
   .herb-card:hover {
     box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
+  }
+  .hero-container::after {
+    background: linear-gradient(
+      rgba(18, 18, 18, 0) 0%,
+      rgba(18, 18, 18, 1) 100%
+    );
   }
 }
 </style>

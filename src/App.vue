@@ -112,6 +112,7 @@ main {
 
 .hamburger {
   background: none;
+  color:#aaaaaa;
   border: none;
   font-size: 64px;
   cursor: pointer;
@@ -142,6 +143,7 @@ main {
   background: none;
   border: none;
   font-size: 64px;
+  color:#aaaaaa;
   cursor: pointer;
   display: block;
   margin-left: auto;
