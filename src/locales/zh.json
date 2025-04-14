@@ -219,7 +219,8 @@
   },
   "homePage": {
     "usefulHerbs": "常用药材",
-    "classicPrescriptions": "经典方剂"
+    "classicPrescriptions": "经典方剂",
+    "welcome": "欢迎",
+    "tagLine": "这是一个中药网站"
   }
-
 }

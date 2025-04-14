@@ -1,5 +1,17 @@
 <template>
   <div class="container">
+    <!-- ====== 静态封面区域 ====== -->
+    <section class="hero-container">
+      <img
+          src="/hero-static.jpg"
+          alt="静态封面"
+          class="hero-image"
+      />
+      <div class="hero-overlay">
+        <h1 class="hero-title">{{ $t('homePage.welcome') }}</h1>
+        <p class="hero-subtitle">{{ $t('homePage.tagLine') }}</p>
+      </div>
+    </section>
     <!-- 轮播图片区域 -->
     <div class="image-container" v-if="bannerImages.length">
       <img
@@ -151,12 +163,71 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100vh;
+  /* 改为 min-height，允许内容超出时滚动 */
+  min-height: 100vh;
+}
+
+/* 2. 静态封面区域 */
+.hero-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;           /* 占满整个视口 */
+  overflow: hidden;
+}
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 简单的放大并淡入动画 */
+  animation: heroZoomFade 10s ease-out forwards;
+}
+@keyframes heroZoomFade {
+  0% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* 封面上的文字叠层 */
+.hero-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+.hero-title {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  animation: fadeInUp 1s ease-out forwards;
+}
+.hero-subtitle {
+  font-size: 1.5rem;
+  animation: fadeInUp 1.5s ease-out forwards;
+}
+@keyframes fadeInUp {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .image-container {
   width: 100%;
-  height: 40%;
+  /* 让图片区域占满整个视口高度 */
+  height: 100vh;
   overflow: hidden;
   position: relative;
 }
@@ -170,7 +241,8 @@ onUnmounted(() => {
 .content-container {
   display: flex;
   width: 100%;
-  height: 50%;
+  /* 改为 auto，让内容区根据实际高度展开 */
+  height: auto;
 }
 
 .left-container {

@@ -219,6 +219,8 @@
   },
   "homePage": {
     "usefulHerbs": "Useful Herbs",
-    "classicPrescriptions": "Classic Prescriptions"
+    "classicPrescriptions": "Classic Prescriptions",
+    "welcome": "Welcome",
+    "tagLine": "This is a TCM website"
   }
 }
