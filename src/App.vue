@@ -1,8 +1,6 @@
 <template>
   <header v-if="!isFullscreenPage">
-    <div class="navbar">
-      <img alt="Vue logo" class="logo" src="/huaxiaLogo.png" width="100" height="100" />
-      <h1>{{ $t('title') }}</h1>
+    <div>
       <button class="hamburger" @click="toggleSidebar">☰</button>
     </div>
   </header>
@@ -24,6 +22,9 @@
       <button @click="switchLanguage">{{ $t('switch_language') }}</button>
     </nav>
   </aside>
+  <transition name="overlay-fade">
+    <div class="overlay" v-if="isSidebarOpen" @click="toggleSidebar"></div>
+  </transition>
 
   <main>
     <router-view></router-view>
@@ -69,15 +70,9 @@ const switchLanguage = () => {
 
 <style scoped>
 header {
-  background-color: #d7efeb;
-  padding: 15px;
-  color: #000000;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 60px;
+  background-color: transparent;
+  padding: 0;
+  height: auto;
   position: fixed;
   top: 0;
   left: 0;
@@ -111,27 +106,28 @@ main {
   gap: 20px;
 }
 
-.logo {
+/* .logo {
   height: 50px;
-}
+} */
 
 .hamburger {
   background: none;
   border: none;
-  font-size: 24px;
+  font-size: 64px;
   cursor: pointer;
   position: absolute;
   top: 15px;
   right: 15px;
+  padding: 8px;
 }
 
 .sidebar {
   position: fixed;
   top: 0;
   right: 0;
-  width: 250px;
+  width: 25%;
   height: 100%;
-  background-color: #d7efeb;
+  background-color: #333;
   transform: translateX(100%);
   transition: transform 0.3s ease;
   z-index: 1001;
@@ -145,7 +141,7 @@ main {
 .close-btn {
   background: none;
   border: none;
-  font-size: 24px;
+  font-size: 64px;
   cursor: pointer;
   display: block;
   margin-left: auto;
@@ -158,17 +154,44 @@ main {
   margin-top: 20px;
 }
 
-button {
-  padding: 8px 15px;
-  background-color: white;
-  color: #4CAF50;
+.sidebar-nav button {
+  background: none;
   border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
+  color: white;
+  text-align: left;
+  padding: 10px 0;
+  font-size: 18px;
+  width: 100%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+}
+.sidebar-nav button:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
-button:hover {
-  background-color: #ddd;
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(4px);
+  background-color: rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  opacity: 1;
+}
+
+/* Overlay fade animation */
+.overlay-fade-enter-active,
+.overlay-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.overlay-fade-enter-from,
+.overlay-fade-leave-to {
+  opacity: 0;
+}
+.overlay-fade-enter-to,
+.overlay-fade-leave-from {
+  opacity: 1;
 }
 </style>
