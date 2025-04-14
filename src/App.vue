@@ -184,7 +184,7 @@ const switchLanguage = () => {
   border: none;
   padding: 4px;
   cursor: pointer;
-  color: #aaa;
+  color: #1c1c1c;
 }
 .sidebar-collapsed .icon-btn:hover {
   color: #fff;
@@ -262,18 +262,7 @@ const switchLanguage = () => {
   background-color: rgba(0, 0, 0, 0.3);
   z-index: 1000;
 }
-.overlay-fade-enter-active,
-.overlay-fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-.overlay-fade-enter-from,
-.overlay-fade-leave-to {
-  opacity: 0;
-}
-.overlay-fade-enter-to,
-.overlay-fade-leave-from {
-  opacity: 1;
-}
+
 
 /* 深色模式下的侧边栏适配 */
 @media (prefers-color-scheme: dark) {
@@ -336,6 +325,9 @@ header {
   header {
     background-color: #000;
     color: white;
+  }
+  .sidebar-collapsed .icon-btn {
+    color: #aaa;
   }
 }
 main {

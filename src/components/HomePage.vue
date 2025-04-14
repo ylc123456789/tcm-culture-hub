@@ -2,11 +2,10 @@
   <div class="container">
     <!-- ====== 静态封面区域 ====== -->
     <section class="hero-container">
-      <img
-          src="/hero-static.png"
-          alt="静态封面"
-          class="hero-image"
-      />
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset="/hero-static-light.jpg" />
+        <img src="/hero-static.png" alt="静态封面" class="hero-image" />
+      </picture>
       <div class="hero-overlay">
         <h1 class="hero-title">{{ $t('homePage.welcome') }}</h1>
         <p class="hero-subtitle">{{ $t('homePage.tagLine') }}</p>
@@ -16,91 +15,87 @@
     <section class="tiles">
       <article class="style1">
         <span class="image">
-          <img src="/BianQue.jpg" alt="" />
+          <img src="/herbWiki.jpeg" alt="" />
         </span>
-        <a href="generic.html">
-          <h2>Magna</h2>
+        <router-link
+          :to="{ name: 'HerbList', params: { lang: locale.value } }"
+          class="tile-link"
+        >
+          <h2>{{ $t('homePage.herbWiki')}}</h2>
           <div class="content">
             <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
           </div>
-        </a>
-      </article>
-      <article class="style2">
-        <span class="image">
-          <img src="/BianQue.jpg" alt="" />
-        </span>
-        <a href="generic.html">
-          <h2>Lorem</h2>
-          <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
-          </div>
-        </a>
+        </router-link>
       </article>
       <article class="style3">
         <span class="image">
-          <img src="/BianQue.jpg" alt="" />
+          <img src="/preWiki.jpg" alt="" />
         </span>
-        <a href="generic.html">
-          <h2>Feugiat</h2>
+        <router-link
+            :to="{ name: 'PrescriptionList', params: { lang: locale.value } }"
+            class="tile-link"
+        >
+          <h2>{{ $t('homePage.preWiki')}}</h2>
           <div class="content">
             <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
           </div>
-        </a>
-      </article>
-      <article class="style4">
-        <span class="image">
-          <img src="/BianQue.jpg" alt="" />
-        </span>
-        <a href="generic.html">
-          <h2>Tempus</h2>
-          <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
-          </div>
-        </a>
+        </router-link>
       </article>
       <article class="style5">
         <span class="image">
-          <img src="/BianQue.jpg" alt="" />
+          <img src="/quiz.jpg" alt="" />
         </span>
-        <a href="generic.html">
-          <h2>Aliquam</h2>
+        <router-link
+            :to="{ name: 'QuizPage', params: { lang: locale.value } }"
+            class="tile-link"
+        >
+          <h2>{{ $t('homePage.quiz')}}</h2>
           <div class="content">
             <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
           </div>
-        </a>
+        </router-link>
+      </article>
+      <article class="style2">
+        <span class="image">
+          <img src="/game.png" alt="" />
+        </span>
+        <router-link
+            :to="{ name: 'GamePage', params: { lang: locale.value } }"
+            class="tile-link"
+        >
+          <h2>{{ $t('homePage.game')}}</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </router-link>
+      </article>
+      <article class="style4">
+        <span class="image">
+          <img src="/story.webp" alt="" />
+        </span>
+        <router-link
+            :to="{ name: 'NewPage', params: { lang: locale.value } }"
+            class="tile-link"
+        >
+          <h2>{{ $t('homePage.story')}}</h2>
+          <div class="content">
+            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+          </div>
+        </router-link>
       </article>
       <article class="style6">
         <span class="image">
           <img src="/BianQue.jpg" alt="" />
         </span>
-        <a href="generic.html">
-          <h2>Veroeros</h2>
+        <router-link
+            :to="{ name: 'Home', params: { lang: locale.value } }"
+            class="tile-link"
+        >
+          <h2>{{ $t('homePage.contact')}}</h2>
           <div class="content">
             <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
           </div>
-        </a>
-      </article>
-      <article class="style2">
-        <span class="image">
-          <img src="/BianQue.jpg" alt="" />
-        </span>
-        <a href="generic.html">
-          <h2>Ipsum</h2>
-          <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
-          </div>
-        </a>
-      </article>
-      <article class="style3">
-        <span class="image">
-          <img src="/BianQue.jpg" alt="" />
-        </span>
-        <a href="generic.html">
-          <h2>Dolor</h2>
-          <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
-          </div>
-        </a>
+        </router-link>
       </article>
     </section>
     <!-- 轮播图片区域 -->
@@ -174,10 +169,11 @@ import ChatBot from "@/components/AI/ChatBot.vue";
 import { getPrescriptions } from "@/api/tcm/prewiki.js";
 import { getUsefulHerbs } from "@/api/tcm/herbwiki.js";
 import { useRoute, useRouter } from "vue-router";
+
 // 假设已有用于获取banner图片的接口方法
 import { getHomepageImages } from '@/api/admin/homeManagement.js';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
@@ -196,6 +192,10 @@ const fetchBannerImages = async () => {
   const images = await getHomepageImages(route.params.lang || 'zh');
   bannerImages.value = images;
 };
+
+const navigateTo = (pageName) => {
+  router.push({ name: pageName, params: { lang: locale.value } })
+}
 
 // 启动轮播（如果有多张图片，每隔3秒切换）
 const startBannerCarousel = () => {
@@ -264,9 +264,8 @@ onUnmounted(() => {
 .hero-container {
   position: relative;
   width: 100%;
-  /* height: 100vh;           占满整个视口 */
-  /* overflow: hidden; */
-  min-height: 100vh;
+  height: 100vh;     /* 固定视口高度 */
+  overflow: hidden;   /* 隐藏超出区域，限制 zoom 范围 */
 }
 .hero-image {
   width: 100%;

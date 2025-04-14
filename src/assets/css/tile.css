@@ -1,16 +1,16 @@
-/* === Tiles === */
 .tiles {
     display: flex;
     flex-wrap: wrap;
     position: relative;
-    margin: -2.5em 0 0 -2.5em;
-    padding:8%;
+    margin: -1em 0 0 -1em;
+    padding: 8%;
+    justify-content: center;
 }
 
 .tiles article {
     position: relative;
-    width: calc(33.33333% - 2.5em);
-    margin: 2.5em 0 0 2.5em;
+    width: calc(33.33333% - 5em);
+    margin: 1em 0 0 1em;
     transition: transform 0.5s ease, opacity 0.5s ease;
     padding: 2%;
 }
@@ -28,6 +28,8 @@
 .tiles article > .image img {
     display: block;
     width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* 半透明覆盖层（背景色）*/
@@ -44,16 +46,20 @@
 }
 
 /* 斜线装饰层 */
+/* 斜线装饰层：用纯 CSS 生成重复斜线 */
 .tiles article > .image:after {
     content: '';
-    display: block;
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg ...%3E%3C/svg%3E");
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
+    /* 45° 重复线条：1px 实线 + 5px 空白 */
+    background-image: repeating-linear-gradient(
+            45deg,
+            rgba(255,255,255,0.2) 0,
+            rgba(255,255,255,0.2) 1px,
+            transparent 1px,
+            transparent 6px
+    );
     opacity: 0.25;
     z-index: 2;
     transition: opacity 0.5s ease;
@@ -95,12 +101,12 @@
 }
 
 /* 不同 style 的背景色 */
-.tiles article.style1 > .image:before { background-color: #f2849e; }
-.tiles article.style2 > .image:before { background-color: #7ecaf6; }
-.tiles article.style3 > .image:before { background-color: #7bd0c1; }
-.tiles article.style4 > .image:before { background-color: #c75b9b; }
-.tiles article.style5 > .image:before { background-color: #ae85ca; }
-.tiles article.style6 > .image:before { background-color: #8499e7; }
+.tiles article.style1 > .image:before { background-color: #e7ab42; }
+.tiles article.style2 > .image:before { background-color: #e47f34; }
+.tiles article.style3 > .image:before { background-color: #85ced1; }
+.tiles article.style4 > .image:before { background-color: #174b50; }
+.tiles article.style5 > .image:before { background-color: #7e6a6a; }
+.tiles article.style6 > .image:before { background-color: #493737; }
 
 /* Hover 效果（非触屏设备） */
 body:not(.is-touch) .tiles article:hover > .image {
@@ -138,31 +144,30 @@ body.is-touch .tiles article .content {
 /* 响应式调整 */
 @media screen and (max-width: 1280px) {
     .tiles {
-        margin: -1.25em 0 0 -1.25em;
+        margin: -0.5em 0 0 -0.5em;
     }
     .tiles article {
-        width: calc(33.33333% - 1.25em);
-        margin: 1.25em 0 0 1.25em;
+        width: calc(33.33333% - 0.5em);
+        margin: 0.5em 0 0 0.5em;
     }
 }
 
 @media screen and (max-width: 980px) {
     .tiles {
-        margin: -2.5em 0 0 -2.5em;
+        margin: -1em 0 0 -1em;
     }
     .tiles article {
-        width: calc(50% - 2.5em);
-        margin: 2.5em 0 0 2.5em;
+        width: calc(50% - 1em);
+        margin: 1em 0 0 1em;
     }
 }
 
 @media screen and (max-width: 736px) {
     .tiles {
-        margin: -1.25em 0 0 -1.25em;
+        margin: -0.5em 0 0 -0.5em;
     }
     .tiles article {
-        width: calc(50% - 1.25em);
-        margin: 1.25em 0 0 1.25em;
+        margin: 0.5em 0 0 0.5em;
     }
     .tiles article:hover > .image {
         transform: none;
@@ -175,6 +180,16 @@ body.is-touch .tiles article .content {
     }
     .tiles article {
         width: 100%;
-        margin: 1.25em 0 0 0;
+        margin: 0.5em 0 0 0;
     }
+}
+
+/* 深色模式下不同 style 的背景色 */
+@media (prefers-color-scheme: dark) {
+    .tiles article.style1 > .image:before { background-color: #e7ab42; }
+    .tiles article.style2 > .image:before { background-color: #e47f34; }
+    .tiles article.style3 > .image:before { background-color: #85ced1; }
+    .tiles article.style4 > .image:before { background-color: #174b50; }
+    .tiles article.style5 > .image:before { background-color: #7e6a6a; }
+    .tiles article.style6 > .image:before { background-color: #493737; }
 }

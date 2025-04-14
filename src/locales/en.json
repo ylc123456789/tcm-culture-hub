@@ -222,6 +222,12 @@
     "usefulHerbs": "Useful Herbs",
     "classicPrescriptions": "Classic Prescriptions",
     "welcome": "Welcome",
-    "tagLine": "This is a TCM website"
+    "tagLine": "This is a TCM website",
+    "herbWiki": "Herb Encyclopedia",
+    "preWiki": "Prescription Encyclopedia",
+    "game": "Dispense Medicines Game",
+    "quiz": "Quiz",
+    "story": "Story Mode",
+    "contact": "About Us"
   }
 }

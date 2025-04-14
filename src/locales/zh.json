@@ -222,6 +222,12 @@
     "usefulHerbs": "常用药材",
     "classicPrescriptions": "经典方剂",
     "welcome": "欢迎",
-    "tagLine": "这是一个中药网站"
+    "tagLine": "这是一个中药网站",
+    "herbWiki": "药材百科",
+    "preWiki": "药方百科",
+    "game": "开药游戏",
+    "quiz": "小测",
+    "story": "故事模式",
+    "contact": "关于我们"
   }
 }
