@@ -1,5 +1,5 @@
 <template>
-  <header>
+  <header v-if="!isFullscreenPage">
     <div class="navbar">
       <img alt="Vue logo" class="logo" src="/huaxiaLogo.png" width="100" height="100" />
       <h1>{{ $t('title') }}</h1>
@@ -10,6 +10,8 @@
         <button @click="navigateTo('HerbList')">{{ $t('nav.herbs') }}</button>
         <button @click="navigateTo('GamePage')">{{ $t('nav.game') }}</button>
         <button @click="navigateTo('QuizPage')">{{ $t('nav.quiz') }}</button>
+        <button @click="navigateTo('NewHome')">新主页</button>
+
 
         <!-- 只有登陆后且为管理员时显示管理界面入口 -->
         <button v-if="authStore.token && authStore.user && authStore.user.role === 'admin'" @click="navigateTo('AdminPage')">{{ $t('nav.management') }}</button>
@@ -35,6 +37,10 @@
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useI18n } from 'vue-i18n'
+import { computed } from 'vue'
+
+const fullscreenPages = ['NewHome'] // 在这些页面中不显示 header
+const isFullscreenPage = computed(() => fullscreenPages.includes(route.name))
 
 const router = useRouter()
 const route = useRoute()
@@ -86,11 +92,15 @@ header {
 }
 
 main {
-  padding: 80px 20px;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .navbar {
