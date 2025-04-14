@@ -11,7 +11,8 @@
     "register": "Register",
     "personal": "Profile",
     "management": "Management",
-    "logout": "Logout"
+    "logout": "Logout",
+    "open": "open"
   },
   "switch_language": "Switch to Chinese",
   "prescriptions": {

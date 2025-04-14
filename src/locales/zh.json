@@ -11,7 +11,8 @@
     "register": "注册",
     "personal": "个人中心",
     "management": "管理页面",
-    "logout": "退出"
+    "logout": "退出",
+    "open": "展开"
   },
   "switch_language": "切换到英文",
   "prescriptions": {

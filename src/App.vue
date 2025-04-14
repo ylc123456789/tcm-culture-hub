@@ -6,19 +6,19 @@
   >
     <!-- 上半部分图标 -->
     <div class="icon-group">
-      <button class="icon-btn" @click="navigateTo('Home')" title="首页">
+      <button class="icon-btn" @click="navigateTo('Home')" :title="$t('nav.home')">
         <HomeIcon />
       </button>
-      <button class="icon-btn" @click="navigateTo('PrescriptionList')" title="处方列表">
+      <button class="icon-btn" @click="navigateTo('PrescriptionList')" :title="$t('nav.prescriptions')">
         <ClipboardDocumentListIcon />
       </button>
-      <button class="icon-btn" @click="navigateTo('HerbList')" title="草药列表">
+      <button class="icon-btn" @click="navigateTo('HerbList')" :title="$t('nav.herbs')">
         <SparklesIcon />
       </button>
-      <button class="icon-btn" @click="navigateTo('GamePage')" title="游戏">
+      <button class="icon-btn" @click="navigateTo('GamePage')" :title="$t('nav.game')">
         <PuzzlePieceIcon />
       </button>
-      <button class="icon-btn" @click="navigateTo('QuizPage')" title="测验">
+      <button class="icon-btn" @click="navigateTo('QuizPage')" :title="$t('nav.quiz')">
         <QuestionMarkCircleIcon />
       </button>
 
@@ -27,35 +27,35 @@
           v-if="authStore.token && authStore.user?.role === 'admin'"
           class="icon-btn"
           @click="navigateTo('AdminPage')"
-          title="管理"
+          :title="$t('nav.admin')"
       >
         <Cog6ToothIcon />
       </button>
 
       <!-- 登录/注册 -->
-      <button v-if="!authStore.user" class="icon-btn" @click="navigateTo('Login')" title="登录">
+      <button v-if="!authStore.user" class="icon-btn" @click="navigateTo('Login')" :title="$t('nav.login')">
         <KeyIcon />
       </button>
-      <button v-if="!authStore.user" class="icon-btn" @click="navigateTo('Register')" title="注册">
+      <button v-if="!authStore.user" class="icon-btn" @click="navigateTo('Register')" :title="$t('nav.register')">
         <PencilSquareIcon />
       </button>
 
       <!-- 个人中心/退出 -->
-      <button v-if="authStore.user" class="icon-btn" @click="navigateTo('PersonalPage')" title="个人中心">
+      <button v-if="authStore.user" class="icon-btn" @click="navigateTo('PersonalPage')" :title="$t('nav.personal')">
         <UserIcon />
       </button>
-      <button v-if="authStore.user" class="icon-btn" @click="handleLogout" title="退出登录">
+      <button v-if="authStore.user" class="icon-btn" @click="handleLogout" :title="$t('nav.logout')">
         <ArrowRightOnRectangleIcon />
       </button>
 
       <!-- 语言切换 -->
-      <button class="icon-btn" @click="switchLanguage" title="切换语言">
+      <button class="icon-btn" @click="switchLanguage" :title="$t('switch_language')">
         <GlobeAltIcon />
       </button>
     </div>
 
     <!-- 底部展开按钮 -->
-    <button class="hamburger" @click="toggleSidebar" title="打开菜单">
+    <button class="hamburger" @click="toggleSidebar" :title="$t('nav.open')">
       <Bars3Icon />
     </button>
   </aside>
@@ -150,11 +150,10 @@ const switchLanguage = () => {
   right: 0;
   height: 100%;
   width: 60px;
-  /* 左侧 40% 透明度，右侧 80% 不透明度，保证背景足够深色看得清 */
   background: linear-gradient(
       to right,
-      rgba(51, 51, 51, 0.0),
-      rgba(51, 51, 51, 0.6)
+      rgba(255, 255, 255, 0.0),  /* 左侧透明 */
+      rgba(255, 255, 255, 0.6)   /* 右侧不透明 */
   );
   display: flex;
   flex-direction: column;
@@ -197,7 +196,7 @@ const switchLanguage = () => {
   border: none;
   cursor: pointer;
   padding: 4px;
-  color: #fff;       /* 展开按钮始终白色 */
+  color: #fff; /* 展开按钮始终白色 */
 }
 .sidebar-collapsed .hamburger svg {
   width: 32px;
@@ -212,7 +211,7 @@ const switchLanguage = () => {
   right: 0;
   width: 25%;
   height: 100%;
-  background-color: #333;
+  background-color: #f4f4f4; /* 浅色模式背景色 */
   transform: translateX(100%);
   transition: transform 0.3s ease;
   z-index: 1001;
@@ -241,7 +240,7 @@ const switchLanguage = () => {
 .sidebar-nav button {
   background: none;
   border: none;
-  color: white;
+  color: #333; /* 浅色模式按钮文字颜色 */
   text-align: left;
   padding: 10px 0;
   font-size: 18px;
@@ -249,7 +248,7 @@ const switchLanguage = () => {
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 .sidebar-nav button:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.1); /* 浅色模式按钮悬停颜色 */
 }
 
 /* 遮罩层 */
@@ -274,6 +273,52 @@ const switchLanguage = () => {
 .overlay-fade-enter-to,
 .overlay-fade-leave-from {
   opacity: 1;
+}
+
+/* 深色模式下的侧边栏适配 */
+@media (prefers-color-scheme: dark) {
+  .sidebar-collapsed {
+    background: linear-gradient(
+        to right,
+        rgba(51, 51, 51, 0.0), /* 左侧透明 */
+        rgba(51, 51, 51, 0.6)  /* 右侧不透明 */
+    );
+  }
+
+  .sidebar {
+    background-color: #222; /* 深色模式下的侧边栏背景色 */
+  }
+
+  .sidebar-nav button {
+    color: #ddd; /* 深色模式下按钮文字颜色 */
+  }
+
+  .sidebar-nav button:hover {
+    background: rgba(255, 255, 255, 0.2); /* 深色模式下按钮悬停颜色 */
+  }
+}
+
+/* 浅色模式下的侧边栏适配 */
+@media (prefers-color-scheme: light) {
+  .sidebar-collapsed {
+    background: linear-gradient(
+        to right,
+        rgba(51, 51, 51, 0.0), /* 左侧透明 */
+        rgba(51, 51, 51, 0.6)  /* 右侧不透明 */
+    );
+  }
+
+  .sidebar {
+    background-color: #f4f4f4; /* 浅色模式下的侧边栏背景色 */
+  }
+
+  .sidebar-nav button {
+    color: #333; /* 浅色模式下按钮文字颜色 */
+  }
+
+  .sidebar-nav button:hover {
+    background: rgba(0, 0, 0, 0.1); /* 浅色模式下按钮悬停颜色 */
+  }
 }
 
 /* 其他全局布局（保持不变） */
