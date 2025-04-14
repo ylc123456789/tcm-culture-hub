@@ -3,30 +3,27 @@
     <div class="navbar">
       <img alt="Vue logo" class="logo" src="/huaxiaLogo.png" width="100" height="100" />
       <h1>{{ $t('title') }}</h1>
-      <nav>
-        <button @click="navigateTo('Home')">{{ $t('nav.home') }}</button>
-        <button @click="navigateTo('NewPage')">{{ $t('nav.newPage') }}</button>
-        <button @click="navigateTo('PrescriptionList')">{{ $t('nav.prescriptions') }}</button>
-        <button @click="navigateTo('HerbList')">{{ $t('nav.herbs') }}</button>
-        <button @click="navigateTo('GamePage')">{{ $t('nav.game') }}</button>
-        <button @click="navigateTo('QuizPage')">{{ $t('nav.quiz') }}</button>
-        <button @click="navigateTo('NewHome')">新主页</button>
-
-
-        <!-- 只有登陆后且为管理员时显示管理界面入口 -->
-        <button v-if="authStore.token && authStore.user && authStore.user.role === 'admin'" @click="navigateTo('AdminPage')">{{ $t('nav.management') }}</button>
-
-        <button v-if="!authStore.user" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
-        <button v-if="!authStore.user" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>
-
-        <button v-if="authStore.user" @click="navigateTo('PersonalPage')">{{ $t('nav.personal') }}</button>
-        <button v-if="authStore.user" @click="handleLogout">{{ $t('nav.logout') }}</button>
-
-        <!-- 语言切换 -->
-        <button @click="switchLanguage">{{ $t('switch_language') }}</button>
-      </nav>
+      <button class="hamburger" @click="toggleSidebar">☰</button>
     </div>
   </header>
+
+  <aside class="sidebar" :class="{ open: isSidebarOpen }">
+    <button class="close-btn" @click="toggleSidebar">×</button>
+    <nav class="sidebar-nav">
+      <button @click="navigateTo('Home')">{{ $t('nav.home') }}</button>
+      <button @click="navigateTo('NewPage')">{{ $t('nav.newPage') }}</button>
+      <button @click="navigateTo('PrescriptionList')">{{ $t('nav.prescriptions') }}</button>
+      <button @click="navigateTo('HerbList')">{{ $t('nav.herbs') }}</button>
+      <button @click="navigateTo('GamePage')">{{ $t('nav.game') }}</button>
+      <button @click="navigateTo('QuizPage')">{{ $t('nav.quiz') }}</button>
+      <button v-if="authStore.token && authStore.user && authStore.user.role === 'admin'" @click="navigateTo('AdminPage')">{{ $t('nav.management') }}</button>
+      <button v-if="!authStore.user" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
+      <button v-if="!authStore.user" @click="navigateTo('Register')">{{ $t('nav.register') }}</button>
+      <button v-if="authStore.user" @click="navigateTo('PersonalPage')">{{ $t('nav.personal') }}</button>
+      <button v-if="authStore.user" @click="handleLogout">{{ $t('nav.logout') }}</button>
+      <button @click="switchLanguage">{{ $t('switch_language') }}</button>
+    </nav>
+  </aside>
 
   <main>
     <router-view></router-view>
@@ -37,7 +34,7 @@
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useI18n } from 'vue-i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 const fullscreenPages = ['NewHome'] // 在这些页面中不显示 header
 const isFullscreenPage = computed(() => fullscreenPages.includes(route.name))
@@ -46,6 +43,11 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const { locale } = useI18n()
+
+const isSidebarOpen = ref(false)
+const toggleSidebar = () => {
+  isSidebarOpen.value = !isSidebarOpen.value
+}
 
 const navigateTo = (pageName) => {
   router.push({ name: pageName, params: { lang: locale.value } })
@@ -113,9 +115,47 @@ main {
   height: 50px;
 }
 
-nav {
+.hamburger {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 250px;
+  height: 100%;
+  background-color: #d7efeb;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  z-index: 1001;
+  padding: 20px;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  display: block;
+  margin-left: auto;
+}
+
+.sidebar-nav {
   display: flex;
+  flex-direction: column;
   gap: 10px;
+  margin-top: 20px;
 }
 
 button {

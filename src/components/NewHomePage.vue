@@ -73,8 +73,7 @@ const herbs = [
 </script>
 
 <style scoped>
-@import '@/assets/css/html5-main.css';
-@import '@/assets/css/html5-noscript.css';
+
 
 .before-enter {
   opacity: 0;
