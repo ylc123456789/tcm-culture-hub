@@ -1,11 +1,7 @@
 <template>
   <div>
     <!-- 中医形象按钮 -->
-    <div
-        class="chatbot-icon"
-        @mousedown="startDrag"
-        :style="{ top: position.top + 'px', left: position.left + 'px' }"
-    >
+    <div class="chatbot-icon">
       <img src="/master.png" alt="中医形象" />
     </div>
 
@@ -102,60 +98,22 @@ onMounted(() => {
     showWelcomeMessage.value = true; // 显示欢迎消息
   }
 });
-
-// 拖动功能
-const position = ref({ top: window.innerHeight - 170, left: window.innerWidth - 170 });
-
-let isDragging = false; // 用于标记是否正在拖动
-// 记录按下的时间
-let mouseDownTime = 0;
-const clickThreshold = 200; // 设定点击的时间阈值（单位：毫秒）
-
-// 开始拖动
-const startDrag = (event) => {
-  mouseDownTime = new Date().getTime(); // 记录鼠标按下的时间
-  isDragging = true;
-  const offsetX = event.clientX - position.value.left;
-  const offsetY = event.clientY - position.value.top;
-
-  const mouseMoveHandler = (moveEvent) => {
-    if (isDragging) {
-      position.value.left = moveEvent.clientX - offsetX;
-      position.value.top = moveEvent.clientY - offsetY;
-    }
-  };
-
-  const mouseUpHandler = () => {
-    isDragging = false;
-    document.removeEventListener('mousemove', mouseMoveHandler);
-    document.removeEventListener('mouseup', mouseUpHandler);
-
-    // 判断是拖动还是点击
-    const mouseUpTime = new Date().getTime();
-    if (mouseUpTime - mouseDownTime < clickThreshold) {
-      toggleChat(); // 如果是点击操作，打开/关闭对话框
-    }
-  };
-
-  document.addEventListener('mousemove', mouseMoveHandler);
-  document.addEventListener('mouseup', mouseUpHandler);
-};
 </script>
 
 <style scoped>
 .chatbot-icon {
   position: fixed;
-  bottom: 2vh;
-  right: 2vw;
+  left: 0;
+  bottom: 0;
   cursor: pointer;
   width: clamp(80px, 10vw, 150px); /* 小屏最小 80px，大屏最大 150px */
   height: clamp(80px, 10vw, 150px);
-  border-radius: 50%;
   overflow: hidden;
-  border: 2px solid #4CAF50;
   z-index: 999;
   user-select: none;
   transition: all 0.3s ease;
+  border: none;
+  border-radius: 0;
 }
 
 .chatbot-icon:hover{
@@ -168,6 +126,7 @@ const startDrag = (event) => {
   object-fit: cover;
   -webkit-user-drag: none; /* 禁止拖动图片 */
   user-select: none; /* 禁止选中图片 */
+  transform: scaleX(-1);
 }
 
 .welcome-message {
