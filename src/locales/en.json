@@ -228,6 +228,8 @@
     "game": "Dispense Medicines Game",
     "quiz": "Quiz",
     "story": "Story Mode",
-    "contact": "About Us"
+    "contact": "About Us",
+    "aboutUs": "Who we are?",
+    "aboutUsContent": "We are a dedicated team of Traditional Chinese Medicine enthusiasts and developers committed to providing an interactive, educational platform. Our mission is to make TCM knowledge accessible, engaging, and fun for learners worldwide.\n"
   }
 }

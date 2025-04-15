@@ -156,6 +156,20 @@
       </div>
     </div>
 
+    <!-- About Us Section -->
+    <section class="about-us">
+      <h2>{{ $t('homePage.aboutUs')}}</h2>
+      <div class="about-us-content">
+        <p>
+          {{ $t('homePage.aboutUsContent')}}
+        </p>
+      </div>
+      <div class="about-us-images">
+        <img src="/quiz.jpg" alt="Team member 1" />
+        <img src="/quiz.jpg" alt="Team member 2" />
+        <img src="/quiz.jpg" alt="Team member 3" />
+      </div>
+    </section>
   </div>
 </template>
 
@@ -448,6 +462,36 @@ tiles{
   padding:5%
 }
 
+/* About Us Section */
+.about-us {
+  padding: 60px 20px;
+  background-color: #f9f9f9;
+  text-align: center;
+  margin-top: 40px;
+}
+.about-us h2 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+}
+.about-us-content p {
+  max-width: 800px;
+  margin: 0 auto 40px;
+  line-height: 1.6;
+  color: #555;
+}
+.about-us-images {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.about-us-images img {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
 @media (prefers-color-scheme: dark) {
   .container {
     background-color: #121212;
@@ -478,6 +522,18 @@ tiles{
       rgba(18, 18, 18, 0) 0%,
       rgba(18, 18, 18, 1) 100%
     );
+  }
+  .about-us {
+    background-color: #1e1e1e;
+  }
+  .about-us-content p {
+    color: #ccc;
+  }
+  .about-us h2 {
+    color: #fff;
+  }
+  .about-us-images img {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
 }
 </style>

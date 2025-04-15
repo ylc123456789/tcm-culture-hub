@@ -196,7 +196,7 @@ const switchLanguage = () => {
   border: none;
   cursor: pointer;
   padding: 4px;
-  color: #fff; /* 展开按钮始终白色 */
+  color: #333;
 }
 .sidebar-collapsed .hamburger svg {
   width: 32px;
@@ -285,6 +285,16 @@ const switchLanguage = () => {
   .sidebar-nav button:hover {
     background: rgba(255, 255, 255, 0.2); /* 深色模式下按钮悬停颜色 */
   }
+
+  .sidebar-collapsed .hamburger {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #ddd;
+  }
+
+
 }
 
 /* 浅色模式下的侧边栏适配 */
