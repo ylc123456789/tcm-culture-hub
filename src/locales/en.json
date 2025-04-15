@@ -112,7 +112,8 @@
     "totalTime": "Total time",
     "seconds": "seconds",
     "answerCorrect": "Correct!",
-    "answerIncorrect": "Incorrect! The correct answer is: {correctAnswer}"
+    "answerIncorrect": "Incorrect! The correct answer is: {correctAnswer}",
+    "backToMenu": "Back to menu"
   },
   "auth": {
     "login": "Login",

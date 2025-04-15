@@ -1,32 +1,29 @@
 <template>
   <div class="quiz-page">
-    <h1>{{ $t('quiz.title') }}</h1>
-    <!-- 导航栏，供用户选择不同的 quiz 模式 -->
-    <div class="quiz-nav">
-      <button
-          :class="{ active: currentQuiz === 'imageHerb' }"
-          @click="switchQuiz('imageHerb')"
-      >
-        {{ $t('quiz.imageHerbQuiz') }}
-      </button>
-      <button
-          :class="{ active: currentQuiz === 'prescription' }"
-          @click="switchQuiz('prescription')"
-      >
-        {{ $t('quiz.prescriptionQuiz') }}
-      </button>
+    <!-- 菜单状态：左右分栏布局 -->
+    <div v-if="!quizActive" class="quiz-menu">
+      <div class="quiz-column left">
+        <h2>{{ $t('quiz.imageHerbQuiz') }}</h2>
+        <RankingList />
+        <button @click="startQuiz('imageHerb')">{{ $t('quiz.startQuiz') }}</button>
+      </div>
+      <div class="quiz-column right">
+        <h2>{{ $t('quiz.prescriptionQuiz') }}</h2>
+        <PrescriptionRankingList />
+        <button @click="startQuiz('prescription')">{{ $t('quiz.startQuiz') }}</button>
+      </div>
     </div>
-    <!-- 根据当前模式加载对应的组件 -->
-    <ImageHerbQuiz v-if="currentQuiz === 'imageHerb'" :key="route.params.lang" />
-    <PrescriptionQuiz v-if="currentQuiz === 'prescription'" :key="route.params.lang" />
-  </div>
-  <!-- 显示药材排名 -->
-  <RankingList />
-  <a> </a>
-  <!-- 显示药方排名 -->
-  <PrescriptionRankingList />
 
-  <ChatBot />
+    <!-- 开始 quiz 后显示对应组件，并监听返回事件 -->
+    <div v-else>
+      <component :is="activeQuizComponent"
+                 :key="route.params.lang"
+                 @back="handleBack" />
+    </div>
+
+    <!-- 全局聊天机器人 -->
+    <ChatBot />
+  </div>
 </template>
 
 <script>
@@ -40,44 +37,76 @@ import RankingList from "@/components/ranking/RankingList.vue";
 
 export default {
   name: 'QuizPage',
-  components: {RankingList, PrescriptionRankingList, ChatBot, ImageHerbQuiz, PrescriptionQuiz },
+  components: {
+    RankingList,
+    PrescriptionRankingList,
+    ChatBot,
+    ImageHerbQuiz,
+    PrescriptionQuiz
+  },
   setup() {
     const route = useRoute();
-    const currentQuiz = ref('imageHerb');
+    // 是否已经开始进入 quiz 的状态
+    const quizActive = ref(false);
+    // 当前加载的 quiz 组件
+    const activeQuizComponent = ref(null);
 
-    const switchQuiz = (quizType) => {
-      currentQuiz.value = quizType;
+    // 根据选择启动对应的 quiz
+    const startQuiz = (quizType) => {
+      if (quizType === 'imageHerb') {
+        activeQuizComponent.value = ImageHerbQuiz;
+      } else if (quizType === 'prescription') {
+        activeQuizComponent.value = PrescriptionQuiz;
+      }
+      quizActive.value = true;
     };
 
-    return { route, currentQuiz, switchQuiz };
+    // 处理从子组件发来的返回事件
+    const handleBack = () => {
+      quizActive.value = false;
+      activeQuizComponent.value = null;
+    };
+
+    return { route, quizActive, activeQuizComponent, startQuiz, handleBack };
   }
 };
 </script>
 
 <style scoped>
 .quiz-page {
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
 }
 
-.quiz-nav {
+/* 菜单页面左右分栏布局 */
+.quiz-menu {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   gap: 20px;
+}
+
+.quiz-column {
+  flex: 1;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 20px;
+  text-align: center;
+}
+
+.quiz-column h2 {
   margin-bottom: 20px;
 }
 
-.quiz-nav button {
-  padding: 8px 15px;
-  background-color: white;
-  border: 1px solid #4CAF50;
+.quiz-column button {
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  border: none;
   border-radius: 5px;
+  color: white;
   cursor: pointer;
 }
 
-.quiz-nav button.active {
-  background-color: #4CAF50;
-  color: white;
-}
+/* 若有需要，为整体页面中各组件预留区域样式 */
 </style>
+

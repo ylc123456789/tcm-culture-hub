@@ -1,5 +1,7 @@
 <template>
   <div class="image-herb-quiz">
+    <!-- 添加一个返回按钮 -->
+    <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
     <!-- 未开始状态 -->
     <div v-if="quizState === 'notStarted'" class="start-screen">
       <button @click="startQuiz">{{ $t('quiz.startQuiz') }}</button>
@@ -77,6 +79,14 @@ const imageLoading = ref(true); // 新增：图片加载状态
 // 新增：记录开始时间和总耗时（单位：秒）
 const quizStartTime = ref(0);
 const totalTime = ref(0);
+
+// 定义返回事件，父组件将会监听 'back' 事件
+const emit = defineEmits(['back']);
+
+const goBack = () => {
+  // 通知父组件返回菜单
+  emit('back');
+};
 
 const startQuiz = async () => {
   // 记录测试开始时间
