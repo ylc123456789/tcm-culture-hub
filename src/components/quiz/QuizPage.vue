@@ -20,6 +20,12 @@
     <ImageHerbQuiz v-if="currentQuiz === 'imageHerb'" :key="route.params.lang" />
     <PrescriptionQuiz v-if="currentQuiz === 'prescription'" :key="route.params.lang" />
   </div>
+  <!-- 显示药材排名 -->
+  <RankingList />
+  <a> </a>
+  <!-- 显示药方排名 -->
+  <PrescriptionRankingList />
+
   <ChatBot />
 </template>
 
@@ -29,10 +35,12 @@ import { useRoute } from 'vue-router';
 import ImageHerbQuiz from './ImageHerbQuiz.vue';
 import PrescriptionQuiz from './PrescriptionQuiz.vue';
 import ChatBot from "@/components/AI/ChatBot.vue";
+import PrescriptionRankingList from "@/components/ranking/PrescriptionRankingList.vue";
+import RankingList from "@/components/ranking/RankingList.vue";
 
 export default {
   name: 'QuizPage',
-  components: {ChatBot, ImageHerbQuiz, PrescriptionQuiz },
+  components: {RankingList, PrescriptionRankingList, ChatBot, ImageHerbQuiz, PrescriptionQuiz },
   setup() {
     const route = useRoute();
     const currentQuiz = ref('imageHerb');

@@ -87,18 +87,15 @@
         <span class="image">
           <img src="/BianQue.jpg" alt="" />
         </span>
-        <router-link
-            :to="{ name: 'Home', params: { lang: locale.value } }"
-            class="tile-link"
-        >
+        <a href="#" @click.prevent="scrollToAboutUs" class="tile-link">
           <h2>{{ $t('homePage.contact')}}</h2>
           <div class="content">
             <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
           </div>
-        </router-link>
+        </a>
       </article>
     </section>
-    <!-- 轮播图片区域 -->
+    <!-- 轮播图片区域
     <div class="image-container" v-if="bannerImages.length">
       <img
           :src="bannerImages[currentBannerIndex].imageUrl"
@@ -109,7 +106,7 @@
     <div class="image-container" v-else>
       <p>{{ t('banner.noImage') }}</p>
     </div>
-
+-->
     <div class="content-container">
       <div class="left-container">
         <!-- 显示常见药材 -->
@@ -157,7 +154,7 @@
     </div>
 
     <!-- About Us Section -->
-    <section class="about-us">
+    <section id="about-us" class="about-us">
       <h2>{{ $t('homePage.aboutUs')}}</h2>
       <div class="about-us-content">
         <p>
@@ -240,6 +237,11 @@ const viewPrescriptionDetail = (id) => {
 
 const viewHerbDetail = (id) => {
   router.push(`/${route.params.lang}/herbs/${id}`);
+};
+
+const scrollToAboutUs = () => {
+  const el = document.getElementById('about-us');
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
 };
 
 watch(() => route.params.lang, async () => {

@@ -6,7 +6,7 @@
         @mousedown="startDrag"
         :style="{ top: position.top + 'px', left: position.left + 'px' }"
     >
-      <img src="/BianQue.jpg" alt="中医形象" />
+      <img src="/master.png" alt="中医形象" />
     </div>
 
     <!-- 初始弹出的欢迎消息 -->
