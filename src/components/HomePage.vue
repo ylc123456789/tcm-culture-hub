@@ -251,6 +251,8 @@ onUnmounted(() => {
 
 <style scoped>
 @import '@/assets/css/tile.css';
+/* 1. 引入 Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400&display=swap');
 
 .container {
   display: flex;
@@ -303,23 +305,34 @@ onUnmounted(() => {
     opacity: 1;
   }
 }
-/* 封面上的文字叠层 */
+/* 3. 文字叠层：居中并加阴影 */
 .hero-overlay {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
-  color: white;
+  color: #fff;
   text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  padding: 0 1rem; /* 小留白，防止超出 */
 }
+
+/* 4. 标题：更大、更显眼的 Montserrat 粗体 */
 .hero-title {
-  font-size: 3rem;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 4rem;       /* 原来 3rem -> 4rem */
+  font-weight: 700;
   margin-bottom: 0.5rem;
+  line-height: 1.1;
   animation: fadeInUp 1s ease-out forwards;
 }
+
+/* 5. 副标题：舒适的 Open Sans 正文字体 */
 .hero-subtitle {
-  font-size: 1.5rem;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 2rem;       /* 原来 1.5rem -> 2rem */
+  font-weight: 400;
+  line-height: 1.3;
   animation: fadeInUp 1.5s ease-out forwards;
 }
 @keyframes fadeInUp {
