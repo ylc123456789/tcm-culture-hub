@@ -44,10 +44,13 @@
             :class="{ selected: selectedHerbs.some(h => h.id === herb.id) }"
             @click="toggleHerb(herb.id)"
         >
+          <div v-if="!imageLoaded[herb.id]" class="custom-spinner"></div>
           <img
               :src="herb.image"
               :alt="$t('herbs.herbImageAlt')"
               class="herb-image"
+              @load="imageLoaded[herb.id] = true"
+              v-show="imageLoaded[herb.id]"
           />
           <span>{{ herb.name }}</span>
         </button>
@@ -148,6 +151,8 @@ import {
   getHerbsByClassification
 } from '@/api/tcm/herbwiki.js';
 import { getFuzzyPrescription } from '@/api/tcm/gameApi.js';
+
+const imageLoaded = ref({});
 
 // 动态生成药材的样式，避免重叠并按顺序排列
 const getHerbStyle = (index) => {
@@ -270,6 +275,13 @@ export default {
       } else {
         await loadClassificationData();
       }
+      // ✅ 语言变化后，更新 selectedHerbs 的名称
+      if (selectedHerbs.value.length > 0) {
+        const selectedIds = selectedHerbs.value.map(h => h.id);
+        selectedHerbs.value = selectedIds
+            .map(id => herbs.value.find(h => h.id === id))
+            .filter(Boolean); // 去掉 null 的情况
+      }
       if (herbGameResult.value && selectedHerbs.value.length > 0) {
         await submitHerbGame();
       }
@@ -294,7 +306,8 @@ export default {
       isShaking,
       showSmoke,
       showFlash,
-      showResultModal
+      showResultModal,
+      imageLoaded
     };
   }
 };
@@ -302,6 +315,7 @@ export default {
 
 
 <style scoped>
+@import "../../assets/css/component.css";
 .herb-game {
   height: 90%;
   display: flex;

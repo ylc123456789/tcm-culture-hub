@@ -33,3 +33,9 @@ a,
   }
 
 }
+
+@media (prefers-color-scheme: dark){
+  main{
+    background-color: #121212;
+  }
+}

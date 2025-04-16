@@ -116,67 +116,69 @@
       </div>
     </div>
 
-    <div class="content-container">
-      <div class="left-container">
-        <!-- 显示常见药材 -->
-        <div class="herb-list">
-          <h3>{{ $t('homePage.usefulHerbs') }}</h3>
-          <div class="herb-items-container">
-            <div
-                v-for="herb in herbs"
-                :key="herb.id"
-                @click="viewHerbDetail(herb.id)"
-                class="herb-card"
-            >
-              <img :src="herb.image" alt="药材图片" class="herb-image" />
-              {{ herb.name }}
-            </div>
-          </div>
-        </div>
+<!--    <div class="content-container">-->
+<!--      <div class="left-container">-->
+<!--        &lt;!&ndash; 显示常见药材 &ndash;&gt;-->
+<!--        <div class="herb-list">-->
+<!--          <h3>{{ $t('homePage.usefulHerbs') }}</h3>-->
+<!--          <div class="herb-items-container">-->
+<!--            <div-->
+<!--                v-for="herb in herbs"-->
+<!--                :key="herb.id"-->
+<!--                @click="viewHerbDetail(herb.id)"-->
+<!--                class="herb-card"-->
+<!--            >-->
+<!--              <img :src="herb.image" alt="药材图片" class="herb-image" />-->
+<!--              {{ herb.name }}-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
 
-        <!-- 药方列表 -->
-        <div class="prescription-list">
-          <h3>{{ $t('homePage.classicPrescriptions') }}</h3>
-          <div class="prescription-items-container">
-            <div
-                v-for="prescription in prescriptions"
-                :key="prescription.id"
-                @click="viewPrescriptionDetail(prescription.id)"
-                class="prescription-item"
-            >
-              {{ prescription.name }}
-            </div>
-          </div>
-        </div>
-      </div>
+<!--        &lt;!&ndash; 药方列表 &ndash;&gt;-->
+<!--        <div class="prescription-list">-->
+<!--          <h3>{{ $t('homePage.classicPrescriptions') }}</h3>-->
+<!--          <div class="prescription-items-container">-->
+<!--            <div-->
+<!--                v-for="prescription in prescriptions"-->
+<!--                :key="prescription.id"-->
+<!--                @click="viewPrescriptionDetail(prescription.id)"-->
+<!--                class="prescription-item"-->
+<!--            >-->
+<!--              {{ prescription.name }}-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
 
-      <div class="right-container">
-        <!-- 显示养生信息 -->
-        <HealthSuggestion />
+<!--      <div class="right-container">-->
+<!--        &lt;!&ndash; 显示养生信息 &ndash;&gt;-->
+<!--        <HealthSuggestion />-->
 
-        <!-- 显示药材排名 -->
-        <RankingList />
+<!--        &lt;!&ndash; 显示药材排名 &ndash;&gt;-->
+<!--        <RankingList />-->
 
-        <!-- 显示药方排名 -->
-        <PrescriptionRankingList />
-      </div>
+<!--        &lt;!&ndash; 显示药方排名 &ndash;&gt;-->
+<!--        <PrescriptionRankingList />-->
+<!--      </div>-->
     </div>
 
-    <!-- About Us Section -->
-    <section id="about-us" class="about-us">
-      <h2>{{ $t('homePage.aboutUs')}}</h2>
-      <div class="about-us-content">
-        <p>
-          {{ $t('homePage.aboutUsContent')}}
-        </p>
-      </div>
-      <div class="about-us-images">
-        <img src="/quiz.jpg" alt="Team member 1" />
-        <img src="/quiz.jpg" alt="Team member 2" />
-        <img src="/quiz.jpg" alt="Team member 3" />
-      </div>
-    </section>
-  </div>
+
+  <!-- About Us Section -->
+  <section id="about-us" class="about-us">
+    <h2>{{ $t('homePage.aboutUs')}}</h2>
+    <div class="about-us-content">
+      <p>
+        {{ $t('homePage.aboutUsContent')}}
+      </p>
+    </div>
+    <div class="about-us-images">
+      <img src="/quiz.jpg" alt="Team member 1" />
+      <img src="/quiz.jpg" alt="Team member 2" />
+      <img src="/quiz.jpg" alt="Team member 3" />
+    </div>
+  </section>
+
+  <ChatBot></ChatBot>
 </template>
 
 <script setup>
@@ -519,6 +521,7 @@ tiles{
 
 /* About Us Section */
 .about-us {
+  width: 100%;
   padding: 60px 20px;
   background-color: #f9f9f9;
   text-align: center;

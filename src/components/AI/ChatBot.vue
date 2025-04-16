@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- 中医形象按钮 -->
-    <div class="chatbot-icon">
+    <div class="chatbot-icon" @click="toggleChat">
       <img src="/master.png" alt="中医形象" />
     </div>
 
@@ -132,7 +132,7 @@ onMounted(() => {
 .welcome-message {
   position: fixed;
   bottom: 20px;
-  right: 180px;
+  left: 150px;
   background-color: #4CAF50;
   color: white;
   padding: 15px 20px;
@@ -148,7 +148,7 @@ onMounted(() => {
   content: ''; /* 空内容 */
   position: absolute;
   top: 50%; /* 定位在消息框的垂直中部 */
-  right: -10px; /* 调整尖角位置，靠近右边缘 */
+  left: -10px; /* 调整尖角位置，靠近右边缘 */
   transform: translateY(-50%); /* 垂直居中 */
   width: 0;
   height: 0;
@@ -180,16 +180,20 @@ onMounted(() => {
 .chatbot-dialog {
   position: fixed;
   bottom: 20px;
-  right: 180px;
-  width: 350px;
+  left: 150px;
+  width: 330px;
   height: 400px;
   border: 1px solid #ccc;
   background-color: #fff;
+  border-radius: 12px;
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   display: flex;
   flex-direction: column;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
+
+
 
 .chat-container {
   flex: 1;
@@ -212,6 +216,7 @@ onMounted(() => {
   word-wrap: break-word; /* 强制换行 */
   max-width: 90%; /* 限制消息的最大宽度 */
   font-size: 14px;
+  color: #000; /* 白天 */
 }
 
 .chat-message.user {
@@ -238,6 +243,8 @@ onMounted(() => {
   padding: 10px;
   background-color: #f9f9f9;
   border-top: 1px solid #ccc;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 
 .chat-input input {
@@ -250,10 +257,32 @@ onMounted(() => {
 .chat-input button {
   margin-left: 5px;
   padding: 8px 12px;
-  background-color: #007bff;
+  background-color: #43953c;
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chatbot-dialog {
+    background-color: #1e1e1e;
+    border-color: #444;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+  }
+  .chat-message {
+    color: #fff;
+  }
+  .chat-message.user {
+    background-color: #2e7d32;
+  }
+  .chat-message.ai, .chat-message.loading {
+    background-color: #333;
+  }
+  .chat-input{
+    background-color: #1e1e1e;
+    border-color: #444;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+  }
 }
 </style>

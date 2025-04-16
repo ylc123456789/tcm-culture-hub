@@ -55,7 +55,14 @@
             @click="viewHerbDetail(herb.id)"
             class="herb-card"
         >
-          <img :src="herb.image" alt="药材图片" class="herb-image" />
+          <div v-if="!isImageLoaded[herb.id]" class="custom-spinner"></div>
+          <img
+            :src="herb.image"
+            alt="药材图片"
+            class="herb-image"
+            @load="isImageLoaded[herb.id] = true"
+            v-show="isImageLoaded[herb.id]"
+          />
           {{ herb.name }}
         </div>
       </div>
@@ -83,7 +90,6 @@ export default {
   setup() {
     const route = useRoute();
 
-
     // 用于存放分组数据（可能为分类或性味分类）
     const groups = ref([]);
     const selectedGroup = ref('');
@@ -97,6 +103,8 @@ export default {
 
     // 分组方式控制：false 为默认按 category，true 为按 classification
     const isClassificationMode = ref(false);
+
+    const isImageLoaded = ref({});
 
     // 加载分类数据（默认按 category）
     const loadCategories = async () => {
@@ -187,13 +195,15 @@ export default {
       searchPerformed,
       searchHerbs,
       route,
-      viewHerbDetail
+      viewHerbDetail,
+      isImageLoaded
     };
   }
 };
 </script>
 
 <style scoped>
+@import "../../assets/css/component.css";
 /* 设置 herb-list 占满整个页面 */
 .herb-list {
   position: fixed;

@@ -20,7 +20,8 @@
       </div>
     </div>
 
-    <img :src="herb.image" :alt="herb.name" class="herb-image" v-if="herb.image" />
+    <div v-if="!isImageLoaded" class="custom-spinner"></div>
+    <img :src="herb.image" :alt="herb.name" class="herb-image" v-if="herb.image" @load="isImageLoaded = true" v-show="isImageLoaded" />
 
     <p><strong>{{ $t('herb.category') }}：</strong> {{ herb.category || $t('herb.noData') }}</p>
     <p><strong>{{ $t('herb.origin') }}：</strong> {{ herb.origin || $t('herb.noData') }}</p>
@@ -67,6 +68,7 @@ export default {
   setup() {
     const herb = ref(null);
     const route = useRoute();
+    const isImageLoaded = ref(false);
 
     // 获取药材详情
     const loadHerbDetail = async () => {
@@ -96,12 +98,13 @@ export default {
       }
     };
 
-    return { herb, route, speakText, pinyinArray };
+    return { herb, route, speakText, pinyinArray, isImageLoaded };
   }
 };
 </script>
 
 <style scoped>
+@import "../../assets/css/component.css";
 /* 给整个页面添加背景渐变 */
 body {
   background: linear-gradient(to right, purple, lightyellow);
@@ -161,4 +164,6 @@ body {
   cursor: pointer;
   font-size: 1.2em;
 }
+
+
 </style>
