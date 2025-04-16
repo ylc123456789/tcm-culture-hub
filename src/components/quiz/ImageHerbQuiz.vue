@@ -1,57 +1,63 @@
 <template>
   <div class="image-herb-quiz">
-    <!-- 添加一个返回按钮 -->
+    <!-- 返回按钮保持原样，放在页面左上角 -->
     <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
-    <!-- 未开始状态 -->
-    <div v-if="quizState === 'notStarted'" class="start-screen">
-      <button @click="startQuiz">{{ $t('quiz.startQuiz') }}</button>
-    </div>
-    <!-- 答题进行中 -->
-    <div v-else-if="quizState === 'inProgress'" class="quiz-container">
-      <div class="question" v-if="currentDetail">
-        <!-- 图片加载区域 -->
-        <div class="image-wrapper">
-          <img
-              v-show="!imageLoading"
-              :src="currentDetail.imageUrl"
-              alt="Herb Image"
-              @load="imageLoading = false"
-          />
-          <div v-show="imageLoading" class="spinner">
-            <!-- 简单旋转动画，可以用 CSS 动画 -->
-            <div class="loader"></div>
+
+    <!-- 新增一个容器，用于居中主要内容 -->
+    <div class="quiz-main">
+      <!-- 未开始状态 -->
+      <div v-if="quizState === 'notStarted'" class="start-screen">
+        <button @click="startQuiz">{{ $t('quiz.startQuiz') }}</button>
+      </div>
+      <!-- 答题进行中 -->
+      <div v-else-if="quizState === 'inProgress'" class="quiz-container">
+        <div class="question" v-if="currentDetail">
+          <!-- 图片加载区域 -->
+          <div class="image-wrapper">
+            <img
+                v-show="!imageLoading"
+                :src="currentDetail.imageUrl"
+                alt="Herb Image"
+                @load="imageLoading = false"
+            />
+            <div v-show="imageLoading" class="spinner">
+              <!-- 简单旋转动画，可以用 CSS 动画 -->
+              <div class="loader"></div>
+            </div>
           </div>
+          <div class="options">
+            <button
+                v-for="option in currentDetail.options"
+                :key="option"
+                @click="handleAnswer(option)"
+            >
+              {{ option }}
+            </button>
+          </div>
+          <div class="feedback" v-if="feedback">{{ feedback }}</div>
         </div>
-        <div class="options">
-          <button
-              v-for="option in currentDetail.options"
-              :key="option"
-              @click="handleAnswer(option)"
-          >
-            {{ option }}
-          </button>
+        <div v-else>
+          {{ $t('quiz.loading') }}
         </div>
-        <div class="feedback" v-if="feedback">{{ feedback }}</div>
       </div>
-      <div v-else>
-        {{ $t('quiz.loading') }}
+      <!-- 答题完成后显示结果 -->
+      <div v-else-if="quizState === 'finished'" class="result-screen">
+        <h2>{{ $t('quiz.resultTitle') }}</h2>
+        <ul>
+          <li v-for="result in results" :key="result.id">
+            {{ $t('quiz.herbId') }}: {{ result.id }} -
+            {{ result.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
+          </li>
+        </ul>
+        <div class="time-info">
+          <!-- 显示总耗时（单位：秒） -->
+          {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
+        </div>
+        <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
       </div>
     </div>
-    <!-- 答题完成后显示结果 -->
-    <div v-else-if="quizState === 'finished'" class="result-screen">
-      <h2>{{ $t('quiz.resultTitle') }}</h2>
-      <ul>
-        <li v-for="result in results" :key="result.id">
-          {{ $t('quiz.herbId') }}: {{ result.id }} -
-          {{ result.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
-        </li>
-      </ul>
-      <div class="time-info">
-        <!-- 显示总耗时（单位：秒） -->
-        {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
-      </div>
-      <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
-    </div>
+
+    <!-- 全局聊天机器人保持不变 -->
     <ChatBot />
   </div>
 </template>
@@ -74,9 +80,9 @@ const currentIndex = ref(0);
 const currentDetail = ref(null);
 const results = ref([]);
 const feedback = ref('');
-const imageLoading = ref(true); // 新增：图片加载状态
+const imageLoading = ref(true); // 图片加载状态
 
-// 新增：记录开始时间和总耗时（单位：秒）
+// 记录开始时间和总耗时（单位：秒）
 const quizStartTime = ref(0);
 const totalTime = ref(0);
 
@@ -84,15 +90,11 @@ const totalTime = ref(0);
 const emit = defineEmits(['back']);
 
 const goBack = () => {
-  // 通知父组件返回菜单
   emit('back');
 };
 
 const startQuiz = async () => {
-  // 记录测试开始时间
   quizStartTime.value = Date.now();
-
-  // 根据当前语言获取药材 id 数组
   herbIds.value = await getHerbIds(route.params.lang);
   if (herbIds.value.length === 0) {
     alert(t('quiz.noData'));
@@ -106,37 +108,28 @@ const startQuiz = async () => {
 
 const loadNextQuestion = async () => {
   if (currentIndex.value >= herbIds.value.length) {
-    // 测试结束：计算总耗时（单位：秒，可调整为毫秒）
     totalTime.value = Math.floor((Date.now() - quizStartTime.value) / 1000);
     quizState.value = 'finished';
-    // 计算正确率
     const total = results.value.length;
     const correctCount = results.value.filter(result => result.correct).length;
     const accuracy = total ? (correctCount / total) * 100 : 0;
-    // 若用户未登录，则传空字符串作为 username
     const username = authStore.user ? authStore.user.username : "";
-    // 提交测试结果：正确率、总耗时和当前用户的 username
     const res = await submitQuizScore(accuracy, username, totalTime.value, route.params.lang);
     console.log('Quiz result submitted:', res);
     return;
   }
-  // 每次加载题目前将图片加载状态重置为 true
   imageLoading.value = true;
   const id = herbIds.value[currentIndex.value];
   currentDetail.value = await getHerbDetail(id, route.params.lang);
   feedback.value = '';
-  // 若获取详情失败，则直接标记错误并跳过该题
   if (!currentDetail.value) {
     results.value.push({ id: id, selected: '', correct: false });
     currentIndex.value++;
-    setTimeout(() => {
-      loadNextQuestion();
-    }, 2000);
+    setTimeout(() => { loadNextQuestion(); }, 2000);
   }
 };
 
 const handleAnswer = (selectedOption) => {
-  // 根据返回数据中的 name 判断答案是否正确
   const correct = selectedOption === currentDetail.value.name;
   results.value.push({
     id: herbIds.value[currentIndex.value],
@@ -146,7 +139,6 @@ const handleAnswer = (selectedOption) => {
   feedback.value = correct
       ? t('quiz.answerCorrect')
       : t('quiz.answerIncorrect', { correctAnswer: currentDetail.value.name });
-  // 2秒后加载下一题
   setTimeout(() => {
     currentIndex.value++;
     loadNextQuestion();
@@ -176,15 +168,39 @@ watch(
 
 <style scoped>
 .image-herb-quiz {
-  max-width: 600px;
-  margin: 0 auto;
-  text-align: center;
+  position: relative;
+  min-height: 100vh;
   padding: 20px;
+  /* 文本居中 */
+  text-align: center;
 }
 
+/* 返回按钮保持在左上角 */
+.back-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 8px 12px;
+  background-color: #4CAF50;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+}
+
+/* 新增 .quiz-main 居中主要内容 */
+.quiz-main {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+}
+
+/* 保持原有内容样式 */
 .start-screen,
 .result-screen {
-  margin-top: 100px;
+  margin-top: 20px;
 }
 
 .quiz-container .question img {
@@ -195,10 +211,10 @@ watch(
 /* 图片加载区域 */
 .image-wrapper {
   position: relative;
-  min-height: 200px; /* 根据需要设置一个合适的高度 */
+  min-height: 200px;
 }
 
-/* Spinner 样式 */
+/* Spinner 样式及动画 */
 .spinner {
   position: absolute;
   top: 0;
@@ -219,7 +235,6 @@ watch(
   animation: spin 1s linear infinite;
 }
 
-/* Spinner 动画 */
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }

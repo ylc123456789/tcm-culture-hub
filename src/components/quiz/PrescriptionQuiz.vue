@@ -1,91 +1,95 @@
 <template>
   <div class="prescription-quiz">
-    <!-- 添加一个返回按钮 -->
+    <!-- 固定在页面左上角的返回按钮 -->
     <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
-    <!-- 未开始状态 -->
-    <div v-if="quizState === 'notStarted'" class="start-screen">
-      <button @click="startQuiz">{{ $t('quiz.startQuiz') }}</button>
-    </div>
 
-    <!-- 答题进行中 -->
-    <div v-else-if="quizState === 'inProgress'" class="quiz-container">
-      <!-- 显示当前题目的药方名称，并显示题目 id 和难度 -->
-      <h2>
-        {{ $t('quiz.prescriptionTitle') }}: {{ currentQuestion.prescriptionName }}
-      </h2>
-      <div class="question-info">
-        {{ $t('quiz.questionId') }}: {{ currentQuestion.id }} &nbsp;
-        {{ $t('quiz.difficulty') }}: {{ currentQuestion.difficulty }}
+    <!-- 新增一个居中容器，将主要内容包裹其中 -->
+    <div class="quiz-main">
+      <!-- 未开始状态 -->
+      <div v-if="quizState === 'notStarted'" class="start-screen">
+        <button @click="startQuiz">{{ $t('quiz.startQuiz') }}</button>
       </div>
 
-      <!-- 药材选择区 -->
-      <div class="herb-selection">
-        <!-- 切换分类 / 性味模式按钮 -->
-        <button @click="toggleDisplayMode" class="toggle-mode-btn">
-          {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
-        </button>
-        <!-- 性味分类模式下 -->
-        <div v-if="isClassificationMode">
-          <div class="classifications">
-            <button
-                v-for="classf in classifications"
-                :key="classf"
-                @click="selectClassification(classf)"
-                :class="{ active: classf === selectedClassification }"
-            >
-              {{ classf }}
-            </button>
-          </div>
+      <!-- 答题进行中 -->
+      <div v-else-if="quizState === 'inProgress'" class="quiz-container">
+        <!-- 显示当前题目的药方名称，并显示题目 id 和难度 -->
+        <h2>
+          {{ $t('quiz.prescriptionTitle') }}: {{ currentQuestion.prescriptionName }}
+        </h2>
+        <div class="question-info">
+          {{ $t('quiz.questionId') }}: {{ currentQuestion.id }} &nbsp;
+          {{ $t('quiz.difficulty') }}: {{ currentQuestion.difficulty }}
         </div>
-        <!-- 分类模式下 -->
-        <div v-else>
-          <div class="categories">
-            <button
-                v-for="cat in categories"
-                :key="cat"
-                @click="selectCategory(cat)"
-                :class="{ active: cat === selectedCategory }"
-            >
-              {{ cat }}
-            </button>
-          </div>
-        </div>
-        <!-- 药材列表 -->
-        <div class="herb-list">
-          <button
-              v-for="herb in herbs"
-              :key="herb.id"
-              :class="{ selected: selectedHerbs.includes(herb.id) }"
-              @click="toggleHerb(herb.id)"
-          >
-            {{ herb.name }}
+
+        <!-- 药材选择区 -->
+        <div class="herb-selection">
+          <!-- 切换分类 / 性味模式按钮 -->
+          <button @click="toggleDisplayMode" class="toggle-mode-btn">
+            {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
           </button>
+          <!-- 性味分类模式下 -->
+          <div v-if="isClassificationMode">
+            <div class="classifications">
+              <button
+                  v-for="classf in classifications"
+                  :key="classf"
+                  @click="selectClassification(classf)"
+                  :class="{ active: classf === selectedClassification }"
+              >
+                {{ classf }}
+              </button>
+            </div>
+          </div>
+          <!-- 分类模式下 -->
+          <div v-else>
+            <div class="categories">
+              <button
+                  v-for="cat in categories"
+                  :key="cat"
+                  @click="selectCategory(cat)"
+                  :class="{ active: cat === selectedCategory }"
+              >
+                {{ cat }}
+              </button>
+            </div>
+          </div>
+          <!-- 药材列表 -->
+          <div class="herb-list">
+            <button
+                v-for="herb in herbs"
+                :key="herb.id"
+                :class="{ selected: selectedHerbs.includes(herb.id) }"
+                @click="toggleHerb(herb.id)"
+            >
+              {{ herb.name }}
+            </button>
+          </div>
+        </div>
+
+        <button @click="submitAnswer">{{ $t('quiz.submit') }}</button>
+
+        <!-- 显示本题反馈 -->
+        <div v-if="feedback" class="feedback">
+          {{ feedback }}
         </div>
       </div>
 
-      <button @click="submitAnswer">{{ $t('quiz.submit') }}</button>
-
-      <!-- 显示本题反馈 -->
-      <div v-if="feedback" class="feedback">
-        {{ feedback }}
+      <!-- 答题完成后显示结果 -->
+      <div v-else-if="quizState === 'finished'" class="result-screen">
+        <h2>{{ $t('quiz.resultTitle') }}</h2>
+        <ul>
+          <li v-for="(item, index) in results" :key="item.questionId">
+            {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }} "{{ item.prescriptionName }}" -
+            {{ item.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
+          </li>
+        </ul>
+        <p>{{ $t('quiz.accuracy') }}: {{ accuracy }}%</p>
+        <div class="time-info">
+          <!-- 显示总耗时（单位：秒） -->
+          {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
+        </div>
+        <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
       </div>
-    </div>
-
-    <!-- 答题完成后显示结果 -->
-    <div v-else-if="quizState === 'finished'" class="result-screen">
-      <h2>{{ $t('quiz.resultTitle') }}</h2>
-      <ul>
-        <li v-for="(item, index) in results" :key="item.questionId">
-          {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }} "{{ item.prescriptionName }}" -
-          {{ item.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
-        </li>
-      </ul>
-      <p>{{ $t('quiz.accuracy') }}: {{ accuracy }}%</p>
-      <div class="time-info">
-        <!-- 显示总耗时（单位：秒） -->
-        {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
-      </div>
-      <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
     </div>
   </div>
 </template>
@@ -329,18 +333,50 @@ const resetQuiz = () => {
 
 <style scoped>
 .prescription-quiz {
-  max-width: 800px;
-  margin: 0 auto;
+  position: relative;
+  min-height: 100vh;
   padding: 20px;
   text-align: center;
 }
+
+/* 固定在左上角的返回按钮 */
+.back-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 8px 12px;
+  background-color: #4CAF50;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+}
+
+/* 居中主要内容的容器 */
+.quiz-main {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+}
+
+/* 其余原有样式 */
 .start-screen,
 .result-screen {
-  margin-top: 100px;
+  margin-top: 20px;
 }
+
+.question-info {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #555;
+}
+
 .herb-selection {
   margin: 20px 0;
 }
+
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
@@ -349,6 +385,7 @@ const resetQuiz = () => {
   border-radius: 5px;
   cursor: pointer;
 }
+
 .categories,
 .classifications {
   display: flex;
@@ -357,6 +394,7 @@ const resetQuiz = () => {
   margin-bottom: 20px;
   justify-content: center;
 }
+
 .categories button,
 .classifications button {
   padding: 8px 15px;
@@ -365,11 +403,13 @@ const resetQuiz = () => {
   border-radius: 5px;
   cursor: pointer;
 }
+
 .categories button.active,
 .classifications button.active {
   background-color: #4CAF50;
   color: white;
 }
+
 .herb-list {
   display: flex;
   flex-wrap: wrap;
@@ -377,6 +417,7 @@ const resetQuiz = () => {
   margin-bottom: 20px;
   justify-content: center;
 }
+
 .herb-list button {
   padding: 8px 15px;
   background-color: white;
@@ -384,21 +425,20 @@ const resetQuiz = () => {
   border-radius: 5px;
   cursor: pointer;
 }
+
 .herb-list button.selected {
   background-color: #4CAF50;
   color: white;
 }
+
 .feedback {
   margin-top: 10px;
   font-weight: bold;
 }
-.question-info {
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #555;
-}
+
 .time-info {
   margin-top: 15px;
   font-size: 1.2em;
 }
 </style>
+
