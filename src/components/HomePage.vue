@@ -95,18 +95,27 @@
         </a>
       </article>
     </section>
-    <!-- 轮播图片区域
-    <div class="image-container" v-if="bannerImages.length">
-      <img
-          :src="bannerImages[currentBannerIndex].imageUrl"
-          alt="养生图片"
-          class="image"
-      />
+    <!-- 轮播图片区域-->
+    <div class="image-section">
+      <div class="text-block">
+        <h2>Lorem ipsum dolor adipiscing<br />amet dolor consequat</h2>
+        <hr />
+        <p>Adipiscing a commodo ante nunc accumsan et interdum mi ante adipiscing. A nunc lobortis non nisl amet vis sed volutpat aclacus nascetur ac non. Lorem curae et ante amet sapien sed tempus adipiscing id accumsan.</p>
+      </div>
+      <div class="image-container" v-if="bannerImages.length">
+        <button class="arrow-btn left" @click="prevBanner">&#10094;</button>
+        <button class="arrow-btn right" @click="nextBanner">&#10095;</button>
+        <img
+            :src="bannerImages[currentBannerIndex].imageUrl"
+            alt="养生图片"
+            class="image"
+        />
+      </div>
+      <div class="image-container" v-else>
+        <p>{{ t('banner.noImage') }}</p>
+      </div>
     </div>
-    <div class="image-container" v-else>
-      <p>{{ t('banner.noImage') }}</p>
-    </div>
--->
+
     <div class="content-container">
       <div class="left-container">
         <!-- 显示常见药材 -->
@@ -244,6 +253,15 @@ const scrollToAboutUs = () => {
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 };
 
+const prevBanner = () => {
+  currentBannerIndex.value = (currentBannerIndex.value - 1 + bannerImages.value.length) % bannerImages.value.length;
+};
+
+const nextBanner = () => {
+  currentBannerIndex.value = (currentBannerIndex.value + 1) % bannerImages.value.length;
+};
+
+
 watch(() => route.params.lang, async () => {
   await loadPrescriptions();
   await loadUsefulHerbs();
@@ -362,18 +380,53 @@ onUnmounted(() => {
   }
 }
 
+.image-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 60px;
+}
+
+.text-block {
+  flex: 1;
+  max-width: 500px;
+  text-align: left;
+  margin-left: 15%;
+}
+
+.text-block h2 {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.text-block p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #444;
+}
+
+.text-block hr {
+  margin: 1rem 0;
+  border: none;
+  border-top: 2px solid #ccc;
+  width: 50px;
+}
+
 .image-container {
-  width: 100%;
-  /* 让图片区域占满整个视口高度 */
-  height: 100vh;
+  width: 500px;
+  height: 300px;
+  margin: auto auto auto auto;
+  left: -60px;
   overflow: hidden;
   position: relative;
+  border-radius: 12px; /* 添加圆角效果 */
 }
 
 .image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
 }
 
 .content-container {
@@ -494,6 +547,31 @@ tiles{
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
+
+.arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(0,0,0,0.5);
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 24px;
+  z-index: 5;
+  border-radius: 4px;
+  user-select: none;
+}
+.arrow-btn.left {
+  left: 10px;
+}
+.arrow-btn.right {
+  right: 10px;
+}
+.arrow-btn:hover {
+  background-color: rgba(0,0,0,0.7);
+}
+
 @media (prefers-color-scheme: dark) {
   .container {
     background-color: #121212;
