@@ -15,7 +15,11 @@
     </div>
 
     <!-- 对话框 -->
-    <div v-if="isChatOpen" class="chatbot-dialog">
+    <div
+        v-if="hasOpenedOnce"
+        v-show="isChatOpen || dialogClass === 'fade-out'"
+        :class="['chatbot-dialog', dialogClass]"
+    >
       <div class="chat-container">
         <div class="chat-messages">
           <div
@@ -53,6 +57,7 @@ const messages = ref([]);
 const isChatOpen = ref(false);
 const showWelcomeMessage = ref(false); // 控制欢迎消息的显示
 const route = useRoute();
+const hasOpenedOnce = ref(false);
 
 // 默认语言，可以根据需求设置为 'zh' 或 'en'
 const lang = route.params.lang;
@@ -82,8 +87,9 @@ const handleSend = async () => {
 // 切换对话框显示
 const toggleChat = () => {
   isChatOpen.value = !isChatOpen.value;
-  showWelcomeMessage.value = false; // 隐藏欢迎消息，开始对话
-  localStorage.setItem('hasSeenWelcomeMessage', 'true'); // 记录用户已看过欢迎消息
+  if (isChatOpen.value) hasOpenedOnce.value = true;
+  showWelcomeMessage.value = false;
+  localStorage.setItem('hasSeenWelcomeMessage', 'true');
 };
 
 // 手动关闭欢迎消息
@@ -98,6 +104,9 @@ onMounted(() => {
     showWelcomeMessage.value = true; // 显示欢迎消息
   }
 });
+
+// 计算类绑定
+const dialogClass = computed(() => isChatOpen.value ? 'fade-in' : 'fade-out');
 </script>
 
 <style scoped>
@@ -178,6 +187,9 @@ onMounted(() => {
 }
 
 .chatbot-dialog {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: slideIn 0.3s ease forwards;
   position: fixed;
   bottom: 20px;
   left: 150px;
@@ -185,7 +197,9 @@ onMounted(() => {
   height: 400px;
   border: 1px solid #ccc;
   background-color: #fff;
-  border-radius: 12px;
+  border-bottom-right-radius: 12px;
+  border-top-right-radius: 12px;
+  border-top-left-radius: 12px;
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   display: flex;
@@ -193,7 +207,30 @@ onMounted(() => {
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
+@keyframes slideIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.fade-in {
+  animation: slideIn 0.3s ease forwards;
+}
+.fade-out {
+  animation: slideOut 0.3s ease forwards;
+}
 
 .chat-container {
   flex: 1;
@@ -243,8 +280,23 @@ onMounted(() => {
   padding: 10px;
   background-color: #f9f9f9;
   border-top: 1px solid #ccc;
-  border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
+  position: relative; /* 添加位置相对 */
+}
+
+.chat-input::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -10px;
+  width: 0;
+  height: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 0px solid transparent;
+  border-right: 10px solid #f9f9f9;
+  border-radius: 2px;
+  box-sizing: border-box;
+  filter: drop-shadow(-1px -1px 0 #ccc) drop-shadow(-1px 1px 0 #ccc);
 }
 
 .chat-input input {
@@ -279,10 +331,19 @@ onMounted(() => {
   .chat-message.ai, .chat-message.loading {
     background-color: #333;
   }
-  .chat-input{
+  .chat-input {
     background-color: #1e1e1e;
     border-color: #444;
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+  }
+  .chat-input input {
+    background-color: #2b2b2b;
+    color: #fff;
+    border-color: #555;
+  }
+  .chat-input::after {
+    border-right-color: #1e1e1e;
+    filter: drop-shadow(-1px -1px 0 #444) drop-shadow(-1px 1px 0 #444);
   }
 }
 </style>
