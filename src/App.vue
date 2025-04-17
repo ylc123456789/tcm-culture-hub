@@ -65,7 +65,7 @@
     <button class="close-btn" @click="toggleSidebar">×</button>
     <nav class="sidebar-nav">
       <button @click="navigateTo('Home')">{{ $t('nav.home') }}</button>
-      <button @click="navigateTo('NewPage')">{{ $t('nav.newPage') }}</button>
+      <button @click="navigateTo('Story')">{{ $t('nav.newPage') }}</button>
       <button @click="navigateTo('PrescriptionList')">{{ $t('nav.prescriptions') }}</button>
       <button @click="navigateTo('HerbList')">{{ $t('nav.herbs') }}</button>
       <button @click="navigateTo('GamePage')">{{ $t('nav.game') }}</button>

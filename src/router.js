@@ -19,6 +19,7 @@ import UserManagement from "@/components/admin/UserManagement.vue";
 // 新增首页图片管理页面
 import HomepageManagement from './components/admin/HomepageManagement.vue'
 import NewHomePage from "@/components/NewHomePage.vue";
+import storyMode from "@/components/story/storyMode.vue";
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -33,6 +34,7 @@ const routes = [
     { path: '/:lang/game', name: 'GamePage', component: GamePage },
     { path: '/:lang/quiz', name: 'QuizPage', component: QuizPage },
     { path: '/:lang/new-home', name: 'NewHome', component: NewHomePage },
+    { path: '/:lang/story', name: 'Story', component: storyMode },
 
     // 新增的管理页面路由，带有子路由
     {
