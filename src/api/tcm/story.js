@@ -21,6 +21,12 @@ export const fetchNextStoryData = async (storyId) => {
     } catch (error) {
         console.error('获取下一步剧情数据失败:', error);
         return []; // 如果失败，返回空数组
+    }
+};
+
+// 处理玩家选择后的剧情跳转
+export const handlePlayerChoice = async (currentStoryId, optionIndex) => {
+    try {
         const nextStoryData = await fetchNextStoryData(currentStoryId);
         const nextStoryId = nextStoryData[optionIndex]?.id; // 根据选项索引选择下一个剧情的 ID
         if (nextStoryId) {
