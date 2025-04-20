@@ -21,6 +21,10 @@
       <button class="icon-btn" @click="navigateTo('QuizPage')" :title="$t('nav.quiz')">
         <QuestionMarkCircleIcon />
       </button>
+      <!-- 新增“故事模式”图标 -->
+      <button class="icon-btn" @click="navigateTo('Story')" :title="$t('nav.newPage')">
+        <BookOpenIcon />
+      </button>
 
       <!-- 管理员专用 -->
       <button
@@ -110,7 +114,8 @@ import {
   UserIcon,
   ArrowRightOnRectangleIcon,
   GlobeAltIcon,
-  Bars3Icon
+  Bars3Icon,
+  BookOpenIcon    // ← 新增
 } from '@heroicons/vue/24/outline'
 
 const router = useRouter()
