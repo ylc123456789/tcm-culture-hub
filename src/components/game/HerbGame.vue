@@ -498,14 +498,22 @@ export default {
 .cauldron-btn {
   padding: 20px;
   border: none;
-  background: none;
+  background: transparent; /* 👈 彻底透明背景 */
   cursor: pointer;
   width: 50%;
   display: inline-block;
+  outline: none;
+  -webkit-tap-highlight-color: transparent; /* 👈 取消点击时手机上高亮灰色 */
+  background-color: transparent; /* 再保险一层，彻底清除背景色 */
+}
+
+.cauldron-btn:active {
+  transform: scale(0.95);
+  background: transparent; /* 👈 取消active状态背景色 */
 }
 
 .cauldron-btn:hover {
-  filter: brightness(0.8);
+  filter: brightness(0.99);
 }
 
 .cauldron-btn img {
@@ -580,7 +588,7 @@ export default {
 
 .cauldron-img-wrapper img {
   width: 100%;
-  display: block;
+  display: flex;
 }
 
 /* 改动的重点：让闪光只覆盖图片本身 */
@@ -672,6 +680,15 @@ export default {
   font-size: 14px;
   margin-bottom: 5px;
   color: #333;
+}
+
+.result-section a {
+  color: #4CAF50;
+  text-decoration: underline;
+}
+
+.result-section a:hover {
+  color: #388e3c;
 }
 
 @media (prefers-color-scheme: dark) {

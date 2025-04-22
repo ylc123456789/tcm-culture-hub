@@ -98,9 +98,9 @@
     <!-- 轮播图片区域-->
     <div class="image-section">
       <div class="text-block">
-        <h2>Lorem ipsum dolor adipiscing<br />amet dolor consequat</h2>
+        <h2>{{ $t('homePage.aboutTcmTitle')}}</h2>
         <hr />
-        <p>Adipiscing a commodo ante nunc accumsan et interdum mi ante adipiscing. A nunc lobortis non nisl amet vis sed volutpat aclacus nascetur ac non. Lorem curae et ante amet sapien sed tempus adipiscing id accumsan.</p>
+        <p>{{ $t('homePage.aboutTcm')}}</p>
       </div>
       <div class="image-container" v-if="bannerImages.length">
         <button class="arrow-btn left" @click="prevBanner">&#10094;</button>
@@ -617,6 +617,9 @@ tiles{
   }
   .about-us-images img {
     box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .text-block p {
+    color: rgba(204, 204, 204, 0.9);
   }
 }
 </style>
