@@ -47,7 +47,6 @@
           <div v-if="!imageLoaded[herb.id]" class="custom-spinner"></div>
           <img
               :src="herb.image"
-              :alt="$t('herbs.herbImageAlt')"
               class="herb-image"
               @load="imageLoaded[herb.id] = true"
               v-show="imageLoaded[herb.id]"
@@ -103,31 +102,25 @@
           <div class="result-section">
             <h3>{{ $t('game.made') }}</h3>
             <ul>
-              <li
-                  v-if="!herbGameResult.precisionResult || herbGameResult.precisionResult.length === 0"
-              >
+              <li v-if="!herbGameResult || !herbGameResult.precisionResult || herbGameResult.precisionResult.length === 0">
                 {{ $t('game.none') }}
               </li>
-              <li
-                  v-for="item in herbGameResult.precisionResult"
-                  :key="'p-' + item.id"
-              >
-                {{ item.name }}
+              <li v-else v-for="item in herbGameResult.precisionResult" :key="'p-' + item.id">
+                <router-link :to="`/${route.params.lang}/prescriptions/${item.id}`">
+                  {{ item.name }}
+                </router-link>
               </li>
             </ul>
 
             <h3>{{ $t('game.guess') }}</h3>
             <ul>
-              <li
-                  v-if="!herbGameResult.guessResult || herbGameResult.guessResult.length === 0"
-              >
+              <li v-if="!herbGameResult || !herbGameResult.guessResult || herbGameResult.guessResult.length === 0">
                 {{ $t('game.none') }}
               </li>
-              <li
-                  v-for="item in herbGameResult.guessResult"
-                  :key="'g-' + item.id"
-              >
-                {{ item.name }}
+              <li v-else v-for="item in herbGameResult.guessResult" :key="'g-' + item.id">
+                <router-link :to="`/${route.params.lang}/prescriptions/${item.id}`">
+                  {{ item.name }}
+                </router-link>
               </li>
             </ul>
           </div>
@@ -307,7 +300,8 @@ export default {
       showSmoke,
       showFlash,
       showResultModal,
-      imageLoaded
+      imageLoaded,
+      route
     };
   }
 };
