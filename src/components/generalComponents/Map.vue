@@ -56,9 +56,9 @@ const loadHerbArea = async () => {
 // 组件挂载后初始化地图
 onMounted(() => {
   map = L.map('herb-map').setView([39.8768, 116.4770], 5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, HERE, Garmin, USGS, Intermap…'
+  }).addTo(map)
 
   loadHerbArea();
 });
