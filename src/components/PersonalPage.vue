@@ -83,7 +83,7 @@
     </button>
 
     <!-- AI 对话组件 -->
-    <ChatComponent />
+    <ChatBot></ChatBot>
   </div>
 </template>
 
@@ -95,6 +95,7 @@ import { useAuthStore } from '@/stores/authStore';
 import ChatComponent from '@/components/AI/ChatComponent.vue';
 import { updateUserInfo, uploadAvatar } from '@/api/auth/auth.js';
 import { getAvatar } from '@/api/admin/userManagement.js';
+import ChatBot from "@/components/AI/ChatBot.vue";
 
 const { t } = useI18n();
 const authStore = useAuthStore();

@@ -2,7 +2,7 @@
   "title": "Chinese Medicine Education",
   "nav": {
     "home": "Home",
-    "newPage": "New Page",
+    "newPage": "Story Mode",
     "prescriptions": "Prescription List",
     "herbs": "Herb Encyclopedia",
     "game": "Mini Game",
@@ -10,9 +10,10 @@
     "login": "Login",
     "register": "Register",
     "personal": "Profile",
-    "management": "Management",
+    "management": "Admin Page",
     "logout": "Logout",
-    "open": "open"
+    "open": "open",
+    "admin": "Admin page"
   },
   "switch_language": "Switch to Chinese",
   "prescriptions": {
@@ -55,7 +56,7 @@
     "related_prescriptions": "Related Prescriptions",
     "classification": "Functional classification",
     "noData": "No data available",
-    "backToList": "Back to Herbs List",
+    "backToList": "<<< Back to Herbs List",
     "cnName": "Chinese Name",
     "name_zh": "Chinese Name",
     "name_en": "English Name",
@@ -231,6 +232,8 @@
     "story": "Story Mode",
     "contact": "About Us",
     "aboutUs": "Who we are?",
-    "aboutUsContent": "We are a dedicated team of Traditional Chinese Medicine enthusiasts and developers committed to providing an interactive, educational platform. Our mission is to make TCM knowledge accessible, engaging, and fun for learners worldwide.\n"
+    "aboutUsContent": "We are a dedicated team of Traditional Chinese Medicine enthusiasts and developers committed to providing an interactive, educational platform. Our mission is to make TCM knowledge accessible, engaging, and fun for learners worldwide.\n",
+    "aboutTcm": "As a representative feature of Chinese civilization, traditional Chinese medicine (TCM) is a medical science that was formed and developed in the daily life of the people and in the process of their fight against diseases over thousands of years. It has made a great contribution to the nation's procreation and the country's prosperity, in addition to producing a positive impact on the progress of human civilization.",
+    "aboutTcmTitle": "About Traditional Chinese Medicine(TCM)"
   }
 }

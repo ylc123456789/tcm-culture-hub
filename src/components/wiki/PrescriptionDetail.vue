@@ -157,4 +157,14 @@ export default {
   cursor: pointer;
   font-size: 1.2em;
 }
+p a {
+  color: #3498db;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+p a:hover {
+  color: #1d6fa5;
+  text-decoration: underline;
+}
 </style>

@@ -1,5 +1,11 @@
 <template>
   <div class="herb-detail" v-if="herb">
+    <div class="back-button-container">
+      <router-link :to="`/${route.params.lang}/herbs`" class="back-button">
+        {{ $t('herb.backToList') }}
+      </router-link>
+    </div>
+
     <h1>{{ herb.name }}</h1>
 
     <!-- 语言为英语时显示中文名称和拼音 -->
@@ -41,8 +47,6 @@
 
     <p><strong>{{ $t('herb.classification') }}：</strong> {{ herb.classification || $t('herb.noData') }}</p>
 
-    <!-- 返回列表的按钮，确保带上 :lang -->
-    <router-link :to="`/${route.params.lang}/herbs`">{{ $t('herb.backToList') }}</router-link>
 
     <!-- 引用地图组件，并传递药材id -->
     <Map :herbId="herb.id" />
@@ -113,9 +117,11 @@ body {
 }
 
 .herb-detail {
+  position: relative;
+  max-width: 70%; /* 最大宽度限制在70% */
+  margin: 0 auto; /* 居中对齐 */
   padding: 20px;
 }
-
 /* 英文模式下的中药名称 */
 .cn-name-container {
   display: flex;
@@ -165,5 +171,35 @@ body {
   font-size: 1.2em;
 }
 
+ul li a {
+  color: #3498db; /* 链接默认蓝色，跟拼音颜色呼应 */
+  text-decoration: none; /* 默认不加下划线 */
+  transition: all 0.3s ease; /* 平滑过渡 */
+}
 
+ul li a:hover {
+  color: #1d6fa5; /* hover变深一点的蓝色 */
+  text-decoration: underline; /* hover时加下划线 */
+}
+
+.back-button-container {
+  margin-bottom: 10px; /* 按钮和标题之间留一点空隙 */
+}
+
+.back-button {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: #3498db;
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  background-color: #1d6fa5;
+  transform: scale(1.05);
+}
 </style>

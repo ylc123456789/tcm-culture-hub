@@ -2,7 +2,7 @@
   "title": "中药教育平台",
   "nav": {
     "home": "首页",
-    "newPage": "新页面",
+    "newPage": "故事模式",
     "prescriptions": "药方百科",
     "herbs": "药材百科",
     "game": "小游戏",
@@ -12,7 +12,8 @@
     "personal": "个人中心",
     "management": "管理页面",
     "logout": "退出",
-    "open": "展开"
+    "open": "展开",
+    "admin": "管理页面"
   },
   "switch_language": "切换到英文",
   "prescriptions": {
@@ -55,7 +56,7 @@
     "related_prescriptions": "相关药方",
     "classification": "功能分类",
     "noData": "暂无数据",
-    "backToList": "返回药材列表",
+    "backToList": "<<< 返回药材列表",
     "cnName": "中文名",
     "name_zh": "中文名字",
     "name_en": "英文名字",
@@ -231,6 +232,8 @@
     "story": "故事模式",
     "contact": "关于我们",
     "aboutUs": "我们是谁？",
-    "aboutUsContent": "我们是一个由中医爱好者和开发者组成的团队，致力于提供一个互动的教育平台。我们的使命是让全世界的中医学习者都能接触到中医知识，并从中获得乐趣。"
+    "aboutUsContent": "我们是一个由中医爱好者和开发者组成的团队，致力于提供一个互动的教育平台。我们的使命是让全世界的中医学习者都能接触到中医知识，并从中获得乐趣。",
+    "aboutTcm": "中医药（Traditional Chinese Medicine，TCM），是包括汉族和少数民族医药在内的我国各民族医药的统称，反映了中华民族对生命、健康和疾病的认识，具有悠久历史传统和独特理论及技术方法的医药学体系。 中医药是中国传统文化灿烂宝库中的重要组成部分，是现今世界上保留最完整的传统医学体系。",
+    "aboutTcmTitle" : "关于中医药"
   }
 }

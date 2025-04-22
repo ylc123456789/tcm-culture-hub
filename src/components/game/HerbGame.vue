@@ -47,7 +47,6 @@
           <div v-if="!imageLoaded[herb.id]" class="custom-spinner"></div>
           <img
               :src="herb.image"
-              :alt="$t('herbs.herbImageAlt')"
               class="herb-image"
               @load="imageLoaded[herb.id] = true"
               v-show="imageLoaded[herb.id]"
@@ -103,31 +102,25 @@
           <div class="result-section">
             <h3>{{ $t('game.made') }}</h3>
             <ul>
-              <li
-                  v-if="!herbGameResult.precisionResult || herbGameResult.precisionResult.length === 0"
-              >
+              <li v-if="!herbGameResult || !herbGameResult.precisionResult || herbGameResult.precisionResult.length === 0">
                 {{ $t('game.none') }}
               </li>
-              <li
-                  v-for="item in herbGameResult.precisionResult"
-                  :key="'p-' + item.id"
-              >
-                {{ item.name }}
+              <li v-else v-for="item in herbGameResult.precisionResult" :key="'p-' + item.id">
+                <router-link :to="`/${route.params.lang}/prescriptions/${item.id}`">
+                  {{ item.name }}
+                </router-link>
               </li>
             </ul>
 
             <h3>{{ $t('game.guess') }}</h3>
             <ul>
-              <li
-                  v-if="!herbGameResult.guessResult || herbGameResult.guessResult.length === 0"
-              >
+              <li v-if="!herbGameResult || !herbGameResult.guessResult || herbGameResult.guessResult.length === 0">
                 {{ $t('game.none') }}
               </li>
-              <li
-                  v-for="item in herbGameResult.guessResult"
-                  :key="'g-' + item.id"
-              >
-                {{ item.name }}
+              <li v-else v-for="item in herbGameResult.guessResult" :key="'g-' + item.id">
+                <router-link :to="`/${route.params.lang}/prescriptions/${item.id}`">
+                  {{ item.name }}
+                </router-link>
               </li>
             </ul>
           </div>
@@ -307,7 +300,8 @@ export default {
       showSmoke,
       showFlash,
       showResultModal,
-      imageLoaded
+      imageLoaded,
+      route
     };
   }
 };
@@ -504,14 +498,22 @@ export default {
 .cauldron-btn {
   padding: 20px;
   border: none;
-  background: none;
+  background: transparent; /* 👈 彻底透明背景 */
   cursor: pointer;
   width: 50%;
   display: inline-block;
+  outline: none;
+  -webkit-tap-highlight-color: transparent; /* 👈 取消点击时手机上高亮灰色 */
+  background-color: transparent; /* 再保险一层，彻底清除背景色 */
+}
+
+.cauldron-btn:active {
+  transform: scale(0.95);
+  background: transparent; /* 👈 取消active状态背景色 */
 }
 
 .cauldron-btn:hover {
-  filter: brightness(0.8);
+  filter: brightness(0.99);
 }
 
 .cauldron-btn img {
@@ -586,7 +588,7 @@ export default {
 
 .cauldron-img-wrapper img {
   width: 100%;
-  display: block;
+  display: flex;
 }
 
 /* 改动的重点：让闪光只覆盖图片本身 */
@@ -678,6 +680,15 @@ export default {
   font-size: 14px;
   margin-bottom: 5px;
   color: #333;
+}
+
+.result-section a {
+  color: #4CAF50;
+  text-decoration: underline;
+}
+
+.result-section a:hover {
+  color: #388e3c;
 }
 
 @media (prefers-color-scheme: dark) {
