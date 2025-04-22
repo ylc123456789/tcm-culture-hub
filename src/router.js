@@ -19,7 +19,7 @@ import UserManagement from "@/components/admin/UserManagement.vue";
 // 新增首页图片管理页面
 import HomepageManagement from './components/admin/HomepageManagement.vue'
 import NewHomePage from "@/components/NewHomePage.vue";
-import Story1 from "@/components/story/story1.vue";
+import story1 from "@/components/story/story1.vue";
 import StoryHome from "@/components/story/StoryHome.vue";
 
 const routes = [
@@ -36,7 +36,13 @@ const routes = [
     { path: '/:lang/quiz', name: 'QuizPage', component: QuizPage },
     { path: '/:lang/new-home', name: 'NewHome', component: NewHomePage },
     { path: '/:lang/story', name: 'Story', component: StoryHome },
-
+    // 新增：动态路由，用于加载故事页面
+    {
+        path: '/:lang/story/:storyId',  // 动态路径，根据 storyId 加载具体的故事页面
+        name: 'story1',
+        component: story1,
+        props: true  // 启用 props，使得 storyId 可以作为组件的 prop 传递
+    },
     // 新增的管理页面路由，带有子路由
     {
         path: '/:lang/admin',
