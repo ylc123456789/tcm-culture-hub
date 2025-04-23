@@ -4,20 +4,20 @@
     <div class="language-selector">
       <button @click="toggleLanguage">{{ language === 'zh' ? 'English' : '中文' }}</button>
     </div>
-
-    <!-- 背景图 -->
-    <div class="story-background" v-if="currentStory.background">
-      <img :src="currentStory.background" alt="Background" />
+    <!-- 人物立绘居中显示 -->
+    <div class="character-portrait" v-if="currentStory.character_image?.length">
+      <img :src="getImageUrl(currentStory.character_image[0])" alt="Character" />
     </div>
 
-    <!-- 对话 -->
-    <div class="story-dialog">
+
+    <!-- 对话框（点击跳过打字或下一段） -->
+    <div class="story-dialog-box" @click="handleDialogClick">
       <p><strong>{{ currentStory.speaker }}</strong></p>
-      <p>{{ currentStory.dialog }}</p>
+      <p class="typewriter">{{ displayedDialog }}</p>
     </div>
 
     <!-- 选项按钮 -->
-    <div class="choices" v-if="currentStory.choices && currentStory.choices.length > 0">
+    <div class="choices" v-if="!isTyping && currentStory.choices?.length">
       <button
           v-for="(choice, index) in currentStory.choices"
           :key="index"
@@ -37,60 +37,93 @@
 </template>
 
 <script>
-import { fetchStoryData, handlePlayerChoice } from '@/api/tcm/story.js';  // 导入API函数
+import { fetchStoryData, handlePlayerChoice } from '@/api/tcm/story.js';
 
 export default {
   data() {
     return {
-      currentStory: {},   // 当前剧情
-      currentStoryId: 1,  // 初始剧情ID
-      isLoading: true,    // 加载状态
-      language: 'zh'      // 默认语言
+      currentStory: {},
+      currentStoryId: 1,
+      isLoading: true,
+      language: 'zh',
+      displayedDialog: '',
+      typewriterTimer: null,
+      isTyping: false
     };
   },
   mounted() {
-    // 加载初始剧情
     this.loadStory(this.currentStoryId);
   },
   methods: {
-    // 切换语言
     toggleLanguage() {
-      this.language = this.language === 'zh' ? 'en' : 'zh';  // 切换语言
-      this.loadStory(this.currentStoryId);  // 切换语言后重新加载剧情
+      this.language = this.language === 'zh' ? 'en' : 'zh';
+      this.loadStory(this.currentStoryId);
     },
 
-    // 获取并渲染当前剧情
     async loadStory(storyId) {
+      this.isLoading = true;
       const storyData = await fetchStoryData(storyId);
       if (storyData) {
-        // 根据当前语言设置显示内容
-        if (this.language === 'en') {
-          this.currentStory = {
-            ...storyData,
-            speaker: storyData.speaker_en,
-            dialog: storyData.dialog_en,
-            choices: storyData.choices_en
-          };
-        } else {
-          this.currentStory = {
-            ...storyData,
-            speaker: storyData.speaker,
-            dialog: storyData.dialog,
-            choices: storyData.choices
-          };
-        }
+        this.currentStory = {
+          ...storyData,
+          speaker: this.language === 'en' ? storyData.speaker_en : storyData.speaker,
+          dialog: this.language === 'en' ? storyData.dialog_en : storyData.dialog,
+          choices: this.language === 'en' ? storyData.choices_en : storyData.choices,
+          character_image: Array.isArray(storyData.character_image)
+              ? storyData.character_image
+              : storyData.character_image ? [storyData.character_image] : []
+        };
+        this.setBackgroundImage(this.getImageUrl(storyData.background));
+        this.animateTypewriter(this.currentStory.dialog);
         this.isLoading = false;
       } else {
         console.error('加载剧情失败');
       }
     },
 
-    // 玩家选择剧情选项
     async handleChoice(optionIndex) {
       const nextStoryData = await handlePlayerChoice(this.currentStoryId, optionIndex);
       if (nextStoryData) {
-        this.currentStoryId = nextStoryData.id; // 更新为下一个剧情的 ID
-        this.loadStory(this.currentStoryId);   // 加载下一个剧情
+        this.currentStoryId = nextStoryData.id;
+        this.loadStory(this.currentStoryId);
+      }
+    },
+
+    getImageUrl(imagePath) {
+      const baseURL = window.location.origin.includes('localhost')
+          ? 'http://localhost:5000'
+          : window.location.origin;
+      return `${baseURL}${imagePath}`;
+    },
+
+    setBackgroundImage(imageUrl) {
+      document.documentElement.style.setProperty('--background-image', `url('${imageUrl}')`);
+    },
+
+    animateTypewriter(text) {
+      clearInterval(this.typewriterTimer);
+      this.displayedDialog = '';
+      this.isTyping = true;
+
+      let index = 0;
+      this.typewriterTimer = setInterval(() => {
+        if (index < text.length) {
+          this.displayedDialog += text[index];
+          index++;
+        } else {
+          clearInterval(this.typewriterTimer);
+          this.isTyping = false;
+        }
+      }, 40);
+    },
+
+    handleDialogClick() {
+      if (this.isTyping) {
+        clearInterval(this.typewriterTimer);
+        this.displayedDialog = this.currentStory.dialog;
+        this.isTyping = false;
+      } else if (!this.currentStory.choices?.length) {
+        this.handleChoice(0);
       }
     }
   }
@@ -99,47 +132,145 @@ export default {
 
 <style scoped>
 .story-container {
-  text-align: center;
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.story-background img {
+  position: relative;
+  min-height: 100vh;
   width: 100%;
-  height: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 100px;
+  box-sizing: border-box;
+  color: white;
+  z-index: 1;
 }
 
-.story-dialog {
-  margin: 20px 0;
+/* 背景铺满屏幕 */
+.story-container::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  background-image: var(--background-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: -1;
+  transition: background-image 0.3s ease;
 }
 
-.choices button {
-  margin: 10px;
-  padding: 10px;
-  background-color: #ffaa5c;
-  border: none;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.choices button:hover {
-  background-color: #ff8e00;
-}
-
+/* 语言按钮 */
 .language-selector {
-  margin: 10px 0;
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  z-index: 10;
 }
 
 .language-selector button {
-  padding: 8px 16px;
-  margin: 5px;
+  padding: 10px 18px;
+  font-size: 16px;
   background-color: #4CAF50;
   color: white;
   border: none;
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .language-selector button:hover {
   background-color: #45a049;
 }
+
+.story-dialog-box {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  width: 100%;
+  max-width: 960px;
+  padding: 24px 36px;
+  border-radius: 12px 12px 0 0;
+  font-size: 20px;
+  line-height: 1.8;
+  user-select: none;
+  cursor: pointer;
+  box-shadow: 0 -5px 12px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+
+.story-dialog-box:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.typewriter {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* 选项容器靠近底部 */
+.choices {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 130px; /* 位于对话框下方 */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  z-index: 2;
+}
+
+/* 选项按钮样式 */
+.choices button {
+  padding: 12px 24px;
+  font-size: 16px;
+  background-color: rgba(255, 165, 0, 0.7); /* 半透明橙色 */
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.3s;
+}
+
+.choices button:hover {
+  background-color: rgba(255, 140, 0, 0.9);
+}
+
+/* 修改语言切换按钮样式 */
+.language-selector button {
+  padding: 10px 18px;
+  font-size: 16px;
+  background-color: rgba(255, 165, 0, 0.7); /* 半透明橙色 */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.language-selector button:hover {
+  background-color: rgba(255, 140, 0, 0.9);
+}
+.character-portrait {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.character-portrait img {
+  height: 60vh;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
+}
+
+
 </style>
