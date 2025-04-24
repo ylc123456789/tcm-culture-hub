@@ -146,6 +146,7 @@ export default {
       groups,
       selectedGroup,
       herbs,
+      selectGroup,
       isSearchMode,
       toggleSearchMode,
       isClassificationMode,
