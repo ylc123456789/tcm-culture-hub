@@ -310,6 +310,7 @@ export default {
 
 <style scoped>
 @import "../../assets/css/component.css";
+
 .herb-game {
   height: 90%;
   display: flex;
@@ -356,21 +357,7 @@ export default {
   color: white;
 }
 
-.herb-list button {
-  padding: 8px 15px;
-  background-color: white;
-  border: 1px solid #4CAF50;
-  border-radius: 5px;
-  cursor: pointer;
-  height: 30%;
-}
-
-.herb-list button.selected {
-  background-color: #4CAF50;
-  color: white;
-}
-
-
+/* 药材列表容器 */
 .herb-list {
   display: flex;
   flex-wrap: wrap;
@@ -379,68 +366,116 @@ export default {
   height: 90%;
   overflow-y: auto; /* 允许纵向滚动 */
   padding: 10px;
+  /* 新增，禁止子项在竖直方向拉伸 */
+  align-items: flex-start;
+  /* 如果有多行，也不要把行距竖向拉伸 */
+  align-content: flex-start;
 }
 
+/* 方形药材按钮：固定比例、柜子背景 */
 .herb-list button {
+  position: relative; /* 绝对定位子元素需要 */
+  width: 12%;        /* 按钮宽度 */
+  aspect-ratio: 1 / 1; /* 强制正方形 */
   padding: 10px;
   border: none;
-  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0; /* 两层浅色灰线 */
+  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0;
   cursor: pointer;
-  width: 12%;  /* 增大宽度以适应图片和文本 */
   text-align: center;
-  margin-bottom: 10px;
   box-sizing: border-box;
   transition: box-shadow 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  background: url('/cabinet.png') center center no-repeat; /* 默认柜子背景 */
+  background-size: 80% auto;
+  overflow: visible;  /* 允许放大的图片“溢出”到外面 */
 }
 
 .herb-list button:hover {
-  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50; /* 鼠标悬停时变成绿色 */
+  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
+  filter: brightness(1.05);
 }
 
-.herb-image {
-  width: 90%;
-  height: 70%;
-  object-fit: cover;
-  margin-bottom: 10px; /* 给图片和文字之间加些间隔 */
+/* 1. 默认状态：span 保持文档流（原来那样） */
+.herb-list button span {
+  position: static;      /* 重置之前加的 absolute */
+  margin-top: 8px;       /* 和原来差不多的间距 */
+  background: none;      /* 取消背景收尾 */
+  padding: 0;
+}
+
+/* 2. hover 时，将 span 绝对定位到图片下方 */
+.herb-list button:hover span {
+  position: absolute;
+  bottom: 10px;           /* 距离按钮底部 10px，你可以调 */
+  left: 50%;
+  transform: translateX(-50%);
+  background: #4CAF50;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  z-index: 2;
 }
 
 .herb-list button.selected {
   background-color: #4CAF50;
   color: white;
+  box-shadow: none;
+}
+
+/* 药材图片：默认隐藏，悬停时淡入 */
+.herb-list button .herb-image {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 125%;
+  height: auto;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.herb-list button:hover .herb-image {
+  opacity: 1;
+}
+
+/* 兼容旧选择器（仅作用于已加载的图片） */
+.herb-image {
+  display: block;
+  margin-bottom: 10px;
 }
 
 .selected-herbs {
   width: 90%;
   height: 60%;
   position: relative;
-  overflow: visible; /* 允许伪元素显示在外面 */
-  border: 1px solid #ccc; /* 添加边框 */
-  border-radius: 8px;      /* 圆角 */
-  /* 不在这里加 padding 和滚动条 */
+  overflow: visible;
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
 
 .selected-herbs__content {
   width: 100%;
   height: 100%;
-  overflow-y: auto; /* 内部滚动 */
-  padding: 10px;    /* 内边距保证内容不贴边 */
+  overflow-y: auto;
+  padding: 10px;
   box-sizing: border-box;
 }
 
-/* 调整伪元素位置，让它紧贴容器外侧 */
 .selected-herbs::after {
   content: '';
   position: absolute;
-  bottom: -10px;   /* 紧贴容器下方 */
+  bottom: -10px;
   left: 20%;
   width: 0;
   height: 0;
   border-left: 10px solid transparent;
   border-right: 10px solid transparent;
-  border-top: 10px solid #ccc; /* 使用边框色 */
+  border-top: 10px solid #ccc;
 }
 
 .selected-herb-list {
@@ -455,7 +490,7 @@ export default {
 .herb-ball {
   width: 80px;
   height: 80px;
-  border-radius: 50%; /* 药材为圆形 */
+  border-radius: 50%;
   background-color: #4CAF50;
   color: white;
   display: flex;
@@ -463,13 +498,12 @@ export default {
   align-items: center;
   justify-content: center;
   position: absolute;
-  opacity: 0; /* 初始设置透明 */
-  animation: fall 1s forwards; /* 药材掉落的动画 */
-
-  text-align: center; /* 文字居中 */
-  padding: 4px; /* 防止文字太贴边 */
-  font-size: 12px; /* 控制字体大小 */
-  word-break: break-word; /* 长单词换行 */
+  opacity: 0;
+  animation: fall 1s forwards;
+  text-align: center;
+  padding: 4px;
+  font-size: 12px;
+  word-break: break-word;
   line-height: 1.1;
 }
 
@@ -486,11 +520,11 @@ export default {
 
 @keyframes fall {
   0% {
-    transform: translateY(-200px); /* 从顶部掉下 */
+    transform: translateY(-200px);
     opacity: 0;
   }
   100% {
-    transform: translateY(0); /* 到达最终位置 */
+    transform: translateY(0);
     opacity: 1;
   }
 }
@@ -498,18 +532,16 @@ export default {
 .cauldron-btn {
   padding: 20px;
   border: none;
-  background: transparent; /* 👈 彻底透明背景 */
+  background: transparent;
   cursor: pointer;
   width: 50%;
   display: inline-block;
   outline: none;
-  -webkit-tap-highlight-color: transparent; /* 👈 取消点击时手机上高亮灰色 */
-  background-color: transparent; /* 再保险一层，彻底清除背景色 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cauldron-btn:active {
   transform: scale(0.95);
-  background: transparent; /* 👈 取消active状态背景色 */
 }
 
 .cauldron-btn:hover {
@@ -551,7 +583,6 @@ export default {
   z-index: 2;
 }
 
-/* 三团烟雾的位置偏移一点点 */
 .smoke1 {
   left: 15%;
   transform: translateX(-50%);
@@ -591,7 +622,6 @@ export default {
   display: flex;
 }
 
-/* 改动的重点：让闪光只覆盖图片本身 */
 .flash {
   position: absolute;
   top: 0;
@@ -603,7 +633,6 @@ export default {
   z-index: 3;
   animation: flash-blink 0.5s ease-out 3;
   pointer-events: none;
-  border-radius: 0; /* 不再是椭圆，随图片形状 */
 }
 
 @keyframes flash-blink {
@@ -617,7 +646,7 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); /* 背景遮罩 */
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -692,12 +721,6 @@ export default {
 }
 
 @media (prefers-color-scheme: dark) {
-  .result-section li {
-    color: #ccc;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
   .herb-game,
   .herb-game-herbs,
   .herb-submit {
@@ -735,7 +758,7 @@ export default {
   }
 
   .selected-herbs::after {
-    border-top-color: #555; /* 深色边框颜色 */
+    border-top-color: #555;
   }
 
   .herb-list button:hover {
@@ -745,24 +768,24 @@ export default {
   .herb-ball {
     background-color: #388e3c;
   }
+
+  .smoke {
+    background: #cccccc;
+  }
+
   .result-modal-overlay {
-    background-color: rgba(0, 0, 0, 0.7); /* 更深的遮罩颜色 */
+    background-color: rgba(0, 0, 0, 0.7);
   }
 
   .result-modal {
     background-color: #2a2a2a;
     color: #f0f0f0;
-    box-shadow: 0 0 10px rgba(0, 255, 0, 0.3); /* 绿色高亮边缘可选 */
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
   }
 
   .close-btn {
     background-color: #4CAF50;
     color: white;
   }
-
-  .smoke{
-    background: #cccccc;
-  }
-
 }
 </style>
