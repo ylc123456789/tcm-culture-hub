@@ -398,11 +398,12 @@ export default {
   filter: brightness(1.05);
 }
 
-/* 1. 默认状态：span 保持文档流（原来那样） */
 .herb-list button span {
-  position: static;      /* 重置之前加的 absolute */
-  margin-top: 8px;       /* 和原来差不多的间距 */
-  background: none;      /* 取消背景收尾 */
+  position: static;      /* 保持流式布局 */
+  margin-top: -2.75em;    /* 改成相对单位，0.5em 意味着“半个字体高度” */
+  color: #b8860b;        /* 深金色 (DarkGoldenRod)，看起来像中药方上的字色 */
+  font-weight: bold;     /* 加粗更有质感 */
+  background: none;      /* 保持无背景 */
   padding: 0;
 }
 
