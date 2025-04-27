@@ -413,6 +413,7 @@ export default {
   bottom: 10px;           /* 距离按钮底部 10px，你可以调 */
   left: 50%;
   transform: translateX(-50%);
+  color: #ffffff;
   background: #4CAF50;
   padding: 2px 6px;
   border-radius: 4px;
