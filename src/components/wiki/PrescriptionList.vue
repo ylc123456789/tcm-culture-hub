@@ -17,7 +17,7 @@
     </div>
 
     <!-- 分组标题 + 卡片网格 -->
-    <div v-if="Object.keys(groupedPrescriptions).length">
+    <div v-if="Object.keys(groupedPrescriptions).length && prescriptionsToShow.length">
       <div
           v-for="(items, letter) in groupedPrescriptions"
           :key="letter"

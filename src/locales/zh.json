@@ -44,7 +44,8 @@
     "addNew": "添加新药材",
     "delete": "删除",
     "confirmDelete": "确认删除",
-    "editInfo" : "编辑内容"
+    "editInfo" : "编辑内容",
+    "searchResults": "搜索结果："
   },
   "loading": "加载中...",
   "herb": {

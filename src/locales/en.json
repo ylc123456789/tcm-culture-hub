@@ -44,7 +44,8 @@
     "addNew": "Add new herb",
     "delete": "Delete",
     "confirmDelete": "Confirm Delete",
-    "editInfo" : "Edit Info"
+    "editInfo" : "Edit Info",
+    "searchResults": "Search Results: "
   },
   "loading": "Loading...",
   "herb": {

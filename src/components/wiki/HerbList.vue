@@ -3,70 +3,99 @@
   <div class="herb-list">
     <h1>{{ $t('herbs.title') }}</h1>
 
-    <!-- 搜索模式切换按钮 -->
-    <button @click="toggleSearchMode" class="toggle-mode-btn">
-      {{ isSearchMode ? $t('herbs.backToCategory') : $t('herbs.enterSearchMode') }}
-    </button>
+    <div class="category-sidebar">
+      <ul>
+        <li
+          v-for="group in groups"
+          :key="group.name"
+          @click="scrollToGroup(group.name)"
+          class="category-item"
+        >
+          {{ group.name }}
+        </li>
+      </ul>
+    </div>
 
-    <!-- 分组模式切换按钮，仅在非搜索模式下显示 -->
-    <button @click="toggleDisplayMode" class="toggle-mode-btn" v-if="!isSearchMode">
+    <button @click="toggleDisplayMode" class="toggle-mode-btn">
       {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
     </button>
 
-    <!-- 搜索模式 -->
-    <div v-if="isSearchMode" class="search-mode">
+    <!-- 搜索栏 -->
+    <div class="search-bar">
       <input
           type="text"
           v-model="searchQuery"
           :placeholder="$t('herbs.searchPlaceholder')"
           class="search-input"
+          @keyup.enter="searchHerbs"
       />
-      <button @click="searchHerbs" class="search-btn">{{ $t('herbs.search') }}</button>
-
-      <!-- 搜索结果 -->
-      <ul v-if="searchResults.length > 0" class="herb-items">
-        <li v-for="herb in searchResults" :key="herb.id" class="herb-item">
-          <router-link :to="`/${$route.params.lang}/herbs/${herb.id}`">
-            {{ herb.name }}
-          </router-link>
-        </li>
-      </ul>
-      <p v-else-if="searchPerformed">{{ $t('herbs.noResults') }}</p>
+      <button @click="searchHerbs" class="search-btn">
+        {{ $t('herbs.search') }}
+      </button>
     </div>
 
-    <!-- 分组展示模式 -->
-    <div v-else>
-      <!-- 分组导航（根据当前模式显示分类或性味分类） -->
-      <div class="groups">
-        <button
-            v-for="group in groups"
-            :key="group"
-            @click="selectGroup(group)"
-            :class="{ active: group === selectedGroup }"
-        >
-          {{ group }}
-        </button>
-      </div>
-
-      <!-- 当前分组的药材列表 -->
-      <div class="herb-items-container">
-        <div
-            v-for="herb in herbs"
-            :key="herb.id"
-            class="herb-card"
-            @click="viewHerbDetail(herb.id)"
-        >
-          <!-- 药材图片，默认隐藏，悬停时显示 -->
-          <img
+    <div v-if="searchPerformed">
+      <div class="group">
+        <h2 class="group-title">{{ $t('herbs.searchResults') }}</h2>
+        <div class="herb-grid">
+          <div
+              v-for="herb in searchResults"
+              :key="herb.id"
+              class="herb-item"
+              @click="viewHerbDetail(herb.id)"
+          >
+            <img
+              v-if="herb.image"
               :src="herb.image"
-              alt="药材图片"
+              alt="herb image"
               class="herb-image"
-          />
-          <!-- 药材名称 -->
-          <div class="herb-name">{{ herb.name }}</div>
+            />
+            <div
+                class="icon"
+                :style="{ backgroundColor: `hsl(${getHue(herb.name)}, 60%, 80%)` }"
+            >
+              {{ herb.name[0] }}
+            </div>
+            <div class="name">{{ herb.name }}</div>
+          </div>
         </div>
       </div>
     </div>
+    <div v-else-if="groups.length">
+      <div
+          v-for="group in groups"
+          :key="group.name"
+          class="group"
+      >
+        <h2 class="group-title" :id="`group-${group.name}`">{{ group.name }}</h2>
+        <div class="herb-grid">
+          <div
+              v-for="herb in group.herbs"
+              :key="herb.id"
+              class="herb-item"
+              @click="viewHerbDetail(herb.id)"
+          >
+            <img
+              v-if="herb.image"
+              :src="herb.image"
+              alt="herb image"
+              class="herb-image"
+            />
+            <div
+                class="icon"
+                :style="{ backgroundColor: `hsl(${getHue(group.name)}, 60%, 80%)` }"
+            >
+              {{ group.name[0] }}
+            </div>
+            <div class="name">{{ herb.name }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p v-else-if="searchPerformed">
+      {{ $t('herbs.noResults') }}
+    </p>
   </div>
 </template>
 
@@ -87,9 +116,7 @@ export default {
   components: { ChatBot },
   setup() {
     const route = useRoute();
-    const groups = ref([]);
-    const selectedGroup = ref('');
-    const herbs = ref([]);
+    const groups = ref([[]]);
     const isSearchMode = ref(false);
     const searchQuery = ref('');
     const searchResults = ref([]);
@@ -97,20 +124,22 @@ export default {
     const isClassificationMode = ref(false);
 
     const loadCategories = async () => {
-      groups.value = await getHerbCategories(route.params.lang);
-      if (groups.value.length) await selectGroup(groups.value[0]);
+      const categories = await getHerbCategories(route.params.lang);
+      const result = [];
+      for (const category of categories) {
+        const herbsInCategory = await getHerbsByCategory(category, route.params.lang);
+        result.push({ name: category, herbs: herbsInCategory });
+      }
+      groups.value = result;
     };
     const loadClassifications = async () => {
-      groups.value = await getHerbClassifications(route.params.lang);
-      if (groups.value.length) await selectGroup(groups.value[0]);
-    };
-    const selectGroup = async (group) => {
-      selectedGroup.value = group;
-      if (isClassificationMode.value) {
-        herbs.value = await getHerbsByClassification(group, route.params.lang);
-      } else {
-        herbs.value = await getHerbsByCategory(group, route.params.lang);
+      const classifications = await getHerbClassifications(route.params.lang);
+      const result = [];
+      for (const classification of classifications) {
+        const herbsInClassification = await getHerbsByClassification(classification, route.params.lang);
+        result.push({ name: classification, herbs: herbsInClassification });
       }
+      groups.value = result;
     };
     const toggleDisplayMode = async () => {
       isClassificationMode.value = !isClassificationMode.value;
@@ -142,11 +171,21 @@ export default {
       if (isClassificationMode.value) await loadClassifications();
       else await loadCategories();
     });
+    const getHue = (key) => {
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = key.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return hash % 360;
+    };
+    const scrollToGroup = (name) => {
+      const target = document.getElementById(`group-${name}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
     return {
       groups,
-      selectedGroup,
-      herbs,
-      selectGroup,
       isSearchMode,
       toggleSearchMode,
       isClassificationMode,
@@ -155,7 +194,9 @@ export default {
       searchResults,
       searchPerformed,
       searchHerbs,
-      viewHerbDetail
+      viewHerbDetail,
+      getHue,
+      scrollToGroup
     };
   }
 };
@@ -163,52 +204,115 @@ export default {
 
 <style scoped>
 @import "../../assets/css/component.css";
+
+/* 定义默认（明亮模式）变量 */
 .herb-list {
-  position: fixed;
-  width: 80%;
-  margin-top: 20px;
-  height: 80%;
-  overflow-y: auto;
-  background-color: #f9f9f9;
   padding: 20px;
-  box-sizing: border-box;
+  background: var(--bg, #faf5ee);
+  color: var(--text, #5d5d5a);
+  width: 1000px;
+  margin: 0 auto;
+  --card-bg: #ffffff;
 }
+
+/* 明/暗模式切换 */
+@media (prefers-color-scheme: dark) {
+  .herb-list {
+    --bg: #121212;
+    --text: #e0e0e0;
+    --card-bg: #1f1f1f;
+  }
+}
+
+/* 切换分类按钮 */
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
-  background-color: #f0f0f0;
-  border: 1px solid #ccc;
+  background-color: var(--accent, #ba5f39);
+  color: white;
+  border: none;
   border-radius: 5px;
   cursor: pointer;
+  font-size: 0.95rem;
 }
-.groups {
+.toggle-mode-btn:hover {
+  background-color: #9c4a2d;
+}
+
+/* 搜索栏 */
+.search-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 20px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
 }
-.herb-items-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
+.search-input {
+  width: 280px;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: var(--card-bg);
+  color: var(--text);
 }
-.herb-card {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  border: 1px solid #4CAF50;
-  border-radius: 8px;
-  overflow: hidden;
+.search-btn {
+  padding: 8px 16px;
+  background-color: var(--accent, #ba5f39);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+.search-btn:hover {
+  background-color: #9c4a2d;
+}
+
+/* 分组标题 */
+.group {
+  margin-bottom: 32px;
+}
+.group-title {
+  font-size: 1.3rem;
+  margin: 16px 0 8px;
+  border-left: 4px solid var(--accent, #ba5f39);
+  padding-left: 8px;
+  color: var(--text);
+}
+
+/* 卡片网格 */
+.herb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+/* 单个卡片 */
+.herb-item {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: white;
-  transition: box-shadow 0.3s ease;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--card-bg);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, height 0.3s ease;
+  color: var(--text);
+  position: relative;
+  overflow: hidden;
+  height: 60px; /* Set initial height */
 }
-.herb-card:hover {
-  box-shadow: 0 0 8px rgba(76,175,80,0.6);
+.herb-item:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+  height: 160px; /* Expand to show the full image */
+  align-items: flex-end; /* Push text to bottom */
+  padding: 12px;
 }
+
 .herb-image {
   position: absolute;
   top: 0;
@@ -218,34 +322,83 @@ export default {
   object-fit: cover;
   opacity: 0;
   transition: opacity 0.3s ease;
+  border-radius: 8px;
 }
-.herb-card:hover .herb-image {
+.herb-item:hover .herb-image {
   opacity: 1;
 }
-.herb-name {
+/* 只保留 position/z-index，移除背景相关 */
+.icon, .name {
   position: relative;
   z-index: 1;
-  color: #333;
+}
+
+/* 首字母徽标 */
+/* 首字母徽标不加背景，保持原样 */
+.icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   font-weight: bold;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+/* 药材名称 */
+/* 药材名称，默认无背景 */
+.name {
+  flex: 1;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.herb-item:hover .name {
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 4px;
+  padding: 6px 10px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: initial;
+  word-break: break-word;
   text-align: center;
-  padding: 0 5px;
-  transition: all 0.3s ease;
+  color: #ffffff; /* Add this line to make text bright */
 }
-.herb-card:hover .herb-name {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  background: rgba(0,0,0,0.5);
+
+.category-sidebar {
+  position: fixed;
+  top: 120px;
+  left: 100px;
+  width: 150px;
+  height: 500px; /* Fixed height */
+  overflow-y: auto; /* Enable vertical scrolling */
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.category-sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.category-item {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background-color: var(--card-bg);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-align: center;
+  transition: background 0.2s;
+}
+.category-item:hover {
+  background-color: #ba5f39;
   color: white;
-  padding: 4px 0;
-}
-@media (prefers-color-scheme: dark) {
-  .herb-list { background-color: #1e1e1e; color: #f0f0f0; }
-  .toggle-mode-btn { background-color: #2a2a2a; border-color: #4CAF50; color: #f0f0f0; }
-  .groups button { background-color: #2a2a2a; color: #f0f0f0; border-color: #4CAF50; }
-  .herb-card { background: #2a2a2a; border-color: #4CAF50; }
-  .herb-name { color: #f0f0f0; }
-  .herb-card:hover .herb-name { background: rgba(0,0,0,0.7); }
 }
 </style>
-
