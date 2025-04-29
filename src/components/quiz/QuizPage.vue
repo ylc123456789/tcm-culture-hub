@@ -25,8 +25,6 @@
                  @back="handleBack" />
     </div>
 
-    <!-- 全局聊天机器人 -->
-    <ChatBot />
   </div>
 </template>
 

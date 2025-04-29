@@ -254,7 +254,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text);
+  color: #494949;
 }
 
 /* 名称文字 */

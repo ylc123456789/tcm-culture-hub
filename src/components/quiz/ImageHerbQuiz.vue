@@ -1,16 +1,13 @@
 <template>
   <div class="image-herb-quiz">
     <!-- 返回按钮保持原样，放在页面左上角 -->
-    <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
 
     <!-- 新增一个容器，用于居中主要内容 -->
     <div class="quiz-main">
-      <!-- 未开始状态 -->
-      <div v-if="quizState === 'notStarted'" class="start-screen">
-        <button @click="startQuiz">{{ $t('quiz.startQuiz') }}</button>
-      </div>
+      <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
+
       <!-- 答题进行中 -->
-      <div v-else-if="quizState === 'inProgress'" class="quiz-container">
+      <div v-if="quizState === 'inProgress'" class="quiz-container">
         <div class="question" v-if="currentDetail">
           <!-- 图片加载区域 -->
           <div class="image-wrapper">
@@ -30,9 +27,16 @@
                 v-for="option in currentDetail.options"
                 :key="option"
                 @click="handleAnswer(option)"
+                :disabled="imageLoading || answered"
             >
               {{ option }}
             </button>
+          </div>
+          <div class="progress-bar-container">
+            <div
+              class="progress-bar"
+              :style="{ width: ((currentIndex + (feedback ? 1 : 0)) / 5 * 100) + '%' }"
+            ></div>
           </div>
           <div class="feedback" v-if="feedback">{{ feedback }}</div>
         </div>
@@ -56,14 +60,11 @@
         <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
       </div>
     </div>
-
-    <!-- 全局聊天机器人保持不变 -->
-    <ChatBot />
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { getHerbIds, getHerbDetail, submitQuizScore } from '@/api/tcm/quiz.js';
@@ -74,13 +75,14 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 
-const quizState = ref('notStarted'); // 状态：'notStarted', 'inProgress', 'finished'
+const quizState = ref('inProgress'); // 状态：'inProgress', 'finished'
 const herbIds = ref([]);
 const currentIndex = ref(0);
 const currentDetail = ref(null);
 const results = ref([]);
 const feedback = ref('');
 const imageLoading = ref(true); // 图片加载状态
+const answered = ref(false); // 新增，标记当前题目是否已作答
 
 // 记录开始时间和总耗时（单位：秒）
 const quizStartTime = ref(0);
@@ -119,6 +121,7 @@ const loadNextQuestion = async () => {
     return;
   }
   imageLoading.value = true;
+  answered.value = false;
   const id = herbIds.value[currentIndex.value];
   currentDetail.value = await getHerbDetail(id, route.params.lang);
   feedback.value = '';
@@ -130,6 +133,8 @@ const loadNextQuestion = async () => {
 };
 
 const handleAnswer = (selectedOption) => {
+  if (answered.value) return;
+  answered.value = true;
   const correct = selectedOption === currentDetail.value.name;
   results.value.push({
     id: herbIds.value[currentIndex.value],
@@ -146,13 +151,13 @@ const handleAnswer = (selectedOption) => {
 };
 
 const resetQuiz = () => {
-  quizState.value = 'notStarted';
   herbIds.value = [];
   currentIndex.value = 0;
   currentDetail.value = null;
   results.value = [];
   feedback.value = '';
   totalTime.value = 0;
+  startQuiz();
 };
 
 watch(
@@ -164,6 +169,10 @@ watch(
       }
     }
 );
+
+onMounted(() => {
+  startQuiz();
+});
 </script>
 
 <style scoped>
@@ -181,7 +190,7 @@ watch(
   top: 20px;
   left: 20px;
   padding: 8px 12px;
-  background-color: #4CAF50;
+  background-color: #9c4a2d;
   border: none;
   border-radius: 5px;
   color: white;
@@ -194,7 +203,10 @@ watch(
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 100%;
+  width: 60%;
+  height: 100%;
+  background: var(--bg, #faf5ee);
+  color: var(--text, #5d5d5a);
 }
 
 /* 保持原有内容样式 */
@@ -203,13 +215,18 @@ watch(
   margin-top: 20px;
 }
 
-.quiz-container .question img {
-  max-width: 100%;
+/* 题目图片样式增强 */
+.image-wrapper img {
+  width: 70%;
   height: auto;
+  border: 6px solid #ba5f39;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* 图片加载区域 */
 .image-wrapper {
+  margin-top: 15%;
   position: relative;
   min-height: 200px;
 }
@@ -241,12 +258,36 @@ watch(
 }
 
 .options {
-  margin: 20px 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 65%;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
 }
 
 .options button {
-  margin: 0 10px;
-  padding: 10px 20px;
+  flex: 1;
+  max-width: 25%;
+  padding: 16px 12px;
+  font-size: 1rem;
+  background-color: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.options button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.options button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .feedback {
@@ -257,5 +298,19 @@ watch(
 .time-info {
   margin-top: 20px;
   font-size: 1.2em;
+}
+
+.progress-bar-container {
+  width: 60%;
+  margin: 100px auto 0;
+  height: 20px;
+  background-color: #ddd;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: #af6f4c;
+  transition: width 0.3s ease;
 }
 </style>
