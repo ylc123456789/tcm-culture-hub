@@ -8,8 +8,11 @@
       <!-- 答题进行中 -->
       <div v-if="quizState === 'inProgress'" class="quiz-container">
         <div class="question" v-if="currentDetail">
+
+
           <!-- 图片加载区域 -->
           <div class="image-wrapper">
+            <h2>{{ $t('quiz.herbQuizTitle')}}</h2>
             <img
                 v-show="!imageLoading"
                 :src="currentDetail.imageUrl"
@@ -242,7 +245,7 @@ onMounted(() => {
 
 /* 图片加载区域 */
 .image-wrapper {
-  margin-top: 15%;
+  margin-top: 10%;
   position: relative;
   min-height: 200px;
 }
@@ -274,10 +277,8 @@ onMounted(() => {
 }
 
 .options {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
   width: 65%;
+  margin: 0 auto;
   display: flex;
   justify-content: center;
   gap: 10px;
@@ -318,7 +319,7 @@ onMounted(() => {
 
 .progress-bar-container {
   width: 60%;
-  margin: 100px auto 0;
+  margin: 10px auto 0;
   height: 20px;
   background-color: #ddd;
   overflow: hidden;

@@ -117,7 +117,9 @@
     "answerIncorrect": "Incorrect! The correct answer is: {correctAnswer}",
     "backToMenu": "Back to menu",
     "yourAnswer" : "Your Answer",
-    "correctAnswer" : "Correct Answer"
+    "correctAnswer" : "Correct Answer",
+    "herbQuizTitle": "Choose the herb name corresponding to the picture below："
+
   },
   "auth": {
     "login": "Login",

@@ -1,12 +1,10 @@
 <template>
   <div class="prescription-quiz">
     <!-- 固定在页面左上角的返回按钮 -->
-
+    <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
 
     <!-- 新增一个居中容器，将主要内容包裹其中 -->
     <div class="quiz-main">
-      <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
-
       <!-- 答题进行中 -->
       <div v-if="quizState === 'inProgress'" class="quiz-container">
         <!-- 显示当前题目的药方名称，并显示题目 id 和难度 -->
@@ -341,9 +339,14 @@ onMounted(() => {
 <style scoped>
 .prescription-quiz {
   position: relative;
-  min-height: 100vh;
-  padding: 20px;
+  height: 100%;
   text-align: center;
+  width: 70%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg, #faf5ee);
+  color: var(--text, #5d5d5a);
 }
 
 /* 固定在左上角的返回按钮 */
@@ -352,7 +355,7 @@ onMounted(() => {
   top: 20px;
   left: 20px;
   padding: 8px 12px;
-  background-color: #4CAF50;
+  background-color: #9c4a2d;
   border: none;
   border-radius: 5px;
   color: white;

@@ -117,7 +117,8 @@
     "answerIncorrect": "错误! 正确答案是: {correctAnswer}",
     "backToMenu": "回到quiz主页",
     "yourAnswer" : "你的回答",
-    "correctAnswer" : "正确回答"
+    "correctAnswer" : "正确回答",
+    "herbQuizTitle": "选择图片对应的药材名称："
   },
   "auth": {
     "login": "登录",
