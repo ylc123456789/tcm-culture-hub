@@ -115,7 +115,9 @@
     "seconds": "seconds",
     "answerCorrect": "Correct!",
     "answerIncorrect": "Incorrect! The correct answer is: {correctAnswer}",
-    "backToMenu": "Back to menu"
+    "backToMenu": "Back to menu",
+    "yourAnswer" : "Your Answer",
+    "correctAnswer" : "Correct Answer"
   },
   "auth": {
     "login": "Login",

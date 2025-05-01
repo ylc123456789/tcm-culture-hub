@@ -1,6 +1,5 @@
 <template>
   <div class="image-herb-quiz">
-    <!-- 返回按钮保持原样，放在页面左上角 -->
 
     <!-- 新增一个容器，用于居中主要内容 -->
     <div class="quiz-main">
@@ -47,12 +46,27 @@
       <!-- 答题完成后显示结果 -->
       <div v-else-if="quizState === 'finished'" class="result-screen">
         <h2>{{ $t('quiz.resultTitle') }}</h2>
-        <ul>
-          <li v-for="result in results" :key="result.id">
-            {{ $t('quiz.herbId') }}: {{ result.id }} -
-            {{ result.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
-          </li>
-        </ul>
+        <div class="result-card">
+          <ul class="result-list">
+            <li v-for="result in results" :key="result.id" class="result-item">
+              <img
+                :src="result.imageUrl"
+                alt="herb"
+                class="result-herb-image"
+                v-if="result.imageUrl"
+              />
+              <div class="result-info">
+                <div>{{ $t('quiz.yourAnswer') }}: {{ result.selected }}</div>
+                <div>{{ $t('quiz.correctAnswer') }}: {{ result.correctAnswer }}</div>
+              </div>
+              <span
+                :class="['badge', result.correct ? 'correct' : 'incorrect']"
+              >
+                {{ result.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
+              </span>
+            </li>
+          </ul>
+        </div>
         <div class="time-info">
           <!-- 显示总耗时（单位：秒） -->
           {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
@@ -139,6 +153,8 @@ const handleAnswer = (selectedOption) => {
   results.value.push({
     id: herbIds.value[currentIndex.value],
     selected: selectedOption,
+    correctAnswer: currentDetail.value.name,
+    imageUrl: currentDetail.value.imageUrl,
     correct: correct
   });
   feedback.value = correct
@@ -212,7 +228,7 @@ onMounted(() => {
 /* 保持原有内容样式 */
 .start-screen,
 .result-screen {
-  margin-top: 20px;
+  margin-top: 7%;
 }
 
 /* 题目图片样式增强 */
@@ -312,5 +328,85 @@ onMounted(() => {
   height: 100%;
   background-color: #af6f4c;
   transition: width 0.3s ease;
+}
+
+.result-card {
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 10px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+  width: 80%;
+}
+
+.result-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Result item display: image, info, badge */
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.result-herb-image {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid #ccc;
+}
+
+.result-info {
+  flex: 1;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+
+.result-screen button {
+  margin-top: 20px;
+  padding: 10px 24px;
+  background-color: #ba5f39;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.result-screen button:hover {
+  background-color: #9c4a2d;
+  transform: translateY(-2px);
+}
+
+
+.correct {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.incorrect {
+  background-color: #f8d7da;
+  color: #721c24;
 }
 </style>

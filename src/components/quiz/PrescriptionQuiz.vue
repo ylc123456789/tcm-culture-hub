@@ -1,17 +1,14 @@
 <template>
   <div class="prescription-quiz">
     <!-- 固定在页面左上角的返回按钮 -->
-    <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
+
 
     <!-- 新增一个居中容器，将主要内容包裹其中 -->
     <div class="quiz-main">
-      <!-- 未开始状态 -->
-      <div v-if="quizState === 'notStarted'" class="start-screen">
-        <button @click="startQuiz">{{ $t('quiz.startQuiz') }}</button>
-      </div>
+      <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
 
       <!-- 答题进行中 -->
-      <div v-else-if="quizState === 'inProgress'" class="quiz-container">
+      <div v-if="quizState === 'inProgress'" class="quiz-container">
         <!-- 显示当前题目的药方名称，并显示题目 id 和难度 -->
         <h2>
           {{ $t('quiz.prescriptionTitle') }}: {{ currentQuestion.prescriptionName }}
@@ -79,8 +76,12 @@
         <h2>{{ $t('quiz.resultTitle') }}</h2>
         <ul>
           <li v-for="(item, index) in results" :key="item.questionId">
-            {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }} "{{ item.prescriptionName }}" -
-            {{ item.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
+            <span>
+              {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }} "{{ item.prescriptionName }}"
+            </span>
+            <span :class="['badge', item.correct ? 'correct' : 'incorrect']">
+              {{ item.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
+            </span>
           </li>
         </ul>
         <p>{{ $t('quiz.accuracy') }}: {{ accuracy }}%</p>
@@ -95,7 +96,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import {onMounted, ref, watch} from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/authStore.js';
@@ -115,7 +116,7 @@ const route = useRoute();
 const authStore = useAuthStore();
 
 // quiz 状态：'notStarted', 'inProgress', 'finished'
-const quizState = ref('notStarted');
+const quizState = ref('inProgress');
 // 当前题目索引（共5题）
 const currentIndex = ref(0);
 const totalQuestions = 5;
@@ -318,9 +319,9 @@ watch(() => route.params.lang, async () => {
   }
 });
 
-// 重置测试，回到初始状态
+// 重置测试，回到初始状态并自动开始
 const resetQuiz = () => {
-  quizState.value = 'notStarted';
+  quizState.value = 'inProgress';
   currentIndex.value = 0;
   currentDifficulty.value = 1;
   results.value = [];
@@ -328,7 +329,13 @@ const resetQuiz = () => {
   selectedHerbs.value = [];
   currentQuestion.value = { id: '', prescriptionName: '', correctHerbIds: [], difficulty: 1 };
   totalTime.value = 0;
+  startQuiz();
 };
+
+onMounted(() => {
+  startQuiz();
+});
+
 </script>
 
 <style scoped>
@@ -440,5 +447,61 @@ const resetQuiz = () => {
   margin-top: 15px;
   font-size: 1.2em;
 }
-</style>
 
+/* New styles for result screen */
+
+.result-screen button {
+  margin-top: 20px;
+  padding: 10px 24px;
+  background-color: #ba5f39;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.result-screen button:hover {
+  background-color: #9c4a2d;
+  transform: translateY(-2px);
+}
+
+.result-screen ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  width: 80%;
+  text-align: left;
+}
+
+.result-screen li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.result-screen li:last-child {
+  border-bottom: none;
+}
+
+.result-screen .badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+.result-screen .correct {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.result-screen .incorrect {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+</style>
