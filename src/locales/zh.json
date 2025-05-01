@@ -118,7 +118,8 @@
     "backToMenu": "回到quiz主页",
     "yourAnswer" : "你的回答",
     "correctAnswer" : "正确回答",
-    "herbQuizTitle": "选择图片对应的药材名称："
+    "herbQuizTitle": "选择图片对应的药材名称：",
+    "selectAtLeastOneHerb": "至少选择一个药材"
   },
   "auth": {
     "login": "登录",
