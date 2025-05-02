@@ -14,83 +14,83 @@
     <!-- Phantom-style cards -->
     <section class="tiles">
       <article class="style1">
-        <span class="image">
-          <img src="/herbWiki.jpeg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/herbWiki.jpeg" alt="Herb Wiki" />
+    </span>
         <router-link
-          :to="{ name: 'HerbList', params: { lang: locale.value } }"
-          class="tile-link"
+            :to="{ name: 'HerbList', params: { lang: locale.value } }"
+            class="tile-link"
         >
           <h2>{{ $t('homePage.herbWiki')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.herbWikiDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style3">
-        <span class="image">
-          <img src="/preWiki.jpg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/preWiki.jpg" alt="Prescription Wiki" />
+    </span>
         <router-link
             :to="{ name: 'PrescriptionList', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.preWiki')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.preWikiDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style5">
-        <span class="image">
-          <img src="/quiz.jpg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/quiz.jpg" alt="Quiz Section" />
+    </span>
         <router-link
             :to="{ name: 'QuizPage', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.quiz')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.quizDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style2">
-        <span class="image">
-          <img src="/game.png" alt="" />
-        </span>
+    <span class="image">
+      <img src="/game.png" alt="Game Section" />
+    </span>
         <router-link
             :to="{ name: 'GamePage', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.game')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.gameDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style4">
-        <span class="image">
-          <img src="/story.webp" alt="" />
-        </span>
+    <span class="image">
+      <img src="/story.webp" alt="TCM Story" />
+    </span>
         <router-link
             :to="{ name: 'Story', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.story')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.storyDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style6">
-        <span class="image">
-          <img src="/BianQue.jpg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/BianQue.jpg" alt="Contact Section" />
+    </span>
         <a href="#" @click.prevent="scrollToAboutUs" class="tile-link">
           <h2>{{ $t('homePage.contact')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.contactDescription') }}</p>
           </div>
         </a>
       </article>
