@@ -74,7 +74,7 @@
           <img src="/story.webp" alt="" />
         </span>
         <router-link
-            :to="{ name: 'NewPage', params: { lang: locale.value } }"
+            :to="{ name: 'Story', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.story')}}</h2>
