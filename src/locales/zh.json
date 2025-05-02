@@ -119,7 +119,12 @@
     "yourAnswer" : "你的回答",
     "correctAnswer" : "正确回答",
     "herbQuizTitle": "选择图片对应的药材名称：",
-    "selectAtLeastOneHerb": "至少选择一个药材"
+    "selectAtLeastOneHerb": "至少选择一个药材",
+    "selectedHerbs": "已选择的药材：",
+    "noneSelected": "无",
+    "nextQuestion": "下一题-->",
+    "accuracy": "正确率：",
+    "question": "问题"
   },
   "auth": {
     "login": "登录",

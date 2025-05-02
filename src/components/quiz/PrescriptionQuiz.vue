@@ -13,6 +13,14 @@
         </li>
       </ul>
     </div>
+
+    <div v-if="feedback" class="feedback-modal">
+      <div class="feedback-content">
+        <p>{{ feedback }}</p>
+        <button class="next-btn" @click="handleNextQuestion">{{ $t('quiz.nextQuestion') }}</button>
+      </div>
+    </div>
+
     <!-- 新增一个居中容器，将主要内容包裹其中 -->
     <div class="quiz-main">
       <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
@@ -28,11 +36,22 @@
           {{ $t('quiz.difficulty') }}: {{ currentQuestion.difficulty }}
         </div>
 
+        <div class="selected-herbs">
+          <strong>{{ $t('quiz.selectedHerbs') }}</strong>
+          <span v-if="selectedHerbs.length">
+            {{ selectedHerbs.map(id => {
+              const allHerbs = searchPerformed ? searchResults : displayHerbs;
+              const herb = allHerbs.find(h => h.id === id);
+              return herb ? herb.name : id;
+            }).join(', ') }}
+          </span>
+          <span v-else>
+            {{ $t('quiz.noneSelected') }}
+          </span>
+        </div>
+
         <!-- 药材选择区 -->
         <div class="herb-selection">
-          <button @click="toggleDisplayMode" class="toggle-mode-btn">
-            {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
-          </button>
 
           <!-- 搜索栏 -->
           <div class="search-bar">
@@ -46,6 +65,10 @@
             <button @click="searchHerbs" class="search-btn">
               {{ $t('herbs.search') }}
             </button>
+            <button @click="toggleDisplayMode" class="toggle-mode-btn">
+              {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
+            </button>
+            <button @click="submitAnswer" class="submit-btn">{{ $t('quiz.submit') }}</button>
           </div>
 
           <div v-if="searchPerformed">
@@ -106,15 +129,8 @@
             {{ $t('herbs.noResults') }}
           </p>
 
-
         </div>
 
-        <button @click="submitAnswer">{{ $t('quiz.submit') }}</button>
-
-        <!-- 显示本题反馈 -->
-        <div v-if="feedback" class="feedback">
-          {{ feedback }}
-        </div>
       </div>
 
       <!-- 答题完成后显示结果 -->
@@ -122,12 +138,32 @@
         <h2>{{ $t('quiz.resultTitle') }}</h2>
         <ul>
           <li v-for="(item, index) in results" :key="item.questionId">
-            <span>
-              {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }} "{{ item.prescriptionName }}"
-            </span>
-            <span :class="['badge', item.correct ? 'correct' : 'incorrect']">
-              {{ item.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
-            </span>
+            <div class="result-item-header">
+              <div class="result-left">
+                {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }} "{{ item.prescriptionName }}"
+              </div>
+              <div class="result-center">
+                <div><strong>{{ $t('quiz.yourAnswer') }}:</strong>
+                  {{ item.selectedHerbs.map(id => {
+                    const allHerbs = searchPerformed ? searchResults : displayHerbs;
+                    const herb = allHerbs.find(h => h.id === id);
+                    return herb ? herb.name : id;
+                  }).join(', ') }}
+                </div>
+                <div><strong>{{ $t('quiz.correctAnswer') }}:</strong>
+                  {{ item.correctHerbIds.map(id => {
+                    const allHerbs = searchPerformed ? searchResults : displayHerbs;
+                    const herb = allHerbs.find(h => h.id === id);
+                    return herb ? herb.name : id;
+                  }).join(', ') }}
+                </div>
+              </div>
+              <div class="result-right">
+                <span :class="['badge', item.correct ? 'correct' : 'incorrect']">
+                  {{ item.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
+                </span>
+              </div>
+            </div>
           </li>
         </ul>
         <p>{{ $t('quiz.accuracy') }}: {{ accuracy }}%</p>
@@ -411,17 +447,24 @@ const submitAnswer = async () => {
     questionId: currentQuestion.value.id,
     prescriptionName: currentQuestion.value.prescriptionName,
     selectedHerbs: [...selectedHerbs.value],
+    correctHerbIds: [...currentQuestion.value.correctHerbIds],
     correct: correct
   });
   // 显示反馈信息
   feedback.value = correct
       ? t('quiz.answerCorrect')
       : t('quiz.answerIncorrect', { correctAnswer: currentQuestion.value.correctHerbIds.join(', ') });
-  // 2秒后加载下一题
-  setTimeout(() => {
-    currentIndex.value++;
-    loadNextQuestion();
-  }, 2000);
+  // 移除自动跳转到下一题
+  // setTimeout(() => {
+  //   currentIndex.value++;
+  //   loadNextQuestion();
+  // }, 2000);
+};
+
+const handleNextQuestion = () => {
+  feedback.value = '';
+  currentIndex.value++;
+  loadNextQuestion();
 };
 
 const accuracy = ref(0);
@@ -499,6 +542,7 @@ onMounted(async () => {
   transform: translate(-50%, -50%);
   background: var(--bg, #faf5ee);
   color: var(--text, #5d5d5a);
+  padding-top: 20px;
 }
 
 /* 其余原有样式 */
@@ -664,24 +708,26 @@ onMounted(async () => {
 
 /* 切换分类按钮 */
 .toggle-mode-btn {
-  margin-bottom: 15px;
-  padding: 8px 15px;
-  background-color: var(--accent, #ba5f39);
-  color: white;
-  border: none;
-  border-radius: 5px;
+  padding: 8px 16px;
+  background-color: #ffffff;
+  color: #2a2a2a;
+  border: 1px solid #ccc;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 0.95rem;
+  transition: background 0.2s;
+  transform: translateY(15px);
 }
+
 .toggle-mode-btn:hover {
-  background-color: #9c4a2d;
+  background-color: #e3e3e3;
 }
 
 /* 搜索栏 */
 .search-bar {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: right;
+  align-items: flex-end;
   gap: 8px;
   margin-bottom: 24px;
 }
@@ -696,16 +742,16 @@ onMounted(async () => {
 }
 .search-btn {
   padding: 8px 16px;
-  background-color: var(--accent, #ba5f39);
-  color: white;
-  border: none;
+  background-color: #ffffff;
+  color: #2a2a2a;
+  border: 1px solid #ccc;
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.95rem;
   transition: background 0.2s;
 }
 .search-btn:hover {
-  background-color: #9c4a2d;
+  background-color: #e3e3e3;
 }
 
 /* 分组标题 */
@@ -810,7 +856,7 @@ onMounted(async () => {
 
 .category-sidebar {
   position: fixed;
-  top: 120px;
+  top: 220px;
   left: 100px;
   width: 150px;
   height: 500px; /* Fixed height */
@@ -861,5 +907,107 @@ onMounted(async () => {
   color: #fff;
 }
 
+.submit-btn {
+  margin-top: 20px;
+  padding: 10px 24px;
+  background-color: var(--accent, #ba5f39);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.submit-btn:hover {
+  background-color: #9c4a2d;
+  transform: translateY(-2px);
+}
+.selected-herbs {
+  margin-top: 20px;
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  color: var(--text);
+  text-align: left;
+}
+
+/* Minimalist rectangular modal with white background and semi-transparent overlay */
+.feedback-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4); /* semi-transparent overlay */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.feedback-content {
+  background: var(--card-bg, #ffffff);
+  color: var(--text, #333);
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 24px 32px;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  max-width: 480px;
+  width: 80%;
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .feedback-content {
+    background: var(--card-bg, #1e1e1e);
+    color: var(--text, #e0e0e0);
+    border: 1px solid #555;
+  }
+}
+
+.next-btn {
+  margin-top: 16px;
+  padding: 8px 20px;
+  background-color: var(--accent, #ba5f39);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.next-btn:hover {
+  background-color: #9c4a2d;
+}
+
+.result-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.result-left {
+  flex: 1;
+  text-align: left;
+}
+
+.result-center {
+  flex: 2;
+  text-align: center;
+}
+
+.result-right {
+  flex: 1;
+  text-align: right;
+}
 </style>
+
+
 

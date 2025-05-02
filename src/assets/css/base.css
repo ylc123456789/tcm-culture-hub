@@ -36,6 +36,12 @@
   --section-gap: 160px;
 }
 
+:root {
+  --bg: #faf5ee;
+  --text: #5d5d5a;
+}
+
+
 @media (prefers-color-scheme: dark) {
   :root {
     --color-background: var(--vt-c-black);
@@ -48,6 +54,13 @@
     --color-heading: var(--vt-c-text-dark-1);
     --color-text: var(--vt-c-text-dark-2);
   }
+
+  :root {
+    --bg: #1e1e1e;
+    --text: #e0e0e0;
+  }
+
+
 }
 
 *,
