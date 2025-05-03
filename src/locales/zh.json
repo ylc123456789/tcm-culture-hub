@@ -126,6 +126,10 @@
     "accuracy": "正确率：",
     "question": "问题"
   },
+  "story": {
+    "title": "故事模式",
+    "prompt": "按任意键或点击开始体验"
+  },
   "auth": {
     "login": "登录",
     "register": "注册",

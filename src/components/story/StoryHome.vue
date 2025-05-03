@@ -1,20 +1,31 @@
 <template>
-  <div class="home-container">
-    <h1>选择一个故事</h1>
-    <div class="cards">
-      <div
-          class="card"
-          v-for="story in stories"
-          :key="story.id"
-          @click="enterStory(story.id)"
-      >
-        <div class="card-image">
-          <img :src="story.thumb" :alt="story.name" />
-        </div>
-        <div class="card-title">
-          {{ story.name }}
-        </div>
-      </div>
+  <div
+      class="story-entry"
+      tabindex="0"
+      @click="enterStory(story.id)"
+      @keydown="enterStory(story.id)"
+      ref="entry"
+  >
+    <!-- 背景轮播容器 -->
+    <div class="background-container">
+      <img
+          v-for="(bg, idx) in backgroundImages"
+          :key="idx"
+          :src="bg"
+          class="background-image"
+          :class="{ active: idx === currentBgIndex }"
+      />
+    </div>
+
+    <!-- 半透明遮罩 -->
+    <div class="overlay"></div>
+
+    <!-- 文本内容 -->
+    <div class="content">
+      <!-- 标题使用t('story.title')，可在 locales 文件里定义中英文 -->
+      <h1 class="title">{{ $t('story.title') }}</h1>
+      <!-- 提示同理 -->
+      <p class="prompt">{{ $t('story.prompt') }}</p>
     </div>
   </div>
 </template>
@@ -23,84 +34,148 @@
 export default {
   data() {
     return {
+      // 如果有多张背景图，按顺序放在这里
+      backgroundImages: [
+        '/storyImage/ship.png',
+        '/storyImage/bg_storm.jpg',
+        '/storyImage/cabin.png',
+        '/storyImage/discuss.png',
+      ],
+      currentBgIndex: 0,
+      bgTimer: null,
+
       stories: [
         {
           id: 1,
-          name: "藿香正气",
-          thumb: "/public/storyImage/images/thumbs/01.jpg",
-        },
-        {
-          id: 2,
-          name: "海上药箱",
-          thumb: "/public/storyImage/images/thumbs/02.jpg",
-        },
-        {
-          id: 3,
-          name: "中医秘方",
-          thumb: "/public/storyImage/images/thumbs/03.jpg",
+          name: '故事模式',
+          thumb: '/public/storyImage/images/thumbs/01.jpg',
         },
       ],
     };
+  },
+  computed: {
+    story() {
+      return this.stories[0];
+    },
+  },
+  mounted() {
+    this.$refs.entry.focus();
+    this.startBgRotation();
+  },
+  beforeUnmount() {
+    clearInterval(this.bgTimer);
   },
   methods: {
     enterStory(storyId) {
       this.$router.push({
         name: 'story1',
-        params: { storyId: storyId, lang: this.$route.params.lang },
+        params: {
+          storyId,
+          lang: this.$route.params.lang,
+        },
       });
+    },
+    startBgRotation() {
+      // 每 5 秒切换一张
+      this.bgTimer = setInterval(() => {
+        this.currentBgIndex =
+            (this.currentBgIndex + 1) % this.backgroundImages.length;
+      }, 5000);
     },
   },
 };
 </script>
 
 <style scoped>
-.home-container {
-  background-color: var(--color-background-soft);
-  color: var(--color-heading);
-  text-align: center;
-  margin-top: 50px;
-}
-
-.home-container h1 {
-  margin-bottom: 20px;
-}
-
-.cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.card {
-  width: 200px;
-  cursor: pointer;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background-color: var(--color-background);
+/* 容器 & 对齐 */
+.story-entry {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
   overflow: hidden;
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  outline: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
 }
 
-.card:hover {
-  transform: translateY(-5px);
-  border-color: var(--color-border-hover);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-}
-
-.card-image img {
+/* 背景轮播容器，所有图片堆叠在一起 */
+.background-container {
+  position: absolute;
   width: 100%;
-  display: block;
+  height: 100%;
+}
+.background-image {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(4px) brightness(0.6);
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+/* 当前这张图才显现 */
+.background-image.active {
+  opacity: 1;
 }
 
-.card-title {
-  padding: 10px;
-  font-size: 16px;
-  font-weight: bold;
-  background-color: var(--color-background-soft);
-  color: var(--color-text);
+/* 遮罩：淡入 */
+.overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  animation: fadeInOverlay 1s ease-out forwards;
+}
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 文字容器 */
+.content {
+  position: relative;
   text-align: center;
+  color: #fff;
+  z-index: 1;
+  animation: fadeInUp 1.2s ease-out forwards;
+}
+@keyframes fadeInUp {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 标题：稍晚上浮 */
+.title {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  animation: fadeInUp 1s ease-out 0.5s forwards;
+}
+
+/* 提示：闪烁 */
+.prompt {
+  font-size: 1.5rem;
+  opacity: 0;
+  animation: fadeInUp 1s ease-out 1s forwards,
+  blink 5s infinite 2s;
+}
+@keyframes blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75%      { opacity: 0; }
+}
+
+/* Utility: 禁用选中 */
+.story-entry, .story-entry * {
+  user-select: none;
 }
 </style>

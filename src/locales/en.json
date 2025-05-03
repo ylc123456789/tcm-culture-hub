@@ -126,6 +126,10 @@
     "accuracy": "Accuracy: ",
     "question": "Question"
   },
+  "story": {
+    "title": "Story Mode",
+    "prompt": "Press any key or click to start"
+  },
   "auth": {
     "login": "Login",
     "register": "Register",
