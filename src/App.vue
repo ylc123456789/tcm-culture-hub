@@ -75,7 +75,7 @@
       <button @click="navigateTo('QuizPage')">{{ $t('nav.quiz') }}</button>
       <button @click="navigateTo('Story')">{{ $t('nav.newPage') }}</button>
       <button
-          v-if="authStore.token && authStore.user.role === 'admin'"
+          v-if="authStore.token && authStore.user?.role === 'admin'"
           @click="navigateTo('AdminPage')"
       >{{ $t('nav.management') }}</button>
       <button v-if="!authStore.user" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>

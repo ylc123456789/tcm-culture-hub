@@ -111,6 +111,7 @@ const age = ref('');
 
 onMounted(async () => {
   await authStore.fetchUserInfo();
+  console.log('user:', authStore.user);
   const avatarUrl = await getAvatar(authStore.token);
   if (avatarUrl) {
     avatarPreview.value = avatarUrl;
@@ -168,96 +169,103 @@ const handleLogout = () => {
 </script>
 
 <style scoped>
-/* 主题变量：浅色模式默认，深色模式覆盖 */
-.personal-page {
-  --bg: #ffffff;
-  --text: #333333;
-  --card-bg: #f9f9f9;
-  --border: #e0e0e0;
-  --btn-bg: #4caf50;
-  --btn-text: #ffffff;
+@import "../assets/css/component.css";
 
-  background-color: var(--bg);
-  color: var(--text);
-  padding: 2rem;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  min-height: 100vh;
+/* -- Container -- */
+.personal-page {
+  padding: 20px;
+  background: var(--bg, #faf5ee);
+  color: var(--text, #5d5d5a);
+  width: 1000px;
+  margin: 0 auto;
+  --card-bg: #ffffff;
+  --accent: #ba5f39;
 }
+
+/* Dark mode overrides */
 @media (prefers-color-scheme: dark) {
   .personal-page {
     --bg: #121212;
     --text: #e0e0e0;
-    --card-bg: #1e1e1e;
-    --border: #333333;
-    --btn-bg: #4caf50;
-    --btn-text: #ffffff;
+    --card-bg: #1f1f1f;
   }
 }
 
+/* -- Card styling (same as herb-list cards) -- */
 .card {
-  background-color: var(--card-bg);
-  border: 1px solid var(--border);
+  background: var(--card-bg);
   border-radius: 8px;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
+/* -- Section titles mirror group titles -- */
 h2 {
-  margin-bottom: 1.5rem;
-  font-size: 1.75rem;
-  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid var(--accent);
+  padding-left: 0.5rem;
+  color: var(--text);
 }
 
+/* -- Avatar / Upload -- */
 .avatar-section {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
 }
 .avatar-img {
   width: 120px;
   height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 0.75rem;
 }
 .no-avatar {
-  margin-bottom: 0.75rem;
-  color: var(--border);
+  color: var(--text);
 }
-
 .upload-section {
   display: flex;
   justify-content: center;
   gap: 0.75rem;
 }
 
-.file-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem 1rem;
-  background-color: var(--btn-bg);
-  color: var(--btn-text);
+/* -- Buttons (using the same accent color) -- */
+.file-btn,
+.btn {
+  padding: 8px 15px;
+  background: var(--accent);
+  color: #fff;
   border: none;
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
   font-size: 0.95rem;
+  transition: background 0.2s;
 }
-.file-btn:hover {
-  opacity: 0.9;
+.file-btn:hover,
+.btn:hover:not(:disabled) {
+  background: #9c4a2d;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.info-section p {
-  margin: 0.5rem 0;
-  line-height: 1.4;
+/* -- User info form -- */
+.info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
-.readonly-field {
-  font-weight: 500;
+.info-section p {
+  margin: 0;
+  line-height: 1.4;
 }
 .field-group {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  margin: 1rem 0;
 }
 .field-group label {
   display: flex;
@@ -266,43 +274,31 @@ h2 {
 }
 .field-group input {
   margin-top: 0.25rem;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background-color: var(--bg);
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: var(--card-bg);
   color: var(--text);
   width: 120px;
 }
 
-.btn {
-  display: inline-block;
-  padding: 0.6rem 1.2rem;
-  background-color: var(--btn-bg);
-  color: var(--btn-text);
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1rem;
-  margin-top: 0.5rem;
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.btn:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
+/* -- Logout button -- */
 .logout-btn {
   display: block;
   margin: 0 auto 2rem;
   background: transparent;
-  color: var(--btn-bg);
-  border: 1px solid var(--btn-bg);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  transition: background 0.2s, color 0.2s;
 }
 .logout-btn:hover {
-  background-color: var(--btn-bg);
-  color: var(--btn-text);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* -- Ensure ChatBot sits nicely at the bottom -- */
+personal-page > ChatBot,
+.ChatBot {
+  margin-top: 2rem;
 }
 </style>
-
