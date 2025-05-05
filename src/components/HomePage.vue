@@ -172,9 +172,8 @@
       </p>
     </div>
     <div class="about-us-images">
-      <img src="/quiz.jpg" alt="Team member 1" />
-      <img src="/quiz.jpg" alt="Team member 2" />
-      <img src="/quiz.jpg" alt="Team member 3" />
+      <img src="/huaxia.png" alt="info 1" />
+      <img src="/togawa.png" alt="info 2" />
     </div>
   </section>
 
