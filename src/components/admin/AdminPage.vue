@@ -15,6 +15,9 @@
       <button @click="navigateTo('UserManagement')">
         {{ t('admin.userManagement') }}
       </button>
+      <button @click="navigateTo('LogManagement')">
+        {{ t('admin.logManagement') }}
+      </button>
     </nav>
     <div class="admin-content">
       <router-view></router-view>

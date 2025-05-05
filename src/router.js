@@ -21,6 +21,7 @@ import HomepageManagement from './components/admin/HomepageManagement.vue'
 import NewHomePage from "@/components/NewHomePage.vue";
 import story1 from "@/components/story/story1.vue";
 import StoryHome from "@/components/story/StoryHome.vue";
+import LogManagement from './components/admin/LogManagement.vue'
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -54,6 +55,7 @@ const routes = [
             { path: 'herbs', name: 'HerbManagement', component: HerbManagement, props: true },
             { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement, props: true },
             { path: 'users', name: 'UserManagement', component: UserManagement, props: true },
+            { path: 'log',           name: 'LogManagement',         component: LogManagement,         props: true },
             // 新增：首页图片管理路由
             { path: 'homepage', name: 'HomepageManagement', component: HomepageManagement, props: true }
         ]

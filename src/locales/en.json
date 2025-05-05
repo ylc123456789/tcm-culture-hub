@@ -172,7 +172,11 @@
     "herbManagement": "Herb management",
     "prescriptionManagement": "Prescription management",
     "userManagement": "User management",
-    "homepageManagement": "Home page management"
+    "homepageManagement": "Home page management",
+    "logManagement": "Log Management",
+    "loadLogs": "Load Logs",
+    "exportLogs": "Export Logs",
+    "noLogs": "No logs available"
   },
   "map": {
     "noData": "No region data available for this herb."
