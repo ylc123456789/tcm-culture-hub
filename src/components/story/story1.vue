@@ -1,13 +1,15 @@
 <template>
   <div class="story-container">
-    <!-- 切换语言按钮 -->
-    <div class="language-selector">
-      <button @click="toggleLanguage">{{ language === 'zh' ? 'English' : '中文' }}</button>
-    </div>
     <!-- 人物立绘居中显示 -->
     <div class="character-portrait" v-if="currentStory.character_image?.length">
       <img :src="getImageUrl(currentStory.character_image[0])" alt="Character" />
     </div>
+    <!-- 返回主页按钮 -->
+    <div class="back-button">
+      <button @click="goBackHome">{{ $t('story.back_to_home') }}</button>
+
+    </div>
+
 
 
     <!-- 对话框（点击跳过打字或下一段） -->
@@ -38,6 +40,7 @@
 
 <script>
 import { fetchStoryData, handlePlayerChoice } from '@/api/tcm/story.js';
+import { useI18n } from 'vue-i18n';
 
 export default {
   data() {
@@ -45,7 +48,6 @@ export default {
       currentStory: {},
       currentStoryId: 1,
       isLoading: true,
-      language: 'zh',
       displayedDialog: '',
       typewriterTimer: null,
       isTyping: false
@@ -54,12 +56,19 @@ export default {
   mounted() {
     this.loadStory(this.currentStoryId);
   },
-  methods: {
-    toggleLanguage() {
-      this.language = this.language === 'zh' ? 'en' : 'zh';
+  watch: {
+    // 监听语言切换
+    '$i18n.locale'(newLang) {
       this.loadStory(this.currentStoryId);
-    },
-
+    }
+  },
+  computed: {
+    // 用 i18n 的 locale 来控制语言逻辑
+    language() {
+      return this.$i18n.locale;
+    }
+  },
+  methods: {
     async loadStory(storyId) {
       this.isLoading = true;
       const storyData = await fetchStoryData(storyId);
@@ -108,8 +117,7 @@ export default {
       let index = 0;
       this.typewriterTimer = setInterval(() => {
         if (index < text.length) {
-          this.displayedDialog += text[index];
-          index++;
+          this.displayedDialog += text[index++];
         } else {
           clearInterval(this.typewriterTimer);
           this.isTyping = false;
@@ -125,10 +133,15 @@ export default {
       } else if (!this.currentStory.choices?.length) {
         this.handleChoice(0);
       }
+    },
+    goBackHome() {
+      this.$router.push({ name: 'Story', params: { lang: this.language } });
     }
+
   }
 };
 </script>
+
 
 <style scoped>
 .story-container {
@@ -270,6 +283,27 @@ export default {
   max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
+}
+.back-button {
+  position: fixed;
+  top: 30px;
+  left: 30px;
+  z-index: 10;
+}
+
+.back-button button {
+  padding: 10px 18px;
+  font-size: 16px;
+  background-color: rgba(255, 165, 0, 0.7); /* 半透明橙色 */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.back-button button:hover {
+  background-color: rgba(255, 140, 0, 0.9);
 }
 
 
