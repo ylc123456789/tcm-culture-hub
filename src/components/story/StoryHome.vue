@@ -34,16 +34,9 @@
 export default {
   data() {
     return {
-      // 如果有多张背景图，按顺序放在这里
-      backgroundImages: [
-        '/storyImage/ship.png',
-        '/storyImage/bg_storm.jpg',
-        '/storyImage/cabin.png',
-        '/storyImage/discuss.png',
-      ],
+      backgroundImages: [],
       currentBgIndex: 0,
       bgTimer: null,
-
       stories: [
         {
           id: 1,
@@ -61,6 +54,12 @@ export default {
   mounted() {
     this.$refs.entry.focus();
     this.startBgRotation();
+    // ✅ 在 mounted 中调用 getImageUrl
+    this.backgroundImages = [
+      this.getImageUrl('/static/Story/bg_storm.jpg'),
+      this.getImageUrl('/static/Story/cabin.png'),
+      this.getImageUrl('/static/Story/discuss.png'),
+    ];
   },
   beforeUnmount() {
     clearInterval(this.bgTimer);
@@ -76,15 +75,22 @@ export default {
       });
     },
     startBgRotation() {
-      // 每 5 秒切换一张
       this.bgTimer = setInterval(() => {
         this.currentBgIndex =
             (this.currentBgIndex + 1) % this.backgroundImages.length;
       }, 5000);
     },
+    // ✅ 放在 methods 里
+    getImageUrl(imagePath) {
+      const baseURL = window.location.origin.includes('localhost')
+          ? 'http://localhost:5000'
+          : window.location.origin;
+      return `${baseURL}${imagePath}`;
+    },
   },
 };
 </script>
+
 
 <style scoped>
 /* 容器 & 对齐 */
