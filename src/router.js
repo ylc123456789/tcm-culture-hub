@@ -22,6 +22,8 @@ import NewHomePage from "@/components/NewHomePage.vue";
 import story1 from "@/components/story/story1.vue";
 import StoryHome from "@/components/story/StoryHome.vue";
 import LogManagement from './components/admin/LogManagement.vue'
+import HerbGame from "@/components/game/HerbGame.vue";
+import PrescriptionGame from "@/components/game/PrescriptionGame.vue";
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -35,8 +37,11 @@ const routes = [
     { path: '/:lang/herbs/:id', name: 'HerbDetail', component: HerbDetail, props: true },
     { path: '/:lang/game', name: 'GamePage', component: GamePage },
     { path: '/:lang/quiz', name: 'QuizPage', component: QuizPage },
-    { path: '/:lang/new-home', name: 'NewHome', component: NewHomePage },
     { path: '/:lang/story', name: 'Story', component: StoryHome },
+    { path: '/:lang/game/herbGame', name: 'HerbGame', component: HerbGame },
+{ path: '/:lang/game/prescriptionGame', name: 'PrescriptionGame', component: PrescriptionGame },
+
+
     // 新增：动态路由，用于加载故事页面
     {
         path: '/:lang/story/:storyId',  // 动态路径，根据 storyId 加载具体的故事页面

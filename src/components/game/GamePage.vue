@@ -2,29 +2,24 @@
   <div class="game-page">
     <h1>{{ $t('game.title') }}</h1>
 
-    <!-- 模式切换导航栏 -->
-    <div class="mode-tabs">
-      <button :class="{ active: currentMode === 'herb' }" @click="switchMode('herb')">
+    <!-- 游戏选择按钮 -->
+    <div class="game-select">
+      <router-link :to="{ name: 'HerbGame', params: { lang } }" class="game-button">
         {{ $t('game.herbMode') }}
-      </button>
-      <button :class="{ active: currentMode === 'prescription' }" @click="switchMode('prescription')">
+      </router-link>
+      <router-link :to="{ name: 'PrescriptionGame', params: { lang } }" class="game-button">
         {{ $t('game.prescriptionMode') }}
-      </button>
+      </router-link>
     </div>
-
-    <!-- 根据模式加载对应的组件 -->
-    <HerbGame v-if="currentMode === 'herb'" :lang="lang" />
-    <PrescriptionGame v-if="currentMode === 'prescription'" :lang="lang" />
 
   </div>
 </template>
 
 <script>
-import { ref } from 'vue';
-import HerbGame from './HerbGame.vue';
-import PrescriptionGame from './PrescriptionGame.vue';
 import { useRoute } from 'vue-router';
 import ChatBot from "@/components/AI/ChatBot.vue";
+import HerbGame from "@/components/game/HerbGame.vue";
+import PrescriptionGame from "@/components/game/PrescriptionGame.vue";
 
 export default {
   name: 'GamePage',
@@ -35,17 +30,9 @@ export default {
   },
   setup() {
     const route = useRoute();
-    const currentMode = ref('herb');
-    // 假设语言参数通过路由传入
     const lang = route.params.lang || 'zh';
 
-    const switchMode = (mode) => {
-      currentMode.value = mode;
-    };
-
     return {
-      currentMode,
-      switchMode,
       lang
     };
   }
@@ -56,26 +43,29 @@ export default {
 .game-page {
   position: fixed;
   width: 100%;
-  height: 90%;
+  height: 100%;
   background-color: #f9f9f9; /* 设置背景色 */
   padding: 20px;
   box-sizing: border-box; /* 包括 padding 在内的宽高 */
   overflow-y: auto;
 }
-.mode-tabs {
-  margin-bottom: 20px;
+
+.game-select {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  margin-top: 50px;
 }
-.mode-tabs button {
-  padding: 8px 15px;
-  margin-right: 10px;
-  background-color: white;
-  border: 1px solid #4CAF50;
-  border-radius: 5px;
-  cursor: pointer;
-}
-.mode-tabs button.active {
+.game-button {
+  display: inline-block;
+  padding: 15px 30px;
   background-color: #4CAF50;
   color: white;
+  font-size: 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  border: none;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -84,13 +74,7 @@ export default {
     color: #f0f0f0;
   }
 
-  .mode-tabs button {
-    background-color: #2a2a2a;
-    color: #f0f0f0;
-    border-color: #4CAF50;
-  }
-
-  .mode-tabs button.active {
+  .game-button {
     background-color: #4CAF50;
     color: #ffffff;
   }

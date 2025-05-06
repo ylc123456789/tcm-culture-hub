@@ -37,9 +37,9 @@
       </div>
 
       <!-- 药材列表 -->
-      <div class="herb-list">
+      <div class="herb-list" >
         <button
-            v-for="herb in herbs"
+            v-for="herb in paginatedHerbs"
             :key="herb.id"
             :class="{ selected: selectedHerbs.some(h => h.id === herb.id) }"
             @click="toggleHerb(herb.id)"
@@ -53,6 +53,11 @@
           />
           <span>{{ herb.name }}</span>
         </button>
+        <div class="pagination-controls">
+          <button @click="prevPage" :disabled="currentPage === 1">‹</button>
+          <span class="pagination-info">{{ currentPage }} / {{ totalPages }}</span>
+          <button @click="nextPage" :disabled="currentPage === totalPages">›</button>
+        </div>
       </div>
     </div>
 
@@ -134,7 +139,7 @@
 </template>
 
 <script>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
@@ -187,6 +192,30 @@ export default {
 
     const showResultModal = ref(false);
 
+    // --- Pagination ---
+    const currentPage = ref(1);
+    const itemsPerPage = 20;
+
+    const totalPages = computed(() =>
+      Math.ceil(herbs.value.length / itemsPerPage)
+    );
+
+    const paginatedHerbs = computed(() =>
+      herbs.value.slice(
+        (currentPage.value - 1) * itemsPerPage,
+        currentPage.value * itemsPerPage
+      )
+    );
+
+    const nextPage = () => {
+      if (currentPage.value < totalPages.value) currentPage.value++;
+    };
+
+    const prevPage = () => {
+      if (currentPage.value > 1) currentPage.value--;
+    };
+    // --- End Pagination ---
+
     const loadGameData = async () => {
       categories.value = await getHerbCategories(route.params.lang);
       if (categories.value.length > 0) {
@@ -214,11 +243,13 @@ export default {
     const selectCategory = async (category) => {
       selectedCategory.value = category;
       herbs.value = await getHerbsByCategory(category, route.params.lang);
+      currentPage.value = 1;
     };
 
     const selectClassification = async (classf) => {
       selectedClassification.value = classf;
       herbs.value = await getHerbsByClassification(classf, route.params.lang);
+      currentPage.value = 1;
     };
 
     const toggleHerb = (id) => {
@@ -301,7 +332,12 @@ export default {
       showFlash,
       showResultModal,
       imageLoaded,
-      route
+      route,
+      paginatedHerbs,
+      currentPage,
+      totalPages,
+      nextPage,
+      prevPage
     };
   }
 };
@@ -312,18 +348,21 @@ export default {
 @import "../../assets/css/component.css";
 
 .herb-game {
-  height: 90%;
+  background: url('/herbGameBg.png') center center no-repeat;
+  background-size: cover;
+  min-height: 100vh;
+  width: 100%;
   display: flex;
   flex-direction: row; /* 改为横向排列 */
 }
 
 .herb-game-herbs {
-  width: 70%;
+  width: 50%;
   padding: 20px;
 }
 
 .herb-submit {
-  width: 30%;
+  width: 50%;
   padding: 20px;
 }
 
@@ -363,27 +402,27 @@ export default {
   flex-wrap: wrap;
   gap: 20px;
   margin-top: 10px;
-  height: 90%;
+  padding-top: 20px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 80%;
   overflow-y: auto; /* 允许纵向滚动 */
-  padding: 10px;
-  /* 新增，禁止子项在竖直方向拉伸 */
   align-items: flex-start;
-  /* 如果有多行，也不要把行距竖向拉伸 */
   align-content: flex-start;
+  justify-content: center;
 }
 
 /* 方形药材按钮：固定比例、柜子背景 */
 .herb-list button {
   position: relative; /* 绝对定位子元素需要 */
-  width: 12%;        /* 按钮宽度 */
+  width: 16%;        /* 按钮宽度 */
   aspect-ratio: 1 / 1; /* 强制正方形 */
   padding: 10px;
   border: none;
-  box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0;
+  box-shadow: none;
   cursor: pointer;
   text-align: center;
   box-sizing: border-box;
-  transition: box-shadow 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -789,5 +828,45 @@ export default {
     background-color: #4CAF50;
     color: white;
   }
+}
+
+.pagination-controls {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pagination-controls button {
+  padding: 4px 8px;
+  background-color: #ba5f39;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.pagination-info {
+  font-size: 14px;
+  font-weight: bold;
+  color: #cccccc;
+  padding: 0 6px;
+}
+
+.pagination-controls button:hover {
+  background-color: #ba5f39;
+  color: white;
+}
+
+.pagination-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 </style>
