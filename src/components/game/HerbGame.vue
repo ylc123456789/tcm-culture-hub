@@ -5,8 +5,8 @@
       <!-- 切换分类 / 性味模式按钮 -->
       <button @click="toggleDisplayMode" class="toggle-mode-btn">
         {{ isClassificationMode
-          ? $t('herbs.backToCategoryMode')
-          : $t('herbs.enterClassificationMode') }}
+          ? $t('herbs.ClassificationMode')
+          : $t('herbs.CategoryMode') }}
       </button>
 
       <!-- 性味分类模式下 -->
@@ -82,21 +82,8 @@
 
       <!-- 炉子按钮 -->
       <div class="cauldron-wrapper">
-        <div v-if="showSmoke" class="smoke smoke1"></div>
-        <div v-if="showSmoke" class="smoke smoke2"></div>
-        <div v-if="showSmoke" class="smoke smoke3"></div>
-
-        <button
-            @click="submitHerbGame"
-            :class="['cauldron-btn', { shaking: isShaking }]"
-        >
-          <div class="cauldron-img-wrapper">
-            <img
-                src="/cauldron.png"
-                :alt="$t('game.cauldronAlt')"
-            />
-            <div v-if="showFlash" class="flash"></div>
-          </div>
+        <button class="submit-btn" @click="startPharmacyProcess">
+          {{ $t('game.submit') }}
         </button>
       </div>
 
@@ -135,6 +122,14 @@
         </div>
       </div>
     </div>
+    <!-- 流程图片浮层 -->
+    <div v-if="currentProcessStep > 0" class="process-images-overlay">
+      <div class="process-images">
+        <img v-if="currentProcessStep === 1" src="/process1.png" alt="步骤1" />
+        <img v-if="currentProcessStep === 2" src="/process2.png" alt="步骤2" />
+        <img v-if="currentProcessStep === 3" src="/process3.png" alt="步骤3" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -154,9 +149,12 @@ const imageLoaded = ref({});
 
 // 动态生成药材的样式，避免重叠并按顺序排列
 const getHerbStyle = (index) => {
-  const row = Math.floor(index / 3);
-  const col = index % 3;
+  // Calculate container width as 30% of window (right side ~50%)
+  const containerWidth = window.innerWidth * 0.3;
+  const columns = Math.max(1, Math.floor(containerWidth / 100)); // ~100px per item incl. gap, at least 1 column
   const gap = 20;
+  const row = Math.floor(index / columns);
+  const col = index % columns;
   return {
     top: `${row * (80 + gap)}px`,
     left: `${col * (80 + gap)}px`
@@ -281,14 +279,12 @@ export default {
       const herbIds = selectedHerbs.value.map(h => h.id);
       const result = await getFuzzyPrescription(herbIds, route.params.lang);
 
-      setTimeout(() => {
-        isShaking.value = false;
-        showSmoke.value = false;
-        showFlash.value = false;
+      isShaking.value = false;
+      showSmoke.value = false;
+      showFlash.value = false;
 
-        herbGameResult.value = result;
-        showResultModal.value = true;
-      }, 2000);
+      herbGameResult.value = result;
+      showResultModal.value = true;
     };
 
     onMounted(loadGameData);
@@ -310,6 +306,26 @@ export default {
         await submitHerbGame();
       }
     });
+
+    // --- 新增流程步骤 ---
+    const currentProcessStep = ref(0);
+    // 新流程: 每次只显示一张图片，3步后弹窗
+    const startPharmacyProcess = () => {
+      if (selectedHerbs.value.length === 0) {
+        alert(t('game.alertSelectHerb'));
+        return;
+      }
+      herbGameResult.value = null;
+      currentProcessStep.value = 1;
+
+      setTimeout(() => currentProcessStep.value = 2, 1000);
+      setTimeout(() => currentProcessStep.value = 3, 2000);
+      setTimeout(() => {
+        currentProcessStep.value = 0;
+        submitHerbGame();
+      }, 3000);
+    };
+    // --- end 新增 ---
 
     return {
       categories,
@@ -337,7 +353,9 @@ export default {
       currentPage,
       totalPages,
       nextPage,
-      prevPage
+      prevPage,
+      currentProcessStep,
+      startPharmacyProcess
     };
   }
 };
@@ -375,11 +393,39 @@ export default {
   cursor: pointer;
 }
 
-.categories, .classifications {
+/* 分类横向滚动（classifications） */
+.categories {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 20px;
+}
+
+.classifications {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-height: 80px;
+  overflow-y: auto;
+  padding-bottom: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: #ba5f39 transparent;
+}
+
+/* For Webkit browsers */
+.classifications::-webkit-scrollbar {
+  height: 6px;
+}
+.classifications::-webkit-scrollbar-track {
+  background: transparent;
+}
+.classifications::-webkit-scrollbar-thumb {
+  background-color: #ba5f39;
+  border-radius: 3px;
+}
+
+.classifications button {
+  flex: 0 0 auto;
 }
 
 .categories button,
@@ -398,15 +444,16 @@ export default {
 
 /* 药材列表容器 */
 .herb-list {
+  position: relative;
+  overflow: visible;
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
   margin-top: 10px;
-  padding-top: 20px;
+  padding-top: 40px;
   margin-left: auto;
   margin-right: auto;
   width: 80%;
-  overflow-y: auto; /* 允许纵向滚动 */
+  /* 允许纵向滚动 -- removed overflow-y: auto */
   align-items: flex-start;
   align-content: flex-start;
   justify-content: center;
@@ -415,14 +462,13 @@ export default {
 /* 方形药材按钮：固定比例、柜子背景 */
 .herb-list button {
   position: relative; /* 绝对定位子元素需要 */
-  width: 16%;        /* 按钮宽度 */
+  width: 19%;        /* 按钮宽度 */
   aspect-ratio: 1 / 1; /* 强制正方形 */
-  padding: 10px;
-  border: none;
-  box-shadow: none;
   cursor: pointer;
   text-align: center;
   box-sizing: border-box;
+  border: none;
+  outline: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -430,11 +476,12 @@ export default {
   background: url('/cabinet.png') center center no-repeat; /* 默认柜子背景 */
   background-size: 80% auto;
   overflow: visible;  /* 允许放大的图片“溢出”到外面 */
+  z-index: 1;
 }
 
 .herb-list button:hover {
-  box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
   filter: brightness(1.05);
+  z-index: 10;
 }
 
 .herb-list button span {
@@ -453,18 +500,13 @@ export default {
   left: 50%;
   transform: translateX(-50%);
   color: #ffffff;
-  background: #4CAF50;
+  background: #b8860b;
   padding: 2px 6px;
   border-radius: 4px;
   white-space: nowrap;
   z-index: 2;
 }
 
-.herb-list button.selected {
-  background-color: #4CAF50;
-  color: white;
-  box-shadow: none;
-}
 
 /* 药材图片：默认隐藏，悬停时淡入 */
 .herb-list button .herb-image {
@@ -491,8 +533,8 @@ export default {
 }
 
 .selected-herbs {
-  width: 90%;
-  height: 60%;
+  width: 60%;
+  height: 48%;
   position: relative;
   overflow: visible;
   border: 1px solid #ccc;
@@ -511,7 +553,7 @@ export default {
   content: '';
   position: absolute;
   bottom: -10px;
-  left: 20%;
+  right: 10%;
   width: 0;
   height: 0;
   border-left: 10px solid transparent;
@@ -520,12 +562,10 @@ export default {
 }
 
 .selected-herb-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  justify-content: center;
-  align-items: flex-start;
   position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 200px;
 }
 
 .herb-ball {
@@ -717,7 +757,7 @@ export default {
 .close-btn {
   margin-top: 20px;
   padding: 8px 20px;
-  background-color: #4CAF50;
+  background-color: #ba5f39;
   color: white;
   border: none;
   border-radius: 5px;
@@ -738,7 +778,7 @@ export default {
 .result-section h3 {
   margin-top: 10px;
   font-size: 16px;
-  color: #4CAF50;
+  color: #ba5f39;
 }
 
 .result-section ul {
@@ -765,7 +805,6 @@ export default {
   .herb-game,
   .herb-game-herbs,
   .herb-submit {
-    background-color: #1e1e1e;
     color: #f0f0f0;
   }
 
@@ -773,26 +812,20 @@ export default {
   .categories button,
   .classifications button {
     background-color: #2a2a2a;
-    border-color: #4CAF50;
+    border-color: #ba5f39;
     color: #f0f0f0;
   }
 
   .categories button.active,
   .classifications button.active {
-    background-color: #4CAF50;
+    background-color: #ba5f39;
     color: #ffffff;
   }
 
   .herb-list button {
-    background-color: #2a2a2a;
-    box-shadow: 0 0 0 1px #555, 0 0 0 4px #333;
     color: #f0f0f0;
   }
 
-  .herb-list button.selected {
-    background-color: #4CAF50;
-    color: #fff;
-  }
 
   .selected-herbs {
     border: 1px solid #555;
@@ -802,9 +835,6 @@ export default {
     border-top-color: #555;
   }
 
-  .herb-list button:hover {
-    box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
-  }
 
   .herb-ball {
     background-color: #ba5f39;
@@ -868,5 +898,46 @@ export default {
 .pagination-controls button:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.submit-btn {
+  padding: 12px 24px;
+  background-color: #ba5f39;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.process-images-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7); /* changed from light to dark overlay */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.process-images {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.process-images img {
+  width: auto;
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
 }
 </style>

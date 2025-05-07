@@ -172,8 +172,14 @@
       </p>
     </div>
     <div class="about-us-images">
-      <img src="/huaxia.png" alt="info 1" />
-      <img src="/togawa.png" alt="info 2" />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/huaxia-dark.png" />
+        <img src="/huaxia.png" alt="info 1" />
+      </picture>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/togawa-dark.png" />
+        <img src="/togawa.png" alt="info 2" />
+      </picture>
     </div>
   </section>
 

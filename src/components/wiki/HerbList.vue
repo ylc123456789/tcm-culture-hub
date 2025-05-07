@@ -17,7 +17,7 @@
     </div>
 
     <button @click="toggleDisplayMode" class="toggle-mode-btn">
-      {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
+      {{ isClassificationMode ? $t('herbs.ClassificationMode') : $t('herbs.CategoryMode') }}
     </button>
 
     <!-- 搜索栏 -->
