@@ -370,7 +370,7 @@ export default {
   margin-bottom: 15px;
   padding: 8px 15px;
   background-color: white;
-  border: 1px solid #4CAF50;
+  border: 1px solid #ba5f39;
   border-radius: 5px;
   cursor: pointer;
 }
@@ -386,13 +386,13 @@ export default {
 .classifications button {
   padding: 8px 15px;
   background-color: white;
-  border: 1px solid #4CAF50;
+  border: 1px solid #ba5f39;
   border-radius: 5px;
   cursor: pointer;
 }
 .categories button.active,
 .classifications button.active {
-  background-color: #4CAF50;
+  background-color: #ba5f39;
   color: white;
 }
 
@@ -532,7 +532,7 @@ export default {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background-color: #4CAF50;
+  background-color: #ba5f39;
   color: white;
   display: flex;
   flex-direction: column;
@@ -807,7 +807,7 @@ export default {
   }
 
   .herb-ball {
-    background-color: #388e3c;
+    background-color: #ba5f39;
   }
 
   .smoke {
@@ -825,7 +825,7 @@ export default {
   }
 
   .close-btn {
-    background-color: #4CAF50;
+    background-color: #ba5f39;
     color: white;
   }
 }
