@@ -1,32 +1,30 @@
 <template>
-  <div
-      class="story-entry"
-      tabindex="0"
-      @click="enterStory(story.id)"
-      @keydown="enterStory(story.id)"
-      ref="entry"
-  >
-    <!-- 背景轮播容器 -->
-    <div class="background-container">
-      <img
-          v-for="(bg, idx) in backgroundImages"
-          :key="idx"
-          :src="bg"
-          class="background-image"
-          :class="{ active: idx === currentBgIndex }"
-      />
+  <div class="story-container" ref="container" @scroll="onScroll">
+    <!-- 左侧指示点 -->
+    <div class="scroll-indicator">
+      <span
+          v-for="(story, idx) in stories"
+          :key="'dot-' + idx"
+          :class="{ dot: true, active: currentIndex === idx }"
+      ></span>
     </div>
 
-    <!-- 半透明遮罩 -->
-    <div class="overlay"></div>
+    <!-- 故事部分 -->
+    <section
+        v-for="(story, idx) in stories"
+        :key="idx"
+        class="story-section"
+        :style="{ backgroundImage: `url(${story.bg})` }"
+        @click="enterStory(story.id)"
+    >
+      <div class="overlay"></div>
+      <div class="story-info">
+        <h2>{{ story.name }}</h2>
+        <p>{{ $t('story.prompt') }}</p>
+      </div>
+    </section>
 
-    <!-- 文本内容 -->
-    <div class="content">
-      <!-- 标题使用t('story.title')，可在 locales 文件里定义中英文 -->
-      <h1 class="title">{{ $t('story.title') }}</h1>
-      <!-- 提示同理 -->
-      <p class="prompt">{{ $t('story.prompt') }}</p>
-    </div>
+
   </div>
 </template>
 
@@ -34,35 +32,33 @@
 export default {
   data() {
     return {
-      backgroundImages: [],
-      currentBgIndex: 0,
-      bgTimer: null,
+      showArrow: false,
+      currentIndex: 0,
       stories: [
         {
           id: 1,
-          name: '故事模式',
-          thumb: '/public/storyImage/images/thumbs/01.jpg',
+          name: '藿香正气',
+          bg: this.getImageUrl('/static/Story/bg_storm.jpg'),
+        },
+        {
+          id: 2,
+          name: '灵芝传说',
+          bg: this.getImageUrl('/static/Story/cabin.png'),
+        },
+        {
+          id: 3,
+          name: '草本之心',
+          bg: this.getImageUrl('/static/Story/discuss.png'),
         },
       ],
     };
   },
-  computed: {
-    story() {
-      return this.stories[0];
-    },
-  },
   mounted() {
-    this.$refs.entry.focus();
-    this.startBgRotation();
-    // ✅ 在 mounted 中调用 getImageUrl
-    this.backgroundImages = [
-      this.getImageUrl('/static/Story/bg_storm.jpg'),
-      this.getImageUrl('/static/Story/cabin.png'),
-      this.getImageUrl('/static/Story/discuss.png'),
-    ];
+    this.checkScrollable();
+    window.addEventListener('resize', this.checkScrollable);
   },
-  beforeUnmount() {
-    clearInterval(this.bgTimer);
+  beforeDestroy() {
+    window.removeEventListener('resize', this.checkScrollable);
   },
   methods: {
     enterStory(storyId) {
@@ -74,114 +70,114 @@ export default {
         },
       });
     },
-    startBgRotation() {
-      this.bgTimer = setInterval(() => {
-        this.currentBgIndex =
-            (this.currentBgIndex + 1) % this.backgroundImages.length;
-      }, 5000);
-    },
-    // ✅ 放在 methods 里
     getImageUrl(imagePath) {
       const baseURL = window.location.origin.includes('localhost')
           ? 'http://localhost:5000'
           : window.location.origin;
       return `${baseURL}${imagePath}`;
     },
+    checkScrollable() {
+      const el = this.$refs.container;
+      this.showArrow = el.scrollHeight > el.clientHeight;
+    },
+    onScroll() {
+      const scrollTop = this.$refs.container.scrollTop;
+      const sectionHeight = window.innerHeight;
+      this.currentIndex = Math.round(scrollTop / sectionHeight);
+      this.showArrow = false;
+    },
   },
 };
 </script>
 
-
 <style scoped>
-/* 容器 & 对齐 */
-.story-entry {
-  position: relative;
-  width: 100vw;
+.story-container {
   height: 100vh;
-  overflow: hidden;
-  outline: none;
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+  position: relative;
+}
+
+/* 每个故事 section 占满整页 */
+.story-section {
+  height: 100vh;
+  width: 100vw;
+  scroll-snap-align: start;
+  position: relative;
+  background-size: cover;
+  background-position: center;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* 背景轮播容器，所有图片堆叠在一起 */
-.background-container {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-.background-image {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(4px) brightness(0.6);
-  opacity: 0;
-  transition: opacity 1s ease-in-out;
-}
-/* 当前这张图才显现 */
-.background-image.active {
-  opacity: 1;
-}
-
-/* 遮罩：淡入 */
+/* 遮罩 */
 .overlay {
   position: absolute;
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.4);
-  animation: fadeInOverlay 1s ease-out forwards;
-}
-@keyframes fadeInOverlay {
-  from { opacity: 0; }
-  to   { opacity: 1; }
 }
 
-/* 文字容器 */
-.content {
-  position: relative;
+/* 文本 */
+.story-info {
+  position: absolute;
+  bottom: 80px;
+  width: 100%;
   text-align: center;
-  color: #fff;
-  z-index: 1;
-  animation: fadeInUp 1.2s ease-out forwards;
-}
-@keyframes fadeInUp {
-  0% {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  color: white;
+  z-index: 2;
 }
 
-/* 标题：稍晚上浮 */
-.title {
+.story-info h2 {
   font-size: 3rem;
-  margin-bottom: 1rem;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-  opacity: 0;
-  animation: fadeInUp 1s ease-out 0.5s forwards;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 
-/* 提示：闪烁 */
-.prompt {
-  font-size: 1.5rem;
-  opacity: 0;
-  animation: fadeInUp 1s ease-out 1s forwards,
-  blink 5s infinite 2s;
-}
-@keyframes blink {
-  0%, 50%, 100% { opacity: 1; }
-  25%, 75%      { opacity: 0; }
+.story-info p {
+  font-size: 1.2rem;
+  margin-top: 10px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
-/* Utility: 禁用选中 */
-.story-entry, .story-entry * {
+/* 禁止选中 */
+.story-container,
+.story-container * {
   user-select: none;
+}
+
+/* 隐藏滚动条 */
+.story-container::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* 左侧圆点指示器 */
+.scroll-indicator {
+  position: fixed;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 10;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #888;
+  transition: background-color 0.3s ease;
+}
+
+.dot.active {
+  background-color: #ffa45c;
 }
 </style>
