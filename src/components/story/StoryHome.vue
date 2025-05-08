@@ -67,13 +67,23 @@ export default {
   },
   methods: {
     enterStory(storyId) {
-      this.$router.push({
-        name: 'story1',
-        params: {
-          storyId,
-          lang: this.$route.params.lang,
-        },
-      });
+      if (storyId === 1) {
+        this.$router.push({
+          name: 'story1',
+          params: {
+            storyId,
+            lang: this.$route.params.lang,
+          },
+        });
+      } else {
+        this.$router.push({
+          name: 'storyUncompletePage',
+          params: {
+            storyId,
+            lang: this.$route.params.lang,
+          },
+        });
+      }
     },
     getImageUrl(imagePath) {
       const baseURL = window.location.origin.includes('localhost')

@@ -33,7 +33,6 @@
 
     <!-- 加载提示 -->
     <div v-if="isLoading">
-      <p>正在加载故事...</p>
     </div>
   </div>
 </template>
