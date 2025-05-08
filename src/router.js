@@ -24,6 +24,7 @@ import StoryHome from "@/components/story/StoryHome.vue";
 import LogManagement from './components/admin/LogManagement.vue'
 import HerbGame from "@/components/game/HerbGame.vue";
 import PrescriptionGame from "@/components/game/PrescriptionGame.vue";
+import storyUncompletePage from "@/components/story/storyUncompletePage.vue";
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -49,6 +50,13 @@ const routes = [
         component: story1,
         props: true  // 启用 props，使得 storyId 可以作为组件的 prop 传递
     },
+    {
+        path: '/:lang/story/UncompletedPage/:storyId',
+        name: 'storyUncompletePage',
+        component: storyUncompletePage,
+        props: true
+    },
+
     // 新增的管理页面路由，带有子路由
     {
         path: '/:lang/admin',

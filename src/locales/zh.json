@@ -129,7 +129,8 @@
   "story": {
     "title": "故事模式",
     "prompt": "点击开始体验",
-    "back_to_home": "⟵ 返回"
+    "back_to_home": "⟵ 返回",
+    "Coming soon":"敬请期待"
   },
   "auth": {
     "login": "登录",

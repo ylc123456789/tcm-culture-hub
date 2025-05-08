@@ -129,7 +129,8 @@
   "story": {
     "title": "Story Mode",
     "prompt": "Click to start",
-    "back_to_home": "⟵ Back"
+    "back_to_home": "⟵ Back",
+    "Coming soon": "Coming soon"
   },
   "auth": {
     "login": "Login",
