@@ -19,8 +19,8 @@
       <!-- 切换分类/性味模式按钮 -->
       <button @click="toggleDisplayMode" class="toggle-mode-btn">
         {{ isClassificationMode
-          ? $t('herbs.backToCategoryMode')
-          : $t('herbs.enterClassificationMode') }}
+          ? $t('herbs.ClassificationMode')
+          : $t('herbs.CategoryMode') }}
       </button>
 
       <div v-if="isClassificationMode">

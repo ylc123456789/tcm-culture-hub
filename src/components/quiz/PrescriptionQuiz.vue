@@ -66,7 +66,7 @@
               {{ $t('herbs.search') }}
             </button>
             <button @click="toggleDisplayMode" class="toggle-mode-btn">
-              {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
+              {{ isClassificationMode ? $t('herbs.ClassificationMode') : $t('herbs.CategoryMode') }}
             </button>
             <button @click="submitAnswer" class="submit-btn">{{ $t('quiz.submit') }}</button>
           </div>

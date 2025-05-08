@@ -9,7 +9,7 @@
 
     <!-- 分组模式切换按钮，仅在非搜索模式下显示 -->
     <button @click="toggleDisplayMode" class="toggle-mode-btn" v-if="!isSearchMode">
-      {{ isClassificationMode ? $t('herbs.backToCategoryMode') : $t('herbs.enterClassificationMode') }}
+      {{ isClassificationMode ? $t('herbs.ClassificationMode') : $t('herbs.CategoryMode') }}
     </button>
 
     <!-- 搜索模式 -->

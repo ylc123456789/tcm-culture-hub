@@ -1,15 +1,16 @@
 <template>
   <div class="quiz-page">
     <!-- 菜单状态：左右分栏布局 -->
-    <div v-if="!quizActive" class="quiz-menu">
-      <div class="quiz-column left">
+    <div v-if="!quizActive" class="quiz-menu" :class="quizMenuClass"
+         @mouseleave="setHover('')">
+      <div class="quiz-column left" @mouseenter="setHover('left')">
         <div class="content-overlay">
           <h2>{{ $t('quiz.imageHerbQuiz') }}</h2>
           <RankingList />
           <button @click="startQuiz('imageHerb')">{{ $t('quiz.startQuiz') }}</button>
         </div>
       </div>
-      <div class="quiz-column right">
+      <div class="quiz-column right" @mouseenter="setHover('right')">
         <div class="content-overlay">
           <h2>{{ $t('quiz.prescriptionQuiz') }}</h2>
           <PrescriptionRankingList />
@@ -53,6 +54,11 @@ export default {
     // 当前加载的 quiz 组件
     const activeQuizComponent = ref(null);
 
+    const quizMenuClass = ref('');
+    const setHover = (side) => {
+      quizMenuClass.value = side ? `hover-${side}` : '';
+    };
+
     // 根据选择启动对应的 quiz
     const startQuiz = (quizType) => {
       if (quizType === 'imageHerb') {
@@ -69,7 +75,7 @@ export default {
       activeQuizComponent.value = null;
     };
 
-    return { route, quizActive, activeQuizComponent, startQuiz, handleBack };
+    return { route, quizActive, activeQuizComponent, startQuiz, handleBack, quizMenuClass, setHover };
   }
 };
 </script>
@@ -86,6 +92,21 @@ export default {
 .quiz-menu {
   display: flex;
   height: 100%;
+  position: relative;
+}
+
+.quiz-menu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 200%; /* 让它横向足够长 */
+  height: 2px; /* 变成一条横线 */
+  background: rgba(0, 0, 0, 0.3);
+  transform: rotate(20deg) translate(-50%, 0); /* 旋转并居中 */
+  transform-origin: center;
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* 每个分栏均分屏幕，并设置背景图片 */
@@ -94,16 +115,19 @@ export default {
   position: relative;
   background-size: cover;
   background-position: center;
+  transition: flex 0.4s ease, filter 0.4s ease, clip-path 0.4s ease;
 }
 
 /* 左侧背景图片（修改下面 URL 为你实际图片的地址） */
 .quiz-column.left {
   background-image: url('/herbQuiz.jpg');
+  z-index: 1;
 }
 
 /* 右侧背景图片（修改下面 URL 为你实际图片的地址） */
 .quiz-column.right {
   background-image: url('/preQuiz.png');
+  z-index: 1;
 }
 
 /* 内容叠加层，提升文本和按钮的可读性 */
@@ -141,5 +165,22 @@ export default {
 .quiz-container {
   height: 100%;
   overflow-y: auto;
+}
+
+.quiz-menu.hover-left .left {
+  flex: 2;
+  filter: brightness(1);
+}
+.quiz-menu.hover-left .right {
+  flex: 1;
+  filter: brightness(0.5);
+}
+.quiz-menu.hover-right .left {
+  flex: 1;
+  filter: brightness(0.5);
+}
+.quiz-menu.hover-right .right {
+  flex: 2;
+  filter: brightness(1);
 }
 </style>

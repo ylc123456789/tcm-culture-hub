@@ -65,16 +65,15 @@
       <!-- 显示已选择药材 -->
       <div class="selected-herbs">
         <div class="selected-herbs__content">
-          <h3>{{ $t('game.selectedHerbs') }}</h3>
           <div class="selected-herb-list">
             <div
-                v-for="(herb, index) in selectedHerbs"
-                :key="herb.id"
-                class="herb-ball"
-                :style="getHerbStyle(index)"
-                @click="removeHerb(herb.id)"
+              v-for="(herb, index) in selectedHerbs"
+              :key="herb.id"
+              class="herb-handwriting"
+              :style="{ animationDelay: `${index * 0.2}s` }"
+              @click="removeHerb(herb.id)"
             >
-              <span>{{ herb.name }}</span>
+              {{ herb.name }}
             </div>
           </div>
         </div>
@@ -130,6 +129,7 @@
         <img v-if="currentProcessStep === 3" src="/process3.png" alt="步骤3" />
       </div>
     </div>
+    <ChatBot></ChatBot>
   </div>
 </template>
 
@@ -144,6 +144,7 @@ import {
   getHerbsByClassification
 } from '@/api/tcm/herbwiki.js';
 import { getFuzzyPrescription } from '@/api/tcm/gameApi.js';
+import ChatBot from "@/components/AI/ChatBot.vue";
 
 const imageLoaded = ref({});
 
@@ -163,6 +164,7 @@ const getHerbStyle = (index) => {
 
 export default {
   name: 'HerbGame',
+  components: {ChatBot},
   props: {
     lang: {
       type: String,
@@ -363,6 +365,7 @@ export default {
 
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap');
 @import "../../assets/css/component.css";
 
 .herb-game {
@@ -385,12 +388,15 @@ export default {
 }
 
 .toggle-mode-btn {
-  margin-bottom: 15px;
-  padding: 8px 15px;
-  background-color: white;
-  border: 1px solid #ba5f39;
-  border-radius: 5px;
+  margin-bottom: 20px;
+  padding: 10px 18px;
+  background-color: #fff8f0;
+  border: 2px solid #ba5f39;
+  border-radius: 6px;
   cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 /* 分类横向滚动（classifications） */
@@ -405,7 +411,7 @@ export default {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  max-height: 80px;
+  max-height: 120px;
   overflow-y: auto;
   padding-bottom: 5px;
   scrollbar-width: thin;
@@ -533,12 +539,11 @@ export default {
 }
 
 .selected-herbs {
-  width: 60%;
-  height: 48%;
+  width: 57%;
+  height: 47%;
   position: relative;
   overflow: visible;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  margin-left: 10px;
 }
 
 .selected-herbs__content {
@@ -547,7 +552,22 @@ export default {
   overflow-y: auto;
   padding: 10px;
   box-sizing: border-box;
+  /* Use browser default scrollbar color */
+  scrollbar-width: thin;
+  scrollbar-color: auto;
 }
+/* Custom scrollbar for Webkit browsers */
+.selected-herbs__content::-webkit-scrollbar {
+  width: 8px;
+}
+.selected-herbs__content::-webkit-scrollbar-track {
+  background: transparent;
+}
+.selected-herbs__content::-webkit-scrollbar-thumb {
+  background-color: #33302e;
+  border-radius: 4px;
+}
+
 
 .selected-herbs::after {
   content: '';
@@ -563,163 +583,53 @@ export default {
 
 .selected-herb-list {
   position: relative;
-  width: 100%;
+  width: auto;
   height: auto;
-  min-height: 200px;
-}
-
-.herb-ball {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background-color: #ba5f39;
-  color: white;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  opacity: 0;
-  animation: fall 1s forwards;
-  text-align: center;
-  padding: 4px;
-  font-size: 12px;
-  word-break: break-word;
-  line-height: 1.1;
+  gap: 8px;
 }
 
-.herb-ball:hover {
-  filter: brightness(0.8);
-}
-
-.herb-ball img {
-  width: 60px;
-  height: 60px;
-  object-fit: cover;
-  margin-bottom: 10px;
-}
-
-@keyframes fall {
-  0% {
-    transform: translateY(-200px);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.cauldron-btn {
-  padding: 20px;
-  border: none;
-  background: transparent;
+/* handwriting effect: reveal text using clip-path, width fits content */
+.herb-handwriting {
+  font-family: 'Zhi Mang Xing', cursive;
+  font-size: 25px;
+  color: #3e2f1c;
+  white-space: nowrap;
+  overflow: hidden;
+  display: inline-block;
   cursor: pointer;
-  width: 50%;
-  display: inline-block;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cauldron-btn:active {
-  transform: scale(0.95);
-}
-
-.cauldron-btn:hover {
-  filter: brightness(0.99);
-}
-
-.cauldron-btn img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-@keyframes shake {
-  0% { transform: rotate(0deg); }
-  25% { transform: rotate(3deg); }
-  50% { transform: rotate(-3deg); }
-  75% { transform: rotate(3deg); }
-  100% { transform: rotate(0deg); }
-}
-
-.cauldron-btn.shaking {
-  animation: shake 0.5s ease-in-out 3;
-}
-
-.cauldron-wrapper {
+  padding: 0px 0;
+  margin-bottom: 2px;
+  width: fit-content;
   position: relative;
-  display: inline-block;
+  clip-path: inset(0 100% 0 0);
+  animation: revealText 1s steps(20, end) forwards;
 }
 
-.smoke {
+.herb-handwriting::after {
+  content: '';
   position: absolute;
-  top: -10%;
-  width: 30px;
-  height: 30px;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.5), transparent);
-  border-radius: 50%;
-  animation: smoke-rise 2s ease-out forwards;
-  opacity: 0.6;
-  z-index: 2;
+  top: 50%;
+  left: -4px;
+  height: 2px;
+  background-color: #3e2f1c;
+  width: 0;
+  transform: translateY(-50%);
+  transition: width 0.4s ease;
 }
 
-.smoke1 {
-  left: 15%;
-  transform: translateX(-50%);
+.herb-handwriting:hover::after {
+  width: calc(100% + 8px);
 }
 
-.smoke2 {
-  left: 25%;
-  transform: translateX(-50%) scale(0.9);
-  animation-delay: 0.1s;
-}
 
-.smoke3 {
-  left: 31%;
-  transform: translateX(-50%) scale(1.1);
-  animation-delay: 0.2s;
-}
-
-@keyframes smoke-rise {
-  0% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 0.6;
-  }
-  100% {
-    transform: translate(-50%, -80px) scale(1.5);
-    opacity: 0;
+@keyframes revealText {
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 
-.cauldron-img-wrapper {
-  position: relative;
-  width: 100%;
-  height: auto;
-}
-
-.cauldron-img-wrapper img {
-  width: 100%;
-  display: flex;
-}
-
-.flash {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: white;
-  opacity: 0.8;
-  z-index: 3;
-  animation: flash-blink 0.5s ease-out 3;
-  pointer-events: none;
-}
-
-@keyframes flash-blink {
-  0%, 100% { opacity: 0.1; }
-  50% { opacity: 0.8; }
-}
 
 .result-modal-overlay {
   position: fixed;
@@ -808,7 +718,12 @@ export default {
     color: #f0f0f0;
   }
 
-  .toggle-mode-btn,
+  .toggle-mode-btn {
+    background-color: #2a2a2a;
+    border-color: #ba5f39;
+    color: #f0f0f0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
   .categories button,
   .classifications button {
     background-color: #2a2a2a;
@@ -827,22 +742,10 @@ export default {
   }
 
 
-  .selected-herbs {
-    border: 1px solid #555;
-  }
-
   .selected-herbs::after {
     border-top-color: #555;
   }
 
-
-  .herb-ball {
-    background-color: #ba5f39;
-  }
-
-  .smoke {
-    background: #cccccc;
-  }
 
   .result-modal-overlay {
     background-color: rgba(0, 0, 0, 0.7);
@@ -857,6 +760,11 @@ export default {
   .close-btn {
     background-color: #ba5f39;
     color: white;
+  }
+
+  /* Ensure all result-section li elements (including those with {{ $t('game.none') }}) appear white in dark mode */
+  .result-section li {
+    color: #f0f0f0;
   }
 }
 
@@ -940,4 +848,8 @@ export default {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   border-radius: 8px;
 }
+
+
+
 </style>
+

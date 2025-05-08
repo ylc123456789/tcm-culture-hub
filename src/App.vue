@@ -1,5 +1,6 @@
 <template>
   <!-- 折叠状态图标条，仅在侧边栏关闭时显示 -->
+  <div :class="{ 'force-dark-nav': route.name === 'HerbGame' }">
   <aside
       class="sidebar-collapsed"
       v-if="!isSidebarOpen"
@@ -63,7 +64,7 @@
       <Bars3Icon />
     </button>
   </aside>
-
+  </div>
   <!-- 展开状态侧边栏（原有样式） -->
   <aside class="sidebar" :class="{ open: isSidebarOpen }">
     <button class="close-btn" @click="toggleSidebar">×</button>
@@ -354,5 +355,24 @@ main {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+.force-dark-nav .sidebar-collapsed {
+  background: #000 !important;
+}
+.force-dark-nav .sidebar-collapsed .icon-btn {
+  color: white !important;
+}
+.force-dark-nav .sidebar-collapsed .icon-btn:hover {
+  color: #ccc !important;
+}
+.force-dark-nav .sidebar {
+  background-color: #000 !important;
+}
+.force-dark-nav .sidebar-nav button {
+  color: white !important;
+}
+.force-dark-nav .sidebar-nav button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
 }
 </style>

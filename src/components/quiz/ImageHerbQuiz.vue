@@ -343,6 +343,13 @@ onMounted(() => {
   width: 80%;
 }
 
+@media (prefers-color-scheme: dark) {
+  .result-card {
+    background-color: #2b2b2b;
+    border: 1px solid #444;
+  }
+}
+
 .result-list {
   list-style: none;
   padding: 0;

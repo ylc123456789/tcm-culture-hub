@@ -401,4 +401,20 @@ export default {
   background-color: #ba5f39;
   color: white;
 }
+
+@media (prefers-color-scheme: dark) {
+  .category-sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .category-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .category-sidebar::-webkit-scrollbar-thumb {
+    background-color: #666;
+    border-radius: 4px;
+  }
+  .category-sidebar {
+    scrollbar-color: #666 transparent;
+  }
+}
 </style>

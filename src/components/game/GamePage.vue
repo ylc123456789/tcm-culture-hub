@@ -12,6 +12,7 @@
       </router-link>
     </div>
 
+    <ChatBot></ChatBot>
   </div>
 </template>
 
