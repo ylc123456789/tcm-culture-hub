@@ -128,7 +128,7 @@
   },
   "story": {
     "title": "Story Mode",
-    "prompt": "Press any key or click to start",
+    "prompt": "Click to start",
     "back_to_home": "⟵ Back"
   },
   "auth": {

@@ -1,29 +1,42 @@
 <template>
-  <div class="story-container" ref="container" @scroll="onScroll">
-    <!-- 左侧指示点 -->
-    <div class="scroll-indicator">
+  <div class="carousel-container">
+    <!-- 左右切换 -->
+    <div class="click-zone left-zone" @click="prevSlide">
+      <div class="arrow-indicator left-arrow">‹</div>
+    </div>
+
+    <div class="click-zone right-zone" @click="nextSlide">
+      <div class="arrow-indicator right-arrow">›</div>
+    </div>
+    <!-- 故事卡片容器 -->
+    <div class="carousel-track" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+      <div
+          v-for="(story, idx) in stories"
+          :key="idx"
+          class="carousel-slide"
+          :style="{ backgroundImage: `url(${story.bg})` }"
+          @click="enterStory(story.id)"
+      >
+        <div class="overlay"></div>
+        <div class="story-info" :key="currentIndex">
+          <h2 class="story-title">{{ stories[currentIndex].name }}</h2>
+          <p class="story-prompt blink">{{ $t('story.prompt') }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 圆点指示器 -->
+    <div class="dot-indicator">
       <span
           v-for="(story, idx) in stories"
           :key="'dot-' + idx"
           :class="{ dot: true, active: currentIndex === idx }"
+          @click="goToSlide(idx)"
       ></span>
     </div>
-
-    <!-- 故事部分 -->
-    <section
-        v-for="(story, idx) in stories"
-        :key="idx"
-        class="story-section"
-        :style="{ backgroundImage: `url(${story.bg})` }"
-        @click="enterStory(story.id)"
-    >
-      <div class="overlay"></div>
-      <div class="story-info">
-        <h2>{{ story.name }}</h2>
-        <p>{{ $t('story.prompt') }}</p>
-      </div>
-    </section>
-
+    <!-- 左右点击区域，隐藏按钮 UI，只保留点击功能 -->
+    <div class="click-zone left-zone" @click="prevSlide"></div>
+    <div class="click-zone right-zone" @click="nextSlide"></div>
 
   </div>
 </template>
@@ -32,7 +45,6 @@
 export default {
   data() {
     return {
-      showArrow: false,
       currentIndex: 0,
       stories: [
         {
@@ -43,7 +55,7 @@ export default {
         {
           id: 2,
           name: '灵芝传说',
-          bg: this.getImageUrl('/static/Story/cabin.png'),
+          bg: this.getImageUrl('/static/Story/cabin_light.png'),
         },
         {
           id: 3,
@@ -52,13 +64,6 @@ export default {
         },
       ],
     };
-  },
-  mounted() {
-    this.checkScrollable();
-    window.addEventListener('resize', this.checkScrollable);
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.checkScrollable);
   },
   methods: {
     enterStory(storyId) {
@@ -76,108 +81,179 @@ export default {
           : window.location.origin;
       return `${baseURL}${imagePath}`;
     },
-    checkScrollable() {
-      const el = this.$refs.container;
-      this.showArrow = el.scrollHeight > el.clientHeight;
+    nextSlide() {
+      if (this.currentIndex < this.stories.length - 1) {
+        this.currentIndex++;
+      } else {
+        this.currentIndex = 0; // 右边到头，跳回第一个
+      }
     },
-    onScroll() {
-      const scrollTop = this.$refs.container.scrollTop;
-      const sectionHeight = window.innerHeight;
-      this.currentIndex = Math.round(scrollTop / sectionHeight);
-      this.showArrow = false;
+    prevSlide() {
+      if (this.currentIndex > 0) {
+        this.currentIndex--;
+      } else {
+        this.currentIndex = this.stories.length - 1; // 左边到头，跳回最后一个
+      }
+    },
+    goToSlide(idx) {
+      this.currentIndex = idx;
     },
   },
 };
 </script>
 
 <style scoped>
-.story-container {
-  height: 100vh;
-  scroll-snap-type: y mandatory;
-  overflow-y: scroll;
-  scroll-behavior: smooth;
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&display=swap');
+
+.carousel-container {
   position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #111;
 }
 
-/* 每个故事 section 占满整页 */
-.story-section {
-  height: 100vh;
-  width: 100vw;
-  scroll-snap-align: start;
-  position: relative;
+.carousel-track {
+  display: flex;
+  transition: transform 0.6s ease-in-out;
+  height: 100%;
+}
+
+.carousel-slide {
+  min-width: 100%;
+  height: 100%;
   background-size: cover;
   background-position: center;
+  position: relative;
   cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-/* 遮罩 */
 .overlay {
   position: absolute;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px) brightness(0.6);
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1;
 }
 
-/* 文本 */
+@keyframes fadeInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
 .story-info {
-  position: absolute;
-  bottom: 80px;
-  width: 100%;
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 30px;
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  max-width: 70%;
   text-align: center;
   color: white;
-  z-index: 2;
+  font-family: 'Noto Serif SC', serif;
+  animation: fadeInUp 0.9s ease-out;
 }
 
-.story-info h2 {
-  font-size: 3rem;
-  margin: 0;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+/* 更精细地控制标题与文字动画延迟 */
+.story-title {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  opacity: 0;
+  animation: fadeInUp 0.9s ease-out 0.3s forwards;
 }
 
-.story-info p {
-  font-size: 1.2rem;
-  margin-top: 10px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+@keyframes slowBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
 }
 
-/* 禁止选中 */
-.story-container,
-.story-container * {
+.blink {
+  animation: slowBlink 2.5s ease-in-out infinite;
+}
+
+
+.story-prompt {
+  font-size: 1.1rem;
+  opacity: 0;
+  animation: fadeInUp 0.9s ease-out 0.6s forwards;
+}
+
+/* 点击区域 */
+.click-zone {
+  position: absolute;
+  top: 0;
+  width: 40%;
+  height: 100%;
+  z-index: 8;
+}
+
+.left-zone {
+  left: 0;
+}
+
+.right-zone {
+  right: 0;
+}
+
+/* 箭头提示 */
+.arrow-indicator {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2.5rem;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.3s ease;
+  pointer-events: none; /* 不影响点击区域 */
   user-select: none;
 }
 
-/* 隐藏滚动条 */
-.story-container::-webkit-scrollbar {
-  display: none;
+.left-arrow {
+  left: 80px;
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+.right-arrow {
+  right: 80px;
 }
 
-/* 左侧圆点指示器 */
-.scroll-indicator {
-  position: fixed;
-  top: 50%;
-  left: 20px;
-  transform: translateY(-50%);
+.click-zone:hover .arrow-indicator {
+  color: #fff;
+}
+
+/* 圆点指示器 */
+.dot-indicator {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  flex-direction: column;
-  gap: 15px;
-  z-index: 10;
+  gap: 12px;
+  z-index: 5;
 }
 
 .dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background-color: #888;
-  transition: background-color 0.3s ease;
+  background-color: rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
 }
-
 .dot.active {
   background-color: #ffa45c;
+  transform: scale(1.3);
 }
 </style>

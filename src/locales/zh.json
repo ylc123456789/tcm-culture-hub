@@ -128,7 +128,7 @@
   },
   "story": {
     "title": "故事模式",
-    "prompt": "按任意键或点击开始体验",
+    "prompt": "点击开始体验",
     "back_to_home": "⟵ 返回"
   },
   "auth": {
