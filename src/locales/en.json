@@ -95,7 +95,20 @@
     "matchSuccess": "Match succeeded",
     "cauldronAlt": "Cauldron",
     "intro": "Play the role of an ancient Chinese doctor and experience the pleasure of preparing prescriptions. This will help deepen your understanding of traditional Chinese medicine formulas.",
-    "enterClinic": "Enter the clinic"
+    "enterClinic": "Enter the clinic",
+    "help": "Help",
+    "helpTitle": "How to Play",
+    "helpContent": [
+      "This is a Traditional Chinese Medicine (TCM) Prescription Simulator. Users can freely select herbs to simulate the process of formulating a prescription.",
+      "- The left section is the herb selection area.",
+      "- You can switch herb categories at the top (e.g., by function or flavor/nature).",
+      "- Click on a cabinet door to select the corresponding herb.",
+      "- Selected herbs appear in the right section.",
+      "- Click on a herb name to remove it from the selection.",
+      "- After clicking the 'Finish Prescription' button, the system will:",
+      "  - Search the database for exact matches;",
+      "  - And list partial matches (fuzzy results) based on the selected herbs."
+    ]
 
   },
   "quiz": {
@@ -254,7 +267,7 @@
     "preWikiDescription": "Discover a collection of well-known and effective prescriptions used in Traditional Chinese Medicine. Understand their ingredients, preparation methods, and therapeutic benefits.",
     "quiz": "Quizzes",
     "quizDescription": "Test your knowledge of Chinese medicine with interactive quizzes! Challenge yourself on topics like herbs, prescriptions, and TCM principles while improving your understanding.",
-    "game": "Games",
+    "game": "Game",
     "gameDescription": "Engage with our fun and educational games that allow you to learn about Chinese medicinal herbs and prescriptions through interactive challenges and mini-games.",
     "story": "TCM History",
     "storyDescription": "Uncover the fascinating history and origins of Traditional Chinese Medicine. Learn about the cultural significance and the legendary figures who shaped TCM.",

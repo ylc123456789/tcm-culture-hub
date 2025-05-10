@@ -46,7 +46,7 @@ export default {
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  background-color: transparent; /* 默认浅灰色 */
+  background-color: rgba(172, 145, 94, 0.7); /* 默认浅灰色 */
   color: #333; /* 默认文字颜色 */
 }
 
@@ -62,7 +62,7 @@ export default {
 /* 深色模式 */
 @media (prefers-color-scheme: dark) {
   .ranking-list {
-    background-color: transparent; /* 更亮一些的灰色 */
+    background-color: rgba(172, 145, 94, 0.7); /* 更亮一些的灰色 */
     color: #fff; /* 让文字变白，提高对比度 */
   }
 

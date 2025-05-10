@@ -1,6 +1,6 @@
 <template>
   <!-- 折叠状态图标条，仅在侧边栏关闭时显示 -->
-  <div :class="{ 'force-dark-nav': route.name === 'HerbGame' }">
+  <div :class="{ 'force-dark-nav': route.name === 'HerbGame' || route.name === 'GamePage' }">
   <aside
       class="sidebar-collapsed"
       v-if="!isSidebarOpen"

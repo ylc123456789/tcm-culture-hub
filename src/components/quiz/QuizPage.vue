@@ -5,16 +5,22 @@
          @mouseleave="setHover('')">
       <div class="quiz-column left" @mouseenter="setHover('left')">
         <div class="content-overlay">
-          <h2>{{ $t('quiz.imageHerbQuiz') }}</h2>
+          <h1>{{ $t('quiz.imageHerbQuiz') }}</h1>
           <RankingList />
-          <button @click="startQuiz('imageHerb')">{{ $t('quiz.startQuiz') }}</button>
+          <button class="image-text-button" @click="startQuiz('imageHerb')">
+            <img src="/button1.png" alt="开始测试" />
+            <span>{{ $t('quiz.startQuiz') }}</span>
+          </button>
         </div>
       </div>
       <div class="quiz-column right" @mouseenter="setHover('right')">
         <div class="content-overlay">
-          <h2>{{ $t('quiz.prescriptionQuiz') }}</h2>
+          <h1>{{ $t('quiz.prescriptionQuiz') }}</h1>
           <PrescriptionRankingList />
-          <button @click="startQuiz('prescription')">{{ $t('quiz.startQuiz') }}</button>
+          <button class="image-text-button" @click="startQuiz('prescription')">
+            <img src="/button1.png" alt="开始测试" />
+            <span>{{ $t('quiz.startQuiz') }}</span>
+          </button>
         </div>
       </div>
     </div>
@@ -81,6 +87,7 @@ export default {
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap');
 /* 设置页面占满整个屏幕 */
 .quiz-page {
   width: 100vw;
@@ -120,14 +127,18 @@ export default {
 
 /* 左侧背景图片（修改下面 URL 为你实际图片的地址） */
 .quiz-column.left {
-  background-image: url('/herbQuiz.jpg');
+  background-image: url('/herbQuiz.png');
   z-index: 1;
+  mask-image: linear-gradient(to right, #ac915e 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #ac915e 99%, transparent 100%);
 }
 
 /* 右侧背景图片（修改下面 URL 为你实际图片的地址） */
 .quiz-column.right {
   background-image: url('/preQuiz.png');
   z-index: 1;
+  mask-image: linear-gradient(to left, #ac915e 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #ac915e 99%, transparent 100%);
 }
 
 /* 内容叠加层，提升文本和按钮的可读性 */
@@ -146,19 +157,47 @@ export default {
 }
 
 /* 标题样式 */
-.quiz-column h2 {
+.quiz-column h1 {
   margin-bottom: 20px;
+  font-family: 'Zhi Mang Xing', cursive;
+  font-size: 64px;
+  color: #fff8dc; /* 显眼且与棕黄色背景有较好对比的亮米色 */
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6); /* 增强可读性 */
 }
 
-/* 按钮样式 */
-.quiz-column button {
-  padding: 10px 20px;
-  background-color: #4CAF50;
+.image-text-button {
+  position: relative;
+  background: none;
   border: none;
-  border-radius: 5px;
-  color: white;
+  padding: 0;
+  margin-top: 20px;
   cursor: pointer;
-  margin-top: 10px;
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.image-text-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 200px;
+}
+
+.image-text-button span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff8dc;
+  font-size: 24px;
+  font-weight: bold;
+  font-family: 'Zhi Mang Xing', cursive;
+  pointer-events: none;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.image-text-button:hover {
+  transform: scale(1.05);
 }
 
 /* 测验状态下容器样式 */

@@ -129,6 +129,19 @@
         <img v-if="currentProcessStep === 3" src="/process3.png" alt="步骤3" />
       </div>
     </div>
+
+    <!-- Help Button and Modal -->
+    <button class="help-btn" @click="showHelp = true">{{ $t('game.help') }}</button>
+
+    <div v-if="showHelp" class="help-modal-overlay">
+      <div class="help-modal">
+        <h2>{{ $t('game.helpTitle') }}</h2>
+        <div v-for="(line, idx) in $tm('game.helpContent')" :key="idx" class="help-line">
+          {{ line }}
+        </div>
+        <button class="close-btn" @click="showHelp = false">{{ $t('game.close') }}</button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -171,7 +184,7 @@ export default {
     }
   },
   setup() {
-    const { t } = useI18n();
+    const {t} = useI18n();
     const route = useRoute();
 
     const categories = ref([]);
@@ -196,14 +209,14 @@ export default {
     const itemsPerPage = 20;
 
     const totalPages = computed(() =>
-      Math.ceil(herbs.value.length / itemsPerPage)
+        Math.ceil(herbs.value.length / itemsPerPage)
     );
 
     const paginatedHerbs = computed(() =>
-      herbs.value.slice(
-        (currentPage.value - 1) * itemsPerPage,
-        currentPage.value * itemsPerPage
-      )
+        herbs.value.slice(
+            (currentPage.value - 1) * itemsPerPage,
+            currentPage.value * itemsPerPage
+        )
     );
 
     const nextPage = () => {
@@ -258,7 +271,7 @@ export default {
       if (exists) {
         selectedHerbs.value = selectedHerbs.value.filter(h => h.id !== id);
       } else {
-        selectedHerbs.value.push({ id: herb.id, name: herb.name });
+        selectedHerbs.value.push({id: herb.id, name: herb.name});
       }
     };
 
@@ -310,6 +323,7 @@ export default {
 
     // --- 新增流程步骤 ---
     const currentProcessStep = ref(0);
+    const showHelp = ref(false);
     // 新流程: 每次只显示一张图片，3步后弹窗
     const startPharmacyProcess = () => {
       if (selectedHerbs.value.length === 0) {
@@ -356,10 +370,11 @@ export default {
       nextPage,
       prevPage,
       currentProcessStep,
-      startPharmacyProcess
+      startPharmacyProcess,
+      showHelp
     };
   }
-};
+}
 </script>
 
 
@@ -386,33 +401,21 @@ export default {
   padding: 20px;
 }
 
-.toggle-mode-btn {
-  margin-bottom: 20px;
-  padding: 10px 18px;
-  background-color: #fff8f0;
-  border: 2px solid #ba5f39;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 16px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
 /* 分类横向滚动（classifications） */
 .categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 15px;
   margin-bottom: 20px;
 }
 
 .classifications {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 15px;
+  padding-left: 10px;
   max-height: 120px;
   overflow-y: auto;
-  padding-bottom: 5px;
   scrollbar-width: thin;
   scrollbar-color: #ba5f39 transparent;
 }
@@ -429,23 +432,52 @@ export default {
   border-radius: 3px;
 }
 
-.classifications button {
-  flex: 0 0 auto;
+/* Shared button style for toggle-mode, classifications, categories */
+.toggle-mode-btn,
+.classifications button,
+.categories button {
+  width: auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+  height: 30px;
+  background-image: url('/button2.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: transparent;
+  border: none;
+  font-weight: bold;
+  font-size: 12px;
+  color: #fff8dc;
+  text-align: center;
+  line-height: 30px;
 }
 
-.categories button,
-.classifications button {
-  padding: 8px 15px;
-  background-color: white;
-  border: 1px solid #ba5f39;
-  border-radius: 5px;
-  cursor: pointer;
+.toggle-mode-btn {
+  margin-bottom: 10px;
+  background-image: url("/button1.png");
 }
-.categories button.active,
-.classifications button.active {
-  background-color: #ba5f39;
-  color: white;
+
+/* Active state for classification/category buttons */
+.classifications button.active,
+.categories button.active {
+  background-image: url('/button1.png');
+  transform: scale(1.05);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  color: black;
 }
+
+.classifications button:hover,
+.categories button:hover{
+  transform: scale(1.05);
+  filter: brightness(1.1);
+}
+
+.toggle-mode-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+}
+
 
 /* 药材列表容器 */
 .herb-list {
@@ -717,25 +749,6 @@ export default {
     color: #f0f0f0;
   }
 
-  .toggle-mode-btn {
-    background-color: #2a2a2a;
-    border-color: #ba5f39;
-    color: #f0f0f0;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-  }
-  .categories button,
-  .classifications button {
-    background-color: #2a2a2a;
-    border-color: #ba5f39;
-    color: #f0f0f0;
-  }
-
-  .categories button.active,
-  .classifications button.active {
-    background-color: #ba5f39;
-    color: #ffffff;
-  }
-
   .herb-list button {
     color: #f0f0f0;
   }
@@ -809,13 +822,25 @@ export default {
 
 .submit-btn {
   padding: 12px 24px;
-  background-color: #ba5f39;
-  color: white;
   border: none;
   border-radius: 6px;
   font-size: 16px;
   cursor: pointer;
   margin-top: 20px;
+  background-image: url('/button1.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: transparent;
+  font-weight: bold;
+  color: #fff8dc;
+  text-align: center;
+  line-height: 30px;
+}
+
+.submit-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1);
 }
 
 .process-images-overlay {
@@ -849,6 +874,55 @@ export default {
 }
 
 
+ .help-btn {
+   position: fixed;
+   bottom: 20px;
+   left: 20px;
+   background-color: #ba5f39;
+   color: white;
+   border: none;
+   padding: 8px 16px;
+   font-weight: bold;
+   border-radius: 4px;
+   cursor: pointer;
+   z-index: 1001;
+ }
+
+.help-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.help-modal {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  max-width: 500px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  text-align: left;
+}
+
+.help-modal h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+  color: #2a2a2a;
+}
+
+
+.help-line {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+}
 
 </style>
 
