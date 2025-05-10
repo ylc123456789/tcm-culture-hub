@@ -29,6 +29,14 @@
           class="search-input"
           @keyup.enter="searchHerbs"
       />
+      <button
+        v-if="searchQuery"
+        @click="clearSearch"
+        class="clear-btn"
+        title="Clear search"
+      >
+        ×
+      </button>
       <button @click="searchHerbs" class="search-btn">
         {{ $t('herbs.search') }}
       </button>
@@ -184,6 +192,12 @@ export default {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
+    const clearSearch = () => {
+      searchQuery.value = '';
+      searchResults.value = [];
+      searchPerformed.value = false;
+      isSearchMode.value = false;
+    };
     return {
       groups,
       isSearchMode,
@@ -196,7 +210,8 @@ export default {
       searchHerbs,
       viewHerbDetail,
       getHue,
-      scrollToGroup
+      scrollToGroup,
+      clearSearch
     };
   }
 };
@@ -417,4 +432,18 @@ export default {
     scrollbar-color: #666 transparent;
   }
 }
+
+.clear-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--text);
+  padding: 4px;
+}
+.clear-btn:hover {
+  color: #ba5f39;
+}
+
 </style>
+

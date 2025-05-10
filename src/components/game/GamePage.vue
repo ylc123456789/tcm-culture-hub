@@ -1,42 +1,49 @@
 <template>
   <div class="game-page">
-    <h1>{{ $t('game.title') }}</h1>
-
-    <!-- 游戏选择按钮 -->
-    <div class="game-select">
-      <router-link :to="{ name: 'HerbGame', params: { lang } }" class="game-button">
-        {{ $t('game.herbMode') }}
-      </router-link>
-      <router-link :to="{ name: 'PrescriptionGame', params: { lang } }" class="game-button">
-        {{ $t('game.prescriptionMode') }}
-      </router-link>
+    <div v-if="!entered" class="intro-scene">
+      <img src="/gamePageBg.png" class="clinic-bg" :class="{ zooming: isZooming }" />
+      <div class="intro-overlay">
+        <h1>{{ $t('game.title') }}</h1>
+        <p>{{ $t('game.intro') }}</p>
+        <button @click="goToHerbGame" class="enter-btn">{{ $t('game.enterClinic') }}</button>
+      </div>
     </div>
 
-    <ChatBot></ChatBot>
+    <transition name="fade-zoom">
+      <div v-if="entered" class="game-select-scene">
+        <div class="game-select">
+          <router-link :to="{ name: 'HerbGame', params: { lang } }" class="game-button">
+            {{ $t('game.herbMode') }}
+          </router-link>
+          <router-link :to="{ name: 'PrescriptionGame', params: { lang } }" class="game-button">
+            {{ $t('game.prescriptionMode') }}
+          </router-link>
+        </div>
+      </div>
+    </transition>
+
   </div>
 </template>
 
-<script>
-import { useRoute } from 'vue-router';
+<script setup>
+import { ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import ChatBot from "@/components/AI/ChatBot.vue";
 import HerbGame from "@/components/game/HerbGame.vue";
 import PrescriptionGame from "@/components/game/PrescriptionGame.vue";
 
-export default {
-  name: 'GamePage',
-  components: {
-    ChatBot,
-    HerbGame,
-    PrescriptionGame
-  },
-  setup() {
-    const route = useRoute();
-    const lang = route.params.lang || 'zh';
+const route = useRoute();
+const router = useRouter();
+const lang = route.params.lang || 'zh';
 
-    return {
-      lang
-    };
-  }
+const entered = ref(false);
+const isZooming = ref(false);
+
+const goToHerbGame = () => {
+  isZooming.value = true;
+  setTimeout(() => {
+    router.push({ name: 'HerbGame', params: { lang } });
+  }, 1500);
 };
 </script>
 
@@ -45,8 +52,6 @@ export default {
   position: fixed;
   width: 100%;
   height: 100%;
-  background-color: #f9f9f9; /* 设置背景色 */
-  padding: 20px;
   box-sizing: border-box; /* 包括 padding 在内的宽高 */
   overflow-y: auto;
 }
@@ -78,6 +83,63 @@ export default {
   .game-button {
     background-color: #4CAF50;
     color: #ffffff;
+  }
+}
+
+.intro-scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.clinic-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.5s ease, filter 1.5s ease;
+}
+
+.clinic-bg.zooming {
+  transform: scale(1.5) translateY(-10%);
+  transform-origin: center center;
+  filter: brightness(0.6);
+}
+
+.intro-overlay {
+  position: absolute;
+  bottom: 10%;
+  left: 5%;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.4);
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 400px;
+}
+
+.enter-btn {
+  margin-top: 15px;
+  padding: 10px 20px;
+  font-size: 18px;
+  background-color: #ba5f39;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.fade-zoom-enter-active {
+  animation: fadeZoomIn 0.8s ease-out;
+}
+
+@keyframes fadeZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 </style>

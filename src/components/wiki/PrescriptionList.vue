@@ -11,6 +11,14 @@
           class="search-input"
           @keyup.enter="searchPrescriptions"
       />
+      <button
+          v-if="searchQuery"
+          @click="clearSearch"
+          class="clear-btn"
+          title="Clear search"
+      >
+        ×
+      </button>
       <button @click="searchPrescriptions" class="search-btn">
         {{ $t('prescriptions.searchButton') }}
       </button>
@@ -138,6 +146,13 @@ export default {
       router.push(`/${route.params.lang}/prescriptions/${id}`);
     };
 
+    const clearSearch = () => {
+      searchQuery.value = '';
+      searchResults.value = [];
+      searchPerformed.value = false;
+      isSearchMode.value = false;
+    };
+
     return {
       searchQuery,
       searchPerformed,
@@ -146,6 +161,7 @@ export default {
       groupedPrescriptions,
       getHue,
       viewDetail,
+      clearSearch
     };
   },
 };
@@ -265,4 +281,17 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.clear-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--text);
+  padding: 4px;
+}
+.clear-btn:hover {
+  color: #ba5f39;
+}
+
 </style>

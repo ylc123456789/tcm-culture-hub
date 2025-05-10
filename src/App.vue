@@ -357,22 +357,26 @@ main {
   box-sizing: border-box;
 }
 
-.force-dark-nav .sidebar-collapsed {
-  background: #000 !important;
-}
-.force-dark-nav .sidebar-collapsed .icon-btn {
-  color: white !important;
-}
-.force-dark-nav .sidebar-collapsed .icon-btn:hover {
-  color: #ccc !important;
-}
-.force-dark-nav .sidebar {
-  background-color: #000 !important;
-}
-.force-dark-nav .sidebar-nav button {
-  color: white !important;
-}
-.force-dark-nav .sidebar-nav button:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
-}
+
+
+  .force-dark-nav .sidebar-collapsed {
+    background: rgba(0, 0, 0, 0.7) !important;
+  }
+  .force-dark-nav .sidebar-collapsed .icon-btn {
+    color: white !important;
+  }
+  .force-dark-nav .sidebar-collapsed .icon-btn:hover {
+    color: #ccc !important;
+  }
+  .force-dark-nav .sidebar {
+    background-color: #000 !important;
+  }
+  .force-dark-nav .sidebar-nav button {
+    color: white !important;
+  }
+  .force-dark-nav .sidebar-nav button:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+
+
 </style>

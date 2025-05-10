@@ -129,7 +129,6 @@
         <img v-if="currentProcessStep === 3" src="/process3.png" alt="步骤3" />
       </div>
     </div>
-    <ChatBot></ChatBot>
   </div>
 </template>
 
@@ -365,7 +364,7 @@ export default {
 
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
 @import "../../assets/css/component.css";
 
 .herb-game {
@@ -592,7 +591,7 @@ export default {
 
 /* handwriting effect: reveal text using clip-path, width fits content */
 .herb-handwriting {
-  font-family: 'Zhi Mang Xing', cursive;
+  font-family: 'Patrick Hand', cursive;
   font-size: 25px;
   color: #3e2f1c;
   white-space: nowrap;
