@@ -40,7 +40,6 @@
           <strong>{{ $t('quiz.selectedHerbs') }}</strong>
           <span v-if="selectedHerbs.length">
             {{ selectedHerbs.map(id => {
-              const allHerbs = searchPerformed ? searchResults : displayHerbs;
               const herb = allHerbs.find(h => h.id === id);
               return herb ? herb.name : id;
             }).join(', ') }}
@@ -206,8 +205,10 @@ import router from '@/router.js';
     const searchResults = ref([]);
     const searchPerformed = ref(false);
     const isClassificationMode = ref(false);
+const allHerbs = ref([]);
 
-    const loadCategories = async () => {
+
+const loadCategories = async () => {
       const categories = await getHerbCategories(route.params.lang);
       const result = [];
       for (const category of categories) {
@@ -215,6 +216,13 @@ import router from '@/router.js';
         result.push({ name: category, herbs: herbsInCategory });
       }
       groups.value = result;
+      // Append new herbs from loaded classifications to allHerbs, avoiding duplicates
+      const newHerbs = groups.value.flatMap(g => g.herbs);
+      newHerbs.forEach(h => {
+        if (!allHerbs.value.find(existing => existing.id === h.id)) {
+          allHerbs.value.push(h);
+        }
+      });
     };
     const loadClassifications = async () => {
       const classifications = await getHerbClassifications(route.params.lang);
@@ -224,6 +232,13 @@ import router from '@/router.js';
         result.push({ name: classification, herbs: herbsInClassification });
       }
       groups.value = result;
+      // Append new herbs from loaded classifications to allHerbs, avoiding duplicates
+      const newHerbs = groups.value.flatMap(g => g.herbs);
+      newHerbs.forEach(h => {
+        if (!allHerbs.value.find(existing => existing.id === h.id)) {
+          allHerbs.value.push(h);
+        }
+      });
     };
     const toggleDisplayMode = async () => {
       isClassificationMode.value = !isClassificationMode.value;
@@ -235,13 +250,20 @@ import router from '@/router.js';
         await loadClassifications();
         if (groups.value.length > 0) {
           selectedGroup.value = groups.value[0].name;
-
+          herbs.value = groups.value[0].herbs;
         }
       } else {
         await loadCategories();
+        // Append new herbs from loaded categories to allHerbs, avoiding duplicates
+        const newHerbs = groups.value.flatMap(g => g.herbs);
+        newHerbs.forEach(h => {
+          if (!allHerbs.value.find(existing => existing.id === h.id)) {
+            allHerbs.value.push(h);
+          }
+        });
         if (groups.value.length > 0) {
           selectedGroup.value = groups.value[0].name;
-
+          herbs.value = groups.value[0].herbs;
         }
       }
     };
