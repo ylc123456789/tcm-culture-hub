@@ -134,13 +134,15 @@
     "backToMenu": "Back to menu",
     "yourAnswer" : "Your Answer",
     "correctAnswer" : "Correct Answer",
-    "herbQuizTitle": "Choose the herb name corresponding to the picture below：",
+    "herbQuizTitle": "Select the name of the herb corresponding to the picture below：",
     "selectAtLeastOneHerb": "Select at least one herb",
     "selectedHerbs" : "Selected Herbs: ",
     "noneSelected": "None",
     "nextQuestion": "Next Question-->",
     "accuracy": "Accuracy: ",
-    "question": "Question"
+    "question": "Question",
+    "imageHerbQuizDesc": "Select the name of the herb corresponding to the picture",
+    "prescriptionQuizDesc": "Select all the materials included in the prescription"
   },
   "story": {
     "title": "Story Mode",

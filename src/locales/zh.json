@@ -140,7 +140,9 @@
     "noneSelected": "无",
     "nextQuestion": "下一题-->",
     "accuracy": "正确率：",
-    "question": "问题"
+    "question": "问题",
+    "imageHerbQuizDesc": "选择图片对应的药材名称",
+    "prescriptionQuizDesc": "选择药方包含的所有药材"
   },
   "story": {
     "title": "故事模式",

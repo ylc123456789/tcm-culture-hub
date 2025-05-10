@@ -231,8 +231,19 @@ import router from '@/router.js';
       searchQuery.value = '';
       searchResults.value = [];
       searchPerformed.value = false;
-      if (isClassificationMode.value) await loadClassifications();
-      else await loadCategories();
+      if (isClassificationMode.value) {
+        await loadClassifications();
+        if (groups.value.length > 0) {
+          selectedGroup.value = groups.value[0].name;
+
+        }
+      } else {
+        await loadCategories();
+        if (groups.value.length > 0) {
+          selectedGroup.value = groups.value[0].name;
+
+        }
+      }
     };
     const toggleSearchMode = () => {
       isSearchMode.value = !isSearchMode.value;

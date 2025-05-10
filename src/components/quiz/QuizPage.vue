@@ -6,6 +6,7 @@
       <div class="quiz-column left" @mouseenter="setHover('left')">
         <div class="content-overlay">
           <h1>{{ $t('quiz.imageHerbQuiz') }}</h1>
+          <p class="quiz-description">{{ $t('quiz.imageHerbQuizDesc') }}</p>
           <RankingList />
           <button class="image-text-button" @click="startQuiz('imageHerb')">
             <img src="/button1.png" alt="开始测试" />
@@ -16,6 +17,7 @@
       <div class="quiz-column right" @mouseenter="setHover('right')">
         <div class="content-overlay">
           <h1>{{ $t('quiz.prescriptionQuiz') }}</h1>
+          <p class="quiz-description">{{ $t('quiz.prescriptionQuizDesc') }}</p>
           <PrescriptionRankingList />
           <button class="image-text-button" @click="startQuiz('prescription')">
             <img src="/button1.png" alt="开始测试" />
@@ -163,6 +165,15 @@ export default {
   font-size: 64px;
   color: #fff8dc; /* 显眼且与棕黄色背景有较好对比的亮米色 */
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6); /* 增强可读性 */
+}
+
+.quiz-description {
+  font-size: 18px;
+  color: #fff8dc;
+  margin-bottom: 20px;
+  text-align: center;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  max-width: 80%;
 }
 
 .image-text-button {
