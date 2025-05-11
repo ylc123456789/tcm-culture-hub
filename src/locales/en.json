@@ -196,7 +196,9 @@
     "logManagement": "Log Management",
     "loadLogs": "Load Logs",
     "exportLogs": "Export Logs",
-    "noLogs": "No logs available"
+    "noLogs": "No logs available",
+    "accessLogs": "access log",
+    "errorLogs": "error log"
   },
   "map": {
     "noData": "No region data available for this herb."
