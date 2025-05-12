@@ -40,30 +40,33 @@
 
   </div>
 </template>
-
 <script>
 export default {
   data() {
     return {
       currentIndex: 0,
-      stories: [
+    };
+  },
+  computed: {
+    stories() {
+      return [
         {
           id: 1,
-          name: '藿香正气',
+          name: this.$t('story.huoxiang'),
           bg: this.getImageUrl('/static/Story/bg_storm.jpg'),
         },
         {
           id: 2,
-          name: '灵芝传说',
+          name: this.$t('story.lingzhi'),
           bg: this.getImageUrl('/static/Story/cabin_light.png'),
         },
         {
           id: 3,
-          name: '草本之心',
+          name: this.$t('story.herbheart'),
           bg: this.getImageUrl('/static/Story/discuss.png'),
         },
-      ],
-    };
+      ];
+    }
   },
   methods: {
     enterStory(storyId) {
@@ -95,14 +98,14 @@ export default {
       if (this.currentIndex < this.stories.length - 1) {
         this.currentIndex++;
       } else {
-        this.currentIndex = 0; // 右边到头，跳回第一个
+        this.currentIndex = 0;
       }
     },
     prevSlide() {
       if (this.currentIndex > 0) {
         this.currentIndex--;
       } else {
-        this.currentIndex = this.stories.length - 1; // 左边到头，跳回最后一个
+        this.currentIndex = this.stories.length - 1;
       }
     },
     goToSlide(idx) {

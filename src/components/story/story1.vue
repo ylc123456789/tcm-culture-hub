@@ -19,7 +19,10 @@
     </div>
 
     <!-- 选项按钮 -->
-    <div class="choices" v-if="!isTyping && currentStory.choices?.length">
+    <div
+        class="choices"
+        v-if="!isTyping && currentStory.choices?.length && showChoicesNormally">
+
       <button
           v-for="(choice, index) in currentStory.choices"
           :key="index"
@@ -65,6 +68,12 @@ export default {
     // 用 i18n 的 locale 来控制语言逻辑
     language() {
       return this.$i18n.locale;
+    },
+    showChoicesNormally() {
+      // 如果有选项，且至少有一个不是“继续”或“Continue”，就显示按钮
+      return this.currentStory.choices?.some(
+          text => text.trim().toLowerCase() !== '继续' && text.trim().toLowerCase() !== 'continue'
+      );
     }
   },
   methods: {
@@ -129,10 +138,14 @@ export default {
         clearInterval(this.typewriterTimer);
         this.displayedDialog = this.currentStory.dialog;
         this.isTyping = false;
-      } else if (!this.currentStory.choices?.length) {
+      } else if (
+          !this.currentStory.choices?.length ||
+          !this.showChoicesNormally // 全是“继续”或“continue”时
+      ) {
         this.handleChoice(0);
       }
     },
+
     goBackHome() {
       this.$router.push({ name: 'Story', params: { lang: this.language } });
     }
@@ -143,6 +156,12 @@ export default {
 
 
 <style scoped>
+.typewriter {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  caret-color: transparent; /* 屏蔽插入点光标显示 */
+}
+
 .story-container {
   position: relative;
   min-height: 100vh;
@@ -197,11 +216,12 @@ export default {
 
 .story-dialog-box {
   position: fixed;
-  bottom: 0;
+  bottom: 50px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.6);
   width: 100%;
+  height: 160px;
   max-width: 960px;
   padding: 24px 36px;
   border-radius: 12px 12px 0 0;
@@ -225,16 +245,16 @@ export default {
 /* 选项容器靠近底部 */
 .choices {
   position: fixed;
-  bottom: 0;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
-  margin-bottom: 130px; /* 位于对话框下方 */
+  transform: translate(-50%, -50%);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
   z-index: 2;
 }
+
 
 /* 选项按钮样式 */
 .choices button {
@@ -275,7 +295,13 @@ export default {
   transform: translate(-50%, -60%);
   z-index: 1;
   pointer-events: none;
+  user-select: none;
+  caret-color: transparent;
 }
+.character-portrait:focus {
+  outline: none;
+}
+
 
 .character-portrait img {
   height: 60vh;

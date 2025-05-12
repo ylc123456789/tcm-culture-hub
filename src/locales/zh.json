@@ -149,7 +149,10 @@
     "title": "故事模式",
     "prompt": "点击开始体验",
     "back_to_home": "⟵ 返回",
-    "Coming soon":"敬请期待"
+    "Coming soon":"敬请期待",
+    "huoxiang":"藿香正气",
+    "lingzhi": "灵芝传说",
+    "herbheart": "草本之心"
   },
   "auth": {
     "login": "登录",

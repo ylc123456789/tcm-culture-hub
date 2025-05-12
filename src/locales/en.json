@@ -149,7 +149,10 @@
     "title": "Story Mode",
     "prompt": "Click to start",
     "back_to_home": "⟵ Back",
-    "Coming soon": "Coming soon"
+    "Coming soon": "Coming soon",
+    "huoxiang":"Agastache Qi-Correcting Powder",
+    "lingzhi": "Legend of Lingzhi",
+    "herbheart": "Heart of Herbs"
   },
   "auth": {
     "login": "Login",
