@@ -50,12 +50,12 @@
               v-for="herb in searchResults"
               :key="herb.id"
               class="herb-item"
+              @mouseenter="loadImage(herb.id, herb.image)"
               @click="viewHerbDetail(herb.id)"
           >
             <img
-              v-if="herb.image"
-              :src="herb.image"
-              loading="lazy"
+                v-if="loadedImages[herb.id]"
+                :src="loadedImages[herb.id]"
               alt="herb image"
               class="herb-image"
             />
@@ -82,12 +82,12 @@
               v-for="herb in group.herbs"
               :key="herb.id"
               class="herb-item"
+              @mouseenter="loadImage(herb.id, herb.image)"
               @click="viewHerbDetail(herb.id)"
           >
             <img
-              v-if="herb.image"
-              :src="herb.image"
-              loading="lazy"
+                v-if="loadedImages[herb.id]"
+                :src="loadedImages[herb.id]"
               alt="herb image"
               class="herb-image"
             />
@@ -110,7 +110,7 @@
 </template>
 
 <script>
-import { ref, onMounted, watch } from 'vue';
+import { ref, reactive, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   getHerbCategories,
@@ -132,6 +132,15 @@ export default {
     const searchResults = ref([]);
     const searchPerformed = ref(false);
     const isClassificationMode = ref(false);
+    // 保存已经「解锁」要下载的图片 URL
+    const loadedImages = reactive({});
+
+    // 用户 hover（或 enter）时再把 URL 写入 loadedImages
+    const loadImage = (id, url) => {
+      if (!loadedImages[id]) {
+        loadedImages[id] = url;
+      }
+    };
 
     const loadCategories = async () => {
       const categories = await getHerbCategories(route.params.lang);
@@ -213,7 +222,9 @@ export default {
       viewHerbDetail,
       getHue,
       scrollToGroup,
-      clearSearch
+      clearSearch,
+      loadedImages,
+      loadImage
     };
   }
 };
