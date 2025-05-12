@@ -52,7 +52,7 @@
           <input
               v-model="height"
               type="number"
-              :placeholder="$t('personal.height')"
+              :placeholder="$t('personal.phh')"
           />
         </label>
         <label>
@@ -60,7 +60,7 @@
           <input
               v-model="weight"
               type="number"
-              :placeholder="$t('personal.weight')"
+              :placeholder="$t('personal.phw')"
           />
         </label>
         <label>
@@ -68,7 +68,7 @@
           <input
               v-model="age"
               type="number"
-              :placeholder="$t('personal.age')"
+              :placeholder="$t('personal.pha')"
           />
         </label>
       </div>
