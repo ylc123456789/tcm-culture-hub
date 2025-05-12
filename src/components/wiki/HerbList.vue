@@ -3,21 +3,25 @@
   <div class="herb-list">
     <h1>{{ $t('herbs.title') }}</h1>
 
+    <!-- 分类侧栏 -->
     <div class="category-sidebar">
       <ul>
         <li
-          v-for="group in groups"
-          :key="group.name"
-          @click="scrollToGroup(group.name)"
-          class="category-item"
+            v-for="name in groupNames"
+            :key="name"
+            @click="scrollToGroup(name)"
+            class="category-item"
         >
-          {{ group.name }}
+          {{ name }}
         </li>
       </ul>
     </div>
 
+    <!-- 切换模式按钮 -->
     <button @click="toggleDisplayMode" class="toggle-mode-btn">
-      {{ isClassificationMode ? $t('herbs.ClassificationMode') : $t('herbs.CategoryMode') }}
+      {{ isClassificationMode
+        ? $t('herbs.ClassificationMode')
+        : $t('herbs.CategoryMode') }}
     </button>
 
     <!-- 搜索栏 -->
@@ -30,10 +34,10 @@
           @keyup.enter="searchHerbs"
       />
       <button
-        v-if="searchQuery"
-        @click="clearSearch"
-        class="clear-btn"
-        title="Clear search"
+          v-if="searchQuery"
+          @click="clearSearch"
+          class="clear-btn"
+          title="Clear search"
       >
         ×
       </button>
@@ -42,6 +46,7 @@
       </button>
     </div>
 
+    <!-- ✏️ 搜索结果区域 -->
     <div v-if="searchPerformed">
       <div class="group">
         <h2 class="group-title">{{ $t('herbs.searchResults') }}</h2>
@@ -56,12 +61,13 @@
             <img
                 v-if="loadedImages[herb.id]"
                 :src="loadedImages[herb.id]"
-              alt="herb image"
-              class="herb-image"
+                alt="herb image"
+                class="herb-image"
+                :style="{ borderColor: herb.color }"
             />
             <div
                 class="icon"
-                :style="{ backgroundColor: `hsl(${getHue(herb.name)}, 60%, 80%)` }"
+                :style="{ backgroundColor: herb.color }"
             >
               {{ herb.name[0] }}
             </div>
@@ -70,16 +76,26 @@
         </div>
       </div>
     </div>
-    <div v-else-if="groups.length">
+
+    <!-- 🎯 分组懒加载区域（searchPerformed 为 false 时渲染） -->
+    <div v-else>
       <div
-          v-for="group in groups"
-          :key="group.name"
+          v-for="groupName in groupNames"
+          :key="groupName"
           class="group"
+          v-intersect:[groupName]="loadGroup"
       >
-        <h2 class="group-title" :id="`group-${group.name}`">{{ group.name }}</h2>
-        <div class="herb-grid">
+        <h2 class="group-title" :id="`group-${groupName}`">
+          {{ groupName }}
+        </h2>
+
+        <div v-if="!herbsByGroup[groupName]" class="loading">
+          加载中…
+        </div>
+
+        <div v-else class="herb-grid">
           <div
-              v-for="herb in group.herbs"
+              v-for="herb in herbsByGroup[groupName]"
               :key="herb.id"
               class="herb-item"
               @mouseenter="loadImage(herb.id, herb.image)"
@@ -88,14 +104,15 @@
             <img
                 v-if="loadedImages[herb.id]"
                 :src="loadedImages[herb.id]"
-              alt="herb image"
-              class="herb-image"
+                alt="herb image"
+                class="herb-image"
+                :style="{ borderColor: herb.color }"
             />
             <div
                 class="icon"
-                :style="{ backgroundColor: `hsl(${getHue(group.name)}, 60%, 80%)` }"
+                :style="{ backgroundColor: herb.color }"
             >
-              {{ group.name[0] }}
+              {{ herb.name[0] }}
             </div>
             <div class="name">{{ herb.name }}</div>
           </div>
@@ -103,14 +120,15 @@
       </div>
     </div>
 
-    <p v-else-if="searchPerformed">
+    <!-- 无结果时提示 -->
+    <p v-if="groupNames.length === 0 && !searchPerformed">
       {{ $t('herbs.noResults') }}
     </p>
   </div>
 </template>
 
 <script>
-import { ref, reactive, onMounted, watch } from 'vue';
+import { ref, reactive, onMounted, nextTick, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   getHerbCategories,
@@ -122,109 +140,126 @@ import {
 import ChatBot from '@/components/AI/ChatBot.vue';
 import router from '@/router.js';
 
+// 自定义 Intersection Observer 指令（不变）
+const intersectDirective = {
+  mounted(el, binding) {
+    const loadFn = binding.value;
+    const groupName = binding.arg;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          loadFn(groupName);
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { rootMargin: '200px' });
+    observer.observe(el);
+  }
+};
+
 export default {
   components: { ChatBot },
+  directives: { intersect: intersectDirective },
+
   setup() {
     const route = useRoute();
-    const groups = ref([[]]);
-    const isSearchMode = ref(false);
+
+    const groupNames = ref([]);
+    const herbsByGroup = reactive({});
+    const loadedImages = reactive({});
+    const isClassificationMode = ref(false);
+
+    // —— 搜索相关状态 ——
     const searchQuery = ref('');
     const searchResults = ref([]);
     const searchPerformed = ref(false);
-    const isClassificationMode = ref(false);
-    // 保存已经「解锁」要下载的图片 URL
-    const loadedImages = reactive({});
 
-    // 用户 hover（或 enter）时再把 URL 写入 loadedImages
-    const loadImage = (id, url) => {
-      if (!loadedImages[id]) {
-        loadedImages[id] = url;
-      }
-    };
-
-    const loadCategories = async () => {
-      const categories = await getHerbCategories(route.params.lang);
-      const result = [];
-      for (const category of categories) {
-        const herbsInCategory = await getHerbsByCategory(category, route.params.lang);
-        result.push({ name: category, herbs: herbsInCategory });
-      }
-      groups.value = result;
-    };
-    const loadClassifications = async () => {
-      const classifications = await getHerbClassifications(route.params.lang);
-      const result = [];
-      for (const classification of classifications) {
-        const herbsInClassification = await getHerbsByClassification(classification, route.params.lang);
-        result.push({ name: classification, herbs: herbsInClassification });
-      }
-      groups.value = result;
-    };
+    // 切换分类/分类模式
     const toggleDisplayMode = async () => {
       isClassificationMode.value = !isClassificationMode.value;
-      isSearchMode.value = false;
-      searchQuery.value = '';
-      searchResults.value = [];
-      searchPerformed.value = false;
-      if (isClassificationMode.value) await loadClassifications();
-      else await loadCategories();
+      groupNames.value = [];
+      Object.keys(herbsByGroup).forEach(k => delete herbsByGroup[k]);
+      await loadGroupNames();
     };
-    const toggleSearchMode = () => {
-      isSearchMode.value = !isSearchMode.value;
-      searchQuery.value = '';
-      searchResults.value = [];
-      searchPerformed.value = false;
+    const loadGroupNames = async () => {
+      groupNames.value = isClassificationMode.value
+          ? await getHerbClassifications(route.params.lang)
+          : await getHerbCategories(route.params.lang);
+      await nextTick();
     };
+
+    // 按需加载分组草药数据
+    const loadGroup = async (groupName) => {
+      if (herbsByGroup[groupName]) return;
+      const fetcher = isClassificationMode.value
+          ? getHerbsByClassification
+          : getHerbsByCategory;
+      const herbs = await fetcher(groupName, route.params.lang);
+      const groupColor = getGroupColor(groupName);
+      herbs.forEach(h => h.color = groupColor);
+      herbsByGroup[groupName] = herbs;
+    };
+
+    // 生成分组统一颜色
+    const getGroupColor = (groupName) => {
+      let hash = 0;
+      for (let i = 0; i < groupName.length; i++) {
+        hash = groupName.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return `hsl(${hash % 360},60%,80%)`;
+    };
+
+    // hover 加载图片
+    const loadImage = (id, url) => {
+      if (!loadedImages[id]) loadedImages[id] = url;
+    };
+
+    // 查看详情 & 滚动
+    const viewHerbDetail = id => router.push(`/${route.params.lang}/herbs/${id}`);
+    const scrollToGroup = name => {
+      const el = document.getElementById(`group-${name}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    // —— 恢复搜索逻辑 ——
     const searchHerbs = async () => {
       if (!searchQuery.value.trim()) return;
-      searchResults.value = await searchHerbsByName(searchQuery.value, route.params.lang);
+      const results = await searchHerbsByName(searchQuery.value, route.params.lang);
+      results.forEach(h => h.color = getGroupColor(h.name)); // 给搜索结果也加颜色
+      searchResults.value = results;
       searchPerformed.value = true;
-    };
-    const viewHerbDetail = (id) => {
-      router.push(`/${route.params.lang}/herbs/${id}`);
-    };
-    onMounted(async () => {
-      await loadCategories();
-    });
-    watch(() => route.params.lang, async () => {
-      if (isClassificationMode.value) await loadClassifications();
-      else await loadCategories();
-    });
-    const getHue = (key) => {
-      let hash = 0;
-      for (let i = 0; i < key.length; i++) {
-        hash = key.charCodeAt(i) + ((hash << 5) - hash);
-      }
-      return hash % 360;
-    };
-    const scrollToGroup = (name) => {
-      const target = document.getElementById(`group-${name}`);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     };
     const clearSearch = () => {
       searchQuery.value = '';
       searchResults.value = [];
       searchPerformed.value = false;
-      isSearchMode.value = false;
     };
+
+    onMounted(loadGroupNames);
+    watch(() => route.params.lang, async () => {
+      // 重新加载分组名
+      await loadGroupNames();
+      // 如果当前处于搜索模式，则重新搜索以刷新语言
+      if (searchPerformed.value) {
+        await searchHerbs();
+      }
+    });
+
     return {
-      groups,
-      isSearchMode,
-      toggleSearchMode,
+      groupNames,
+      herbsByGroup,
+      loadedImages,
       isClassificationMode,
       toggleDisplayMode,
+      loadGroup,
+      loadImage,
+      viewHerbDetail,
+      scrollToGroup,
       searchQuery,
       searchResults,
       searchPerformed,
       searchHerbs,
-      viewHerbDetail,
-      getHue,
-      scrollToGroup,
-      clearSearch,
-      loadedImages,
-      loadImage
+      clearSearch
     };
   }
 };
