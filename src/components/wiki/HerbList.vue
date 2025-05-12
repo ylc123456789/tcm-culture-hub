@@ -55,6 +55,7 @@
             <img
               v-if="herb.image"
               :src="herb.image"
+              loading="lazy"
               alt="herb image"
               class="herb-image"
             />
@@ -86,6 +87,7 @@
             <img
               v-if="herb.image"
               :src="herb.image"
+              loading="lazy"
               alt="herb image"
               class="herb-image"
             />
@@ -446,4 +448,3 @@ export default {
 }
 
 </style>
-
