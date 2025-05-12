@@ -291,21 +291,22 @@ export default {
 
 .prescription-item {
   padding: 6px 12px;
-  border: 1px solid #4CAF50;
+  /* 主题色改为橙色 */
+  border: 1px solid #ba5f39;
   border-radius: 5px;
   cursor: pointer;
 }
 
-
 /* 悬浮添加按钮 */
 .floating-add-btn {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
+  top: 15%;
+  right: 5%;
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background-color: #4CAF50;
+  /* 主题色橙色 */
+  background-color: #ba5f39;
   color: white;
   font-size: 2rem;
   border: none;
@@ -326,8 +327,6 @@ export default {
   z-index: 1000;
 }
 
-
-
 .modal-content {
   background-color: #404040;
   padding: 20px;
@@ -339,11 +338,11 @@ export default {
   position: relative;
 }
 
-@media(prefers-color-scheme: light){
-  .modal{
+@media (prefers-color-scheme: light) {
+  .modal {
     background-color: rgba(255, 255, 255, 0.5);
   }
-  .modal-content{
+  .modal-content {
     background-color: #d5edae;
   }
 }
@@ -389,7 +388,8 @@ export default {
   margin-left: 10px;
 }
 .save-btn {
-  background-color: #4CAF50;
+  /* 主题色橙色 */
+  background-color: #ba5f39;
   color: white;
 }
 .cancel-btn {

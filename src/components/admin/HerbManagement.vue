@@ -439,7 +439,6 @@ export default {
   border-radius: 5px;
   cursor: pointer;
 }
-
 /* 分组导航 */
 .groups {
   display: flex;
@@ -460,30 +459,44 @@ export default {
 .herb-item {
   cursor: pointer;
   padding: 8px 15px;
-  border: 1px solid #4CAF50;
+  /* 主题色改为橙色 */
+  border: 1px solid #ba5f39;
   border-radius: 5px;
   margin: 10px;
   transition: background-color 0.3s;
 }
-
 .herb-item:hover {
-  background-color: #f0f0f0;
+  background-color: #f6eadf; /* 橙色的浅色 hover 效果 */
+}
+
+/* 切换模式按钮 */
+.toggle-mode-btn {
+  margin-bottom: 15px;
+  padding: 8px 15px;
+  background-color: #faf0e6; /* 浅橙米色 */
+  border: 1px solid #d6b08c; /* 稍深一点 */
+  border-radius: 5px;
+  cursor: pointer;
 }
 
 /* 悬浮添加按钮 */
 .floating-add-btn {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
+  top: 35%;
+  right: 5%;
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background-color: #4CAF50;
+  /* 主题色橙色 */
+  background-color: #ba5f39;
   color: white;
   font-size: 2rem;
   border: none;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.floating-add-btn:hover {
+  background-color: #9c4a2d;
 }
 
 /* 搜索模式 */
@@ -493,6 +506,7 @@ export default {
   gap: 10px;
 }
 
+/* 搜索输入框 */
 .search-input {
   width: 100%;
   padding: 8px;
@@ -500,13 +514,18 @@ export default {
   border-radius: 5px;
 }
 
+/* 搜索按钮 */
 .search-btn {
   padding: 8px;
-  background-color: #4CAF50;
+  /* 主题色橙色 */
+  background-color: #ba5f39;
   color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
+}
+.search-btn:hover {
+  background-color: #9c4a2d;
 }
 
 /* 弹窗样式 */
@@ -533,19 +552,24 @@ export default {
   overflow-y: auto;
   position: relative;
 }
-@media(prefers-color-scheme: light){
-  .modal{
+
+/* 亮色模式下的弹窗 */
+@media (prefers-color-scheme: light) {
+  .modal {
     background-color: rgba(255, 255, 255, 0.5);
   }
-  .modal-content{
-    background-color: #d5edae;
+  .modal-content {
+    /* 用米色背景，呼应橙色主题 */
+    background-color: #faf0e6;
   }
 }
 
+/* 详情弹窗标题 */
 .detail-modal h2 {
   margin-top: 0;
 }
 
+/* Herb 详情图 */
 .herb-image {
   width: 100%;
   max-height: 300px;
@@ -553,6 +577,7 @@ export default {
   margin: 10px 0;
 }
 
+/* 关闭按钮 */
 .close-btn {
   position: absolute;
   top: 5px;
@@ -578,34 +603,44 @@ export default {
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
+/* 操作按钮 */
 .form-actions {
   margin-top: 15px;
   display: flex;
   justify-content: space-between;
 }
-.edit-btn, .save-btn, .cancel-btn, .delete-btn {
+.edit-btn {
   padding: 8px 15px;
   border: none;
   border-radius: 5px;
   cursor: pointer;
-}
-.edit-btn {
-  background-color: #3498db;
+  background-color: #3498db; /* 保留原来蓝色 */
   color: white;
-  margin-top: 10px;
 }
 .delete-btn {
-  background-color: #e74c3c;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #e74c3c; /* 保留红色 */
   color: white;
-  margin-top: 10px;
-  margin-left: 10px;
 }
 .save-btn {
-  background-color: #4CAF50;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  /* 主题色橙色 */
+  background-color: #ba5f39;
   color: white;
 }
 .cancel-btn {
-  background-color: #e74c3c;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #e74c3c; /* 保留红色 */
   color: white;
 }
 </style>

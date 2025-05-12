@@ -1,6 +1,10 @@
 <template>
   <div class="user-management">
-    <h2>{{ t('userManagement.title') }}</h2>
+    <div class="header">
+      <h2>{{ t('userManagement.title') }}</h2>
+      <!-- 内置添加用户按钮，与标题齐平 -->
+      <button class="add-user-btn" @click="addNewUser">+</button>
+    </div>
 
     <!-- 用户列表 -->
     <ul class="user-list">
@@ -11,6 +15,8 @@
               :src="user.avatar || defaultAvatar"
               alt="avatar"
               class="avatar-img"
+              @load="onImgLoad(user)"
+              @error="onImgError(user)"
           />
           <label class="avatar-upload-label">
             {{ t('userManagement.changeAvatar') }}
@@ -115,9 +121,6 @@
         </div>
       </div>
     </div>
-
-    <!-- 悬浮添加按钮 -->
-    <button class="floating-add-btn" @click="addNewUser">+</button>
   </div>
 </template>
 
@@ -243,11 +246,33 @@ onMounted(fetchUsers)
 </script>
 
 <style scoped>
-/* 浅色模式（默认） */
 .user-management {
   padding: 20px;
   background-color: #f5f5f5;
   color: #333;
+  --accent: #ba5f39;
+}
+
+/* 标题与添加按钮容器 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.add-user-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  border: none;
+}
+.add-user-btn:hover {
+  background-color: #9c4a2d;
 }
 
 .user-list {
@@ -301,36 +326,21 @@ onMounted(fetchUsers)
   flex-direction: column;
   gap: 6px;
 }
-.edit-btn,
+.edit-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #3498db;
+  color: white;
+}
 .delete-btn {
   padding: 6px 12px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-}
-.edit-btn {
-  background-color: #3498db;
-  color: white;
-}
-.delete-btn {
   background-color: #e74c3c;
   color: white;
-}
-
-/* 悬浮添加按钮 */
-.floating-add-btn {
-  position: fixed;
-  bottom: 30px;
-  right: 30px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background-color: #4caf50;
-  color: white;
-  font-size: 2rem;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 /* Modal 样式 */
@@ -385,18 +395,22 @@ onMounted(fetchUsers)
   justify-content: space-between;
   margin-top: 16px;
 }
-.save-btn,
+.save-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: var(--accent);
+  color: white;
+}
+.save-btn:hover:not(:disabled) {
+  background-color: #9c4a2d;
+}
 .cancel-btn {
   padding: 8px 16px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-}
-.save-btn {
-  background-color: #4caf50;
-  color: white;
-}
-.cancel-btn {
   background-color: #e74c3c;
   color: white;
 }
@@ -406,6 +420,7 @@ onMounted(fetchUsers)
   .user-management {
     background-color: #2b2b2b;
     color: #e0e0e0;
+    --accent: #ba5f39;
   }
   .user-item {
     background-color: #3a3a3a;
@@ -426,9 +441,6 @@ onMounted(fetchUsers)
   .delete-btn {
     background-color: #c62828;
   }
-  .floating-add-btn {
-    background-color: #388e3c;
-  }
   .modal-content {
     background-color: #424242;
   }
@@ -439,7 +451,10 @@ onMounted(fetchUsers)
     color: #e0e0e0;
   }
   .save-btn {
-    background-color: #388e3c;
+    background-color: var(--accent);
+  }
+  .save-btn:hover:not(:disabled) {
+    background-color: #9c4a2d;
   }
   .cancel-btn {
     background-color: #c62828;
