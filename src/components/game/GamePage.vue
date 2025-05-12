@@ -1,11 +1,16 @@
 <template>
   <div class="game-page">
     <div v-if="!entered" class="intro-scene">
-      <img src="/gamePageBg.png" class="clinic-bg" :class="{ zooming: isZooming }" />
+      <img
+          src="/gamePageBg.png"
+          class="clinic-bg"
+          :class="{'zoom-herb': zoomMode === 'herb','zoom-prescription': zoomMode === 'prescription'}"
+      />
       <div class="intro-overlay">
         <h1>{{ $t('game.title') }}</h1>
         <p>{{ $t('game.intro') }}</p>
-        <button @click="goToHerbGame" class="enter-btn">{{ $t('game.enterClinic') }}</button>
+        <button @click="goToHerbGame" class="enter-btn">{{ $t('game.enterHerbMode') }}</button>
+        <button @click="goToPrescriptionGame" class="enter-btn">{{ $t('game.enterPrescriptionMode') }}</button>
       </div>
     </div>
 
@@ -38,13 +43,24 @@ const lang = route.params.lang || 'zh';
 
 const entered = ref(false);
 const isZooming = ref(false);
+const zoomMode = ref('none'); // 'herb' | 'prescription'
+
 
 const goToHerbGame = () => {
-  isZooming.value = true;
+  zoomMode.value = 'herb';
   setTimeout(() => {
     router.push({ name: 'HerbGame', params: { lang } });
   }, 1500);
 };
+
+const goToPrescriptionGame = () => {
+  zoomMode.value = 'prescription';
+  setTimeout(() => {
+    router.push({ name: 'PrescriptionGame', params: { lang } });
+  }, 1500);
+};
+
+
 </script>
 
 <style scoped>
@@ -105,6 +121,18 @@ const goToHerbGame = () => {
   transform-origin: center center;
   filter: brightness(0.6);
 }
+.clinic-bg.zoom-herb {
+  transform: scale(1.5) translateY(-10%);
+  filter: brightness(0.6);
+  transition: transform 1.5s ease, filter 1.5s ease;
+}
+
+.clinic-bg.zoom-prescription {
+  transform: scale(1.7) translateX(-10%) translateY(-20%);
+  filter: brightness(1.3) saturate(1.2);
+  transition: transform 1.5s ease, filter 1.5s ease;
+}
+
 
 .intro-overlay {
   position: absolute;

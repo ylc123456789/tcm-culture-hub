@@ -95,7 +95,8 @@
     "matchSuccess": "匹配成功",
     "cauldronAlt": "药炉",
     "intro": "扮演中国古代的一名中医郎中，体验抓药开方的乐趣，从中加深对中医方剂的认识",
-    "enterClinic": "进入诊所",
+    "enterHerbMode": "进入诊所",
+    "enterPrescriptionMode": "先练练手",
     "help": "帮助",
     "helpTitle": "玩法说明",
     "helpContent": [

@@ -95,7 +95,8 @@
     "matchSuccess": "Match succeeded",
     "cauldronAlt": "Cauldron",
     "intro": "Play the role of an ancient Chinese doctor and experience the pleasure of preparing prescriptions. This will help deepen your understanding of traditional Chinese medicine formulas.",
-    "enterClinic": "Enter the clinic",
+    "enterHerbMode": "Enter Clinic",
+    "enterPrescriptionMode": "Practice First",
     "help": "Help",
     "helpTitle": "How to Play",
     "helpContent": [
