@@ -65,9 +65,9 @@
 
       <!-- 返回 -->
       <div class="back-container">
-        <router-link :to="`/${route.params.lang}/prescriptions`" class="back-btn">
+        <button @click="$router.go(-1)" class="back-btn">
           {{ $t('prescription.backToList') }}
-        </router-link>
+        </button>
       </div>
     </div>
   </div>
@@ -219,6 +219,8 @@ export default {
   border-radius: 6px;
   text-decoration: none;
   transition: background 0.2s;
+  border: none;
+  cursor: pointer;
 }
 .back-btn:hover { background: #9c4a2d; }
 

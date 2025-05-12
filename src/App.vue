@@ -92,7 +92,9 @@
     <div class="overlay" v-if="isSidebarOpen" @click="toggleSidebar"></div>
   </transition>
   <main>
-    <router-view></router-view>
+    <keep-alive include="HerbGame">
+      <router-view />
+    </keep-alive>
   </main>
 </template>
 

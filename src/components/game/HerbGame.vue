@@ -97,9 +97,9 @@
                 {{ $t('game.none') }}
               </li>
               <li v-else v-for="item in herbGameResult.precisionResult" :key="'p-' + item.id">
-                <router-link :to="`/${route.params.lang}/prescriptions/${item.id}`">
+                <a :href="`/${route.params.lang}/prescriptions/${item.id}`" target="_blank" rel="noopener noreferrer">
                   {{ item.name }}
-                </router-link>
+                </a>
               </li>
             </ul>
 
@@ -109,9 +109,9 @@
                 {{ $t('game.none') }}
               </li>
               <li v-else v-for="item in herbGameResult.guessResult" :key="'g-' + item.id">
-                <router-link :to="`/${route.params.lang}/prescriptions/${item.id}`">
+                <a :href="`/${route.params.lang}/prescriptions/${item.id}`" target="_blank" rel="noopener noreferrer">
                   {{ item.name }}
-                </router-link>
+                </a>
               </li>
             </ul>
           </div>
@@ -147,7 +147,7 @@
 
 <script>
 import { ref, onMounted, watch, computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
   getHerbCategories,
@@ -203,6 +203,12 @@ export default {
     const showFlash = ref(false);
 
     const showResultModal = ref(false);
+
+    // 新增: 控制是否已初始化
+    const initialized = ref(false);
+
+    // 缓存状态变量
+    let cachedState = null;
 
     // --- Pagination ---
     const currentPage = ref(1);
@@ -301,14 +307,49 @@ export default {
       showResultModal.value = true;
     };
 
-    onMounted(loadGameData);
+    // 恢复缓存状态
+    onMounted(async () => {
+      if (cachedState) {
+        selectedHerbs.value = [...cachedState.selectedHerbs];
+        herbGameResult.value = cachedState.herbGameResult;
+        showResultModal.value = cachedState.showResultModal;
+        cachedState = null;
+      }
+      if (!initialized.value) {
+        await loadGameData();
+        initialized.value = true;
+      }
+    });
+    // 离开页面时缓存状态
+    onBeforeRouteLeave((to, from, next) => {
+      cachedState = {
+        selectedHerbs: [...selectedHerbs.value],
+        herbGameResult: herbGameResult.value,
+        showResultModal: showResultModal.value
+      };
+      next();
+    });
+
+    // 路由更新时恢复缓存状态
+    onBeforeRouteUpdate((to, from, next) => {
+      if (cachedState) {
+        selectedHerbs.value = [...cachedState.selectedHerbs];
+        herbGameResult.value = cachedState.herbGameResult;
+        showResultModal.value = cachedState.showResultModal;
+        cachedState = null;
+      }
+      next();
+    });
 
     watch(() => route.params.lang, async () => {
+      if (!initialized.value) return;
+
       if (!isClassificationMode.value) {
         await loadGameData();
       } else {
         await loadClassificationData();
       }
+
       // ✅ 语言变化后，更新 selectedHerbs 的名称
       if (selectedHerbs.value.length > 0) {
         const selectedIds = selectedHerbs.value.map(h => h.id);
@@ -625,7 +666,7 @@ export default {
 .herb-handwriting {
   font-family: 'Patrick Hand', cursive;
   font-size: 25px;
-  color: #3e2f1c;
+  color: #000000;
   white-space: nowrap;
   overflow: hidden;
   display: inline-block;
