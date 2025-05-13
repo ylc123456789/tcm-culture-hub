@@ -1,97 +1,135 @@
 <template>
-  <div class="prescription-game">
-    <h2>{{ $t('game.selectPrescription') }}</h2>
-
-    <div class="prescription-list">
-      <button
-          v-for="prescription in prescriptions"
-          :key="prescription.id"
-          :class="{ active: prescription.id === selectedPrescriptionId }"
-          @click="selectPrescription(prescription.id)"
-      >
-        {{ prescription.name }}
-      </button>
-    </div>
-
-    <div v-if="selectedPrescriptionId" class="prescription-herbs">
-      <h3>{{ $t('game.selectPrescriptionHerbs') }}</h3>
-
-      <!-- 切换分类/性味模式按钮 -->
-      <button @click="toggleDisplayMode" class="toggle-mode-btn">
-        {{ isClassificationMode
-          ? $t('herbs.ClassificationMode')
-          : $t('herbs.CategoryMode') }}
-      </button>
-
-      <div v-if="isClassificationMode">
-        <div class="classifications">
-          <button
-              v-for="classf in classifications"
-              :key="classf"
-              @click="selectClassification(classf)"
-              :class="{ active: classf === selectedClassification }"
-          >
-            {{ classf }}
-          </button>
-        </div>
-      </div>
-      <div v-else>
-        <div class="categories">
-          <button
-              v-for="cat in categories"
-              :key="cat"
-              @click="selectCategory(cat)"
-              :class="{ active: cat === selectedCategory }"
-          >
-            {{ cat }}
-          </button>
-        </div>
-      </div>
-
-      <div class="herb-list">
+  <div class="category-wrapper">
+    <!-- 分类侧栏：仅在已选药方且分类模式下显示 -->
+    <div
+      v-if="selectedPrescriptionId && isClassificationMode"
+      class="category-sidebar"
+    >
+      <div class="classifications">
         <button
-            v-for="herb in herbs"
-            :key="herb.id"
-            :class="{ selected: selectedPrescriptionHerbs.includes(herb.id) }"
-            @click="togglePrescriptionHerb(herb.id)"
+          v-for="classf in classifications"
+          :key="classf"
+          @click="selectClassification(classf)"
+          :class="{ active: classf === selectedClassification }"
         >
-          {{ herb.name }}
+          {{ classf }}
         </button>
       </div>
+    </div>
+    <!-- 分类侧栏：仅在已选药方且分类模式为false时显示（原有的侧栏） -->
+    <div
+      v-if="selectedPrescriptionId && !isClassificationMode"
+      class="category-sidebar"
+    >
+      <div
+        v-for="cat in categories"
+        :key="cat"
+        @click="selectCategory(cat); scrollToGroup(cat)"
+        :class="['category-item', { active: cat === selectedCategory }]"
+      >
+        {{ cat }}
+      </div>
+    </div>
+    <div class="prescription-game">
+      <h2 v-if="!selectedPrescriptionId">{{ $t('game.selectPrescription') }}</h2>
 
-      <button @click="submitPrescriptionGame" class="submit-btn">
-        {{ $t('game.submit') }}
-      </button>
+      <div v-if="!selectedPrescriptionId" class="search-bar">
+        <input
+          type="text"
+          v-model="searchQuery"
+          @keyup.enter="searchPrescriptions"
+          :placeholder="$t('game.searchPrescription')"
+        />
+        <button @click="searchPrescriptions">{{ $t('game.search') }}</button>
+      </div>
 
-      <!-- 结构化结果展示 -->
-      <div v-if="prescriptionGameResult" class="result">
-        <!-- 后端错误 -->
-        <p v-if="prescriptionGameResult.error" class="error">
-          {{ prescriptionGameResult.error }}
-        </p>
-        <!-- 正常结果 -->
-        <template v-else>
-          <h3>{{ $t('game.extraHerbs') }}</h3>
-          <ul>
-            <li v-if="extraNames.length === 0">{{ $t('game.none') }}</li>
-            <li v-for="(name, idx) in extraNames" :key="'e-'+idx">{{ name }}</li>
-          </ul>
+      <div v-if="!selectedPrescriptionId" class="prescription-list">
+        <div
+          v-for="(group, letter) in groupedPrescriptions"
+          :key="letter"
+          class="group"
+          :ref="'group-' + letter"
+        >
+          <div class="group-title">{{ letter }}</div>
+          <div class="prescription-grid">
+            <button
+              v-for="prescription in group"
+              :key="prescription.id"
+              :class="{ active: prescription.id === selectedPrescriptionId }"
+              @click="selectPrescriptionAndScroll(prescription.id)"
+              class="prescription-item"
+            >
+              {{ prescription.name }}
+            </button>
+          </div>
+        </div>
+      </div>
 
-          <h3>{{ $t('game.lackHerbs') }}</h3>
-          <ul>
-            <li v-if="lackNames.length === 0">{{ $t('game.none') }}</li>
-            <li v-for="(name, idx) in lackNames" :key="'l-'+idx">{{ name }}</li>
-          </ul>
-
-          <h3>{{ $t('game.result') }}</h3>
-          <p>
-            {{ prescriptionGameResult.result === 'failure'
-              ? $t('game.matchFailure')
-              : $t('game.matchSuccess') }}
+      <div v-if="selectedPrescriptionId" class="prescription-herbs">
+        <button class="back-btn" @click="deselectPrescription">
+          ← {{ $t('game.backToPrescription') }}
+        </button>
+        <div class="selected-info">
+          <p><strong>{{ $t('game.selectedPrescription') }}:</strong> {{ getPrescriptionName(selectedPrescriptionId) }}</p>
+          <p><strong>{{ $t('game.selectedHerbs') }}</strong>
+            <span v-if="selectedPrescriptionHerbs.length === 0">{{ $t('game.none') }}</span>
+            <span v-else>{{ getSelectedHerbNames.join('、') }}</span>
           </p>
+        </div>
+        <h3>{{ $t('game.selectPrescriptionHerbs') }}</h3>
 
-          <p class="detail">{{ prescriptionGameResult.message }}</p>
-        </template>
+        <!-- 切换分类/性味模式按钮 -->
+        <button @click="toggleDisplayMode" class="toggle-mode-btn">
+          {{ isClassificationMode
+            ? $t('herbs.ClassificationMode')
+            : $t('herbs.CategoryMode') }}
+        </button>
+
+        <div class="herb-list">
+          <button
+              v-for="herb in herbs"
+              :key="herb.id"
+              :class="{ selected: selectedPrescriptionHerbs.some(h => h.id === herb.id) }"
+              @click="togglePrescriptionHerb(herb.id)"
+          >
+            {{ herb.name }}
+          </button>
+        </div>
+
+        <button @click="submitPrescriptionGameAndScroll" class="submit-btn">
+          {{ $t('game.submit') }}
+        </button>
+
+        <!-- 结构化结果展示 -->
+        <div v-if="prescriptionGameResult" class="result">
+          <!-- 后端错误 -->
+          <p v-if="prescriptionGameResult.error" class="error">
+            {{ prescriptionGameResult.error }}
+          </p>
+          <!-- 正常结果 -->
+          <template v-else>
+            <h3>{{ $t('game.extraHerbs') }}</h3>
+            <ul>
+              <li v-if="extraNames.length === 0">{{ $t('game.none') }}</li>
+              <li v-for="(name, idx) in extraNames" :key="'e-'+idx">{{ name }}</li>
+            </ul>
+
+            <h3>{{ $t('game.lackHerbs') }}</h3>
+            <ul>
+              <li v-if="lackNames.length === 0">{{ $t('game.none') }}</li>
+              <li v-for="(name, idx) in lackNames" :key="'l-'+idx">{{ name }}</li>
+            </ul>
+
+            <h3>{{ $t('game.result') }}</h3>
+            <p>
+              {{ prescriptionGameResult.result === 'failure'
+                ? $t('game.matchFailure')
+                : $t('game.matchSuccess') }}
+            </p>
+
+            <p class="detail">{{ prescriptionGameResult.message }}</p>
+          </template>
+        </div>
       </div>
     </div>
   </div>
@@ -109,6 +147,7 @@ import {
 } from '@/api/tcm/herbwiki.js';
 import { getPrescriptions } from '@/api/tcm/prewiki.js';
 import { checkHerbSelection } from '@/api/tcm/gameApi.js';
+import { pinyin } from 'pinyin-pro';
 
 export default {
   name: 'PrescriptionGame',
@@ -122,8 +161,10 @@ export default {
     const { t } = useI18n();
     const route = useRoute();
 
+    const searchQuery = ref('');
     const prescriptions = ref([]);
     const selectedPrescriptionId = ref(null);
+    // Store array of { id, name } objects for selected herbs
     const selectedPrescriptionHerbs = ref([]);
     const prescriptionGameResult = ref(null);
 
@@ -194,12 +235,14 @@ export default {
       prescriptionGameResult.value = null;
     };
 
+    // Toggle herb selection: store as { id, name }
     const togglePrescriptionHerb = (id) => {
-      const idx = selectedPrescriptionHerbs.value.indexOf(id);
-      if (idx > -1) {
-        selectedPrescriptionHerbs.value.splice(idx, 1);
+      const existing = selectedPrescriptionHerbs.value.find(h => h.id === id);
+      if (existing) {
+        selectedPrescriptionHerbs.value = selectedPrescriptionHerbs.value.filter(h => h.id !== id);
       } else {
-        selectedPrescriptionHerbs.value.push(id);
+        const herb = herbs.value.find(h => h.id === id);
+        if (herb) selectedPrescriptionHerbs.value.push({ id: herb.id, name: herb.name });
       }
     };
 
@@ -212,9 +255,10 @@ export default {
         alert(t('game.alertSelectHerb'));
         return;
       }
+      // Only pass array of IDs to API
       const result = await checkHerbSelection(
           selectedPrescriptionId.value,
-          selectedPrescriptionHerbs.value,
+          selectedPrescriptionHerbs.value.map(h => h.id),
           route.params.lang
       );
       if (result.error) {
@@ -227,6 +271,56 @@ export default {
           result: result.result
         };
       }
+    };
+
+    const groupedPrescriptions = computed(() => {
+      const groups = {};
+      const filtered = prescriptions.value.filter(prescription =>
+        prescription.name.includes(searchQuery.value)
+      );
+      filtered.forEach(prescription => {
+        let firstLetter = pinyin(prescription.name[0], { pattern: 'first', type: 'array' })[0];
+        if (!firstLetter) {
+          firstLetter = prescription.name[0].toUpperCase();
+        } else {
+          firstLetter = firstLetter.toUpperCase();
+        }
+        if (!groups[firstLetter]) {
+          groups[firstLetter] = [];
+        }
+        groups[firstLetter].push(prescription);
+      });
+      // Sort groups by letter
+      const sortedGroups = {};
+      Object.keys(groups).sort().forEach(key => {
+        sortedGroups[key] = groups[key];
+      });
+      return sortedGroups;
+    });
+
+    const selectPrescriptionAndScroll = (id) => {
+      selectPrescription(id);
+      // Scroll to herb selection area
+      setTimeout(() => {
+        const herbSection = document.querySelector('.prescription-herbs');
+        if (herbSection) {
+          herbSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    };
+
+    const submitPrescriptionGameAndScroll = async () => {
+      await submitPrescriptionGame();
+      setTimeout(() => {
+        const resultSection = document.querySelector('.result');
+        if (resultSection) {
+          resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    };
+
+    const searchPrescriptions = () => {
+      // The computed groupedPrescriptions will update automatically due to searchQuery reactive binding
     };
 
     onMounted(loadGameData);
@@ -249,14 +343,45 @@ export default {
         }
     );
 
+    // 滚动到分组（用于侧栏点击分类时）
+    const scrollToGroup = (cat) => {
+      // 这里假设每个分组的ref为group-分类名，可以自定义
+      // 由于herb列表并非分组，若有需要可自定义滚动逻辑
+      // 可选：可滚动到.herb-list
+      const herbList = document.querySelector('.herb-list');
+      if (herbList) {
+        herbList.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+
+    // 新增: 获取方剂名称
+    const getPrescriptionName = (id) => {
+      const match = prescriptions.value.find(p => p.id === id);
+      return match ? match.name : '';
+    };
+    // 新增: 获取已选中药材名称
+    const getSelectedHerbNames = computed(() => {
+      // selectedPrescriptionHerbs.value is an array of { id, name }
+      return selectedPrescriptionHerbs.value.map(h => h.name || `ID:${h.id}`);
+    });
+
+    // 新增: 返回按钮逻辑
+    const deselectPrescription = () => {
+      selectedPrescriptionId.value = null;
+      selectedPrescriptionHerbs.value = [];
+      prescriptionGameResult.value = null;
+    };
+
     return {
       t,
+      searchQuery,
       prescriptions,
+      groupedPrescriptions,
       selectedPrescriptionId,
-      selectPrescription,
+      selectPrescriptionAndScroll,
       selectedPrescriptionHerbs,
       togglePrescriptionHerb,
-      submitPrescriptionGame,
+      submitPrescriptionGameAndScroll,
       prescriptionGameResult,
       categories,
       selectedCategory,
@@ -268,7 +393,12 @@ export default {
       selectCategory,
       selectClassification,
       extraNames,
-      lackNames
+      lackNames,
+      searchPrescriptions,
+      scrollToGroup,
+      getPrescriptionName,
+      getSelectedHerbNames,
+      deselectPrescription
     };
   }
 };
@@ -276,31 +406,146 @@ export default {
 
 
 <style scoped>
+:root {
+  --bg: #f9f9f9;
+  --text: #333333;
+  --card-bg: #ffffff;
+  --accent: #4caf50;
+  --border: #d6d6d6;
+  --category-accent: #c78d59;
+}
+
 .prescription-game {
   padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  width: 900px;
+  margin: 0 auto;
+}
+
+/* Enable vertical scrolling for the prescription-herbs section */
+.prescription-herbs {
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 8px; /* prevent content hiding under scrollbar */
+  scrollbar-color: #999 transparent;
+}
+.prescription-herbs::-webkit-scrollbar {
+  width: 8px;
+}
+.prescription-herbs::-webkit-scrollbar-track {
+  background: transparent;
+}
+.prescription-herbs::-webkit-scrollbar-thumb {
+  background-color: #999;
+  border-radius: 4px;
+}
+.search-bar {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+  border: 1px solid #ba5f39;
+  border-radius: 8px;
+  padding: 8px;
+  background-color: var(--card-bg);
+}
+.search-bar input[type="text"] {
+  flex-grow: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  font-size: 1em;
+  background: var(--card-bg);
+  color: var(--text);
+}
+.search-bar button {
+  padding: 8px 15px;
+  background-color: #ba5f39;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #ba5f39;
 }
 .prescription-list {
   margin-bottom: 20px;
+  max-height: 600px;
+  overflow-y: auto;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 10px;
+  background-color: var(--card-bg);
+  scrollbar-color: #999 transparent;
+}
+.prescription-list::-webkit-scrollbar {
+  width: 8px;
+}
+.prescription-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.prescription-list::-webkit-scrollbar-thumb {
+  background-color: #999;
+  border-radius: 4px;
+}
+.group {
+  margin-bottom: 10px;
+}
+.group-title {
+  font-weight: 600;
+  font-size: 1.1em;
+  color: var(--accent);
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 4px;
+}
+.prescription-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.prescription-item {
+  padding: 8px 15px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  cursor: pointer;
+  flex: 1 0 120px;
+  text-align: center;
+  font-size: 0.95em;
+  color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  box-shadow: inset 0 0 0 1px #ba5f39;
+}
+.prescription-item.active {
+  background-color: #ba5f39;
+  box-shadow: inset 0 0 0 1px #ba5f39;
 }
 .prescription-list button {
   padding: 8px 15px;
   margin-right: 10px;
-  background-color: white;
-  border: 1px solid #4CAF50;
+  background-color: var(--card-bg);
+  border: 1px solid var(--accent);
   border-radius: 5px;
   cursor: pointer;
+  color: var(--text);
+  font-size: 0.95em;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  box-shadow: inset 0 0 0 1px #ba5f39;
 }
 .prescription-list button.active {
-  background-color: #4CAF50;
+  background-color: var(--accent);
   color: white;
 }
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
-  background-color: white;
-  border: 1px solid #4CAF50;
+  background-color: var(--card-bg);
+  border: 1px solid var(--accent);
   border-radius: 5px;
   cursor: pointer;
+  color: var(--text);
+  font-size: 0.95em;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  box-shadow: inset 0 0 0 1px #ba5f39;
 }
 .categories,
 .classifications {
@@ -312,15 +557,19 @@ export default {
 .categories button,
 .classifications button {
   padding: 8px 15px;
-  background-color: white;
-  border: 1px solid #4CAF50;
+  background-color: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--category-accent);
+  border: 1px solid var(--category-accent);
   border-radius: 5px;
   cursor: pointer;
+  color: var(--text);
+  font-size: 0.95em;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 .categories button.active,
 .classifications button.active {
-  background-color: #4CAF50;
-  color: white;
+  background-color: var(--category-accent);
+  box-shadow: inset 0 0 0 1px var(--category-accent);
 }
 .herb-list {
   display: flex;
@@ -330,23 +579,29 @@ export default {
 }
 .herb-list button {
   padding: 8px 15px;
-  background-color: white;
-  border: 1px solid #4CAF50;
+  background-color: var(--card-bg);
+  border: 1px solid var(--accent);
   border-radius: 5px;
   cursor: pointer;
+  color: var(--text);
+  font-size: 0.95em;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  box-shadow: inset 0 0 0 1px #ba5f39;
 }
 .herb-list button.selected {
-  background-color: #4CAF50;
-  color: white;
+  background-color: #ba5f39;
+  box-shadow: inset 0 0 0 1px #ba5f39;
 }
 .submit-btn {
   margin-top: 10px;
   padding: 8px 20px;
-  background-color: #4CAF50;
-  color: white;
+  background-color: #ba5f39;
   border: none;
   border-radius: 5px;
   cursor: pointer;
+  font-size: 1em;
+  transition: background-color 0.2s ease;
+  box-shadow: inset 0 0 0 1px #ba5f39;
 }
 .result {
   margin-top: 20px;
@@ -354,7 +609,7 @@ export default {
 }
 .result h3 {
   margin: 10px 0 5px;
-  color: #4CAF50;
+  color: var(--accent);
 }
 .result ul {
   padding-left: 20px;
@@ -362,6 +617,7 @@ export default {
 }
 .result li {
   margin-bottom: 4px;
+  color: var(--text);
 }
 .error {
   color: #f44336;
@@ -369,31 +625,103 @@ export default {
 }
 .detail {
   font-size: 0.9em;
-  color: #666;
+  color: #666666;
+}
+
+/* 分类侧栏样式 */
+/* 分类侧栏样式 */
+.category-sidebar {
+  position: fixed;
+  top: 120px;
+  left: 100px;
+  width: 150px;
+  height: 500px;
+  overflow-y: auto;
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.category-item {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background-color: var(--card-bg);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-align: center;
+  transition: background 0.2s;
+}
+
+.category-item.active,
+.category-item:hover {
+  background-color: #ba5f39;
+  color: white;
+}
+/* Sidebar category list styles */
+.category-sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 /* 夜间模式适配 */
 @media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e1e;
+    --text: #e0e0e0;
+    --card-bg: #2a2a2a;
+    --accent: #81c784;
+    --border: #444444;
+    --category-accent: #d2a679;
+  }
+  .category-sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .category-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .category-sidebar::-webkit-scrollbar-thumb {
+    background-color: #666;
+    border-radius: 4px;
+  }
+  .category-sidebar {
+    scrollbar-color: #666 transparent;
+    background: var(--card-bg);
+    border-color: var(--category-accent);
+    box-shadow: 0 2px 8px rgba(210, 166, 121, 0.12);
+  }
+  .category-item {
+    color: var(--text);
+    background: none;
+  }
+  .category-item.active,
+  .category-item:hover {
+    background: #ba5f39;
+    color: #fff;
+  }
   .prescription-game,
   .prescription-list button,
   .toggle-mode-btn,
   .categories button,
   .classifications button,
   .herb-list button,
-  .submit-btn {
-    background-color: #2a2a2a;
-    color: #f0f0f0;
-    border-color: #4CAF50;
+  .submit-btn,
+  .search-bar input[type="text"],
+  .search-bar button {
+    background-color: var(--card-bg);
+    color: var(--text);
+    border-color: var(--accent);
   }
   .prescription-list button.active,
   .categories button.active,
   .classifications button.active,
-  .submit-btn {
-    background-color: #4CAF50;
-    color: #fff;
+  .submit-btn,
+  .search-bar button {
+    background-color: #ba5f39;
   }
   .result h3 {
-    color: #8BC34A;
+    color: var(--accent);
   }
   .result li {
     color: #ccc;
@@ -402,4 +730,46 @@ export default {
     color: #aaa;
   }
 }
+
+/* 新增：包裹侧栏和主内容的flex布局 */
+.category-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.prescription-game {
+  flex: 1;
+}
+/* 新增: 选中信息样式 */
+.selected-info {
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+  color: var(--text);
+  font-weight: bold;
+}
+.selected-info p {
+  margin: 6px 0;
+}
+
+.back-btn {
+  margin-bottom: 12px;
+  width: fit-content;
+  padding: 14px 24px;
+  background-color: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: background-color 0.2s;
+}
+.back-btn:hover {
+  background-color: var(--accent);
+  color: #1e1e1e;
+}
+
 </style>
+
+

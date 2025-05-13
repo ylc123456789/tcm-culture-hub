@@ -109,7 +109,11 @@
       "- After clicking the 'Finish Prescription' button, the system will:",
       "  - Search the database for exact matches;",
       "  - And list partial matches (fuzzy results) based on the selected herbs."
-    ]
+    ],
+    "searchPrescription": "Search Prescription",
+    "search": "Search",
+    "selectedPrescription": "Selected Prescription",
+    "backToPrescription": "Back"
 
   },
   "quiz": {

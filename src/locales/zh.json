@@ -110,7 +110,11 @@
       "- 点击“完成方剂”按钮后，系统将根据所选药材自动匹配数据库中的中药方：",
       "  - 显示完全匹配的方剂；",
       "  - 以及部分重合的模糊匹配方剂。"
-    ]
+    ],
+    "searchPrescription": "搜索药方",
+    "search": "搜索",
+    "selectedPrescription": "已选择的药方",
+    "backToPrescription": "返回"
   },
   "quiz": {
     "title": "小测",

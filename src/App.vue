@@ -354,12 +354,17 @@ main {
   align-items: center;
   flex-direction: column;
   width: 100%;
+  height:100%;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
 
   .force-dark-nav .sidebar-collapsed {
     background: rgba(0, 0, 0, 0.7) !important;
@@ -379,6 +384,7 @@ main {
   .force-dark-nav .sidebar-nav button:hover {
     background: rgba(255, 255, 255, 0.1) !important;
   }
+
 
 
 </style>
