@@ -65,9 +65,9 @@
 
       <!-- 返回 -->
       <div class="back-container">
-        <button @click="$router.go(-1)" class="back-btn">
+        <router-link :to="`/${route.params.lang}/prescriptions`" class="back-btn">
           {{ $t('prescription.backToList') }}
-        </button>
+        </router-link>
       </div>
     </div>
   </div>
