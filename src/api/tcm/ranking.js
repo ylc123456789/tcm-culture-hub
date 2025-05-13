@@ -1,6 +1,6 @@
 // ranking.js
 import axios from 'axios';
-
+// 药材图片测试（quiz）排名榜
 export const fetchRankingData = async () => {
     try {
         const response = await axios.get('/api/tcm/ranking');
@@ -11,6 +11,7 @@ export const fetchRankingData = async () => {
         return [];
     }
 };
+// 药方测试（quiz）排行榜
 export const fetchPrescriptionRankingData = async () => {
     try {
         const response = await axios.get('/api/tcm/ranking/prescription');

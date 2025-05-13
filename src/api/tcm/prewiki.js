@@ -34,7 +34,7 @@ export const getPrescriptionDetail = async (id, lang = 'zh') => {
         return null;
     }
 };
-
+// 用于管理员获取单个药方详情（中英文完整数据）
 export const getPrescriptionDetailAdmin = async (id, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/admin/getPrescriptionDetails/${id}`, {
