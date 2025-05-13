@@ -1,7 +1,7 @@
 // src/stores/auth.js
 import { defineStore } from 'pinia';
 import { register, login, getProfile, getUserInfo, updateUserInfo } from '/src/api/auth/auth.js';
-import i18n from '@/i18n'; // 假设你在 src/i18n.js 中 export default i18n
+import i18n from '@/i18n';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -12,10 +12,10 @@ export const useAuthStore = defineStore('auth', {
         async registerUser(username, password) {
             try {
                 await register(username, password);
-                // 注册成功提示
+                // Notification of successful registration
                 alert(i18n.global.t('auth.registerSuccess'));
             } catch (error) {
-                // 后端返回的 msg 优先，否则使用通用失败文案
+                // The msg returned by the backend takes precedence, otherwise generic failure copy is used
                 const msg = error.response?.data?.msg;
                 alert(msg || i18n.global.t('auth.registerFail'));
             }

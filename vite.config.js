@@ -5,7 +5,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import Inspect from 'vite-plugin-inspect'
 
 export default defineConfig(({ command }) => ({
-  // command === 'serve'（开发）时用 '/'，否则（build）用 '/static/'
+  // command === '/' for 'serve', '/static/' for build.
   base: command === 'serve' ? '/' : '/static/',
   plugins: [
     vue(),
@@ -21,6 +21,6 @@ export default defineConfig(({ command }) => ({
     proxy: {
       '/api': 'http://127.0.0.1:5000',
     },
-    // （可选）如果你需要更细的 SPA fallback 配置，也可以在这里接入 connect-history-api-fallback
+    // Optionally, if you need a more granular SPA fallback configuration, you can also plug in connect-history-api-fallback here
   },
 }))

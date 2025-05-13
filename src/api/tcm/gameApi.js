@@ -6,9 +6,9 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     : '/api';
 
 /**
- * 根据用户选择的药材模糊匹配药方
- * @param {Array} herbs 用户选择的药材 id 数组
- * @param {String} lang 语言（默认 'zh'）
+ * Fuzzy matching of prescriptions based on the herbs selected by the user
+ * @param {Array} herbs user-selected herb ID array
+ * @param {String} lang language (default 'zh')
  */
 export const getFuzzyPrescription = async (herbs, lang = 'zh') => {
     try {
@@ -21,10 +21,10 @@ export const getFuzzyPrescription = async (herbs, lang = 'zh') => {
 };
 
 /**
- * 检查用户选择的药材是否符合指定药方的要求
- * @param {String} prescriptionId 药方 id
- * @param {Array} selectedHerbs 用户选择的药材 id 数组
- * @param {String} lang 语言（默认 'zh'）
+ * Check whether the herbs selected by the user meet the requirements of the specified prescription
+ * @param {String} prescriptionId prescription id
+ * @param {Array} selectedHerbs Array of herb ids selected by the user
+ * @param {String} lang language (default 'zh')
  */
 export const checkHerbSelection = async (prescriptionId, selectedHerbs, lang = 'zh') => {
     try {

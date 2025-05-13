@@ -1,6 +1,6 @@
 import polyline from 'polyline';
 
-// 自动适配开发和生产环境
+// Automatically adapt to development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000'
     : '';
@@ -12,7 +12,7 @@ export async function fetchHerbArea(herbId, lang = 'zh') {
             throw new Error(`HTTP 错误！状态码: ${response.status}`);
         }
         const data = await response.json();
-        console.log("获取的产区数据：", data);  // 打印返回的产区数据
+        console.log("获取的产区数据：", data);  // Prints the returned appellation data
         return data;
     } catch (error) {
         console.error(`获取药材产区数据失败: ${error.message}`);
@@ -20,7 +20,7 @@ export async function fetchHerbArea(herbId, lang = 'zh') {
     }
 }
 
-// **获取数据库中的标记**
+// Get Tags in Database
 export async function fetchMarkers() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/markers`);
@@ -34,7 +34,7 @@ export async function fetchMarkers() {
     }
 }
 
-// **获取数据库中的员工位置**
+// Get the location of the employee in the database
 export async function fetchWorkers() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/workers`);
@@ -49,7 +49,7 @@ export async function fetchWorkers() {
 }
 
 
-// **获取数据库中的区域**
+// Get the region in the database
 export async function fetchAreas() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/areas`);
@@ -63,7 +63,7 @@ export async function fetchAreas() {
     }
 }
 
-// **获取路径数据**
+// Get the route data
 export async function getRoute(start, end) {
     try {
         const url = `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&steps=true`;
@@ -78,7 +78,7 @@ export async function getRoute(start, end) {
     }
 }
 
-// **获取数据库中的多条路径**
+// Get multiple paths in the database
 export async function fetchRoutes() {
     try {
         const response = await fetch(`${API_BASE_URL}/api/dispatch`);

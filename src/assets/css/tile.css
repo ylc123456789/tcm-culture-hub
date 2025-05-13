@@ -32,27 +32,27 @@
     object-fit: cover;
 }
 
-/* 半透明覆盖层（背景色）*/
+/* Translucent overlay (background color)*/
 .tiles article > .image:before {
     content: '';
     display: block;
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    background-color: #f2849e; /* 会被下面的 styleN 规则覆盖 */
+    background-color: #f2849e; /* will be overridden by the following styleN rule*/
     opacity: 0.8;
     z-index: 1;
     transition: background-color 0.5s ease, opacity 0.5s ease;
 }
 
-/* 斜线装饰层 */
-/* 斜线装饰层：用纯 CSS 生成重复斜线 */
+/* Diagonal Decorative Layer */
+/* Slash Decoration Layer: Generate repeating slashes with pure CSS */
 .tiles article > .image:after {
     content: '';
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    /* 45° 重复线条：1px 实线 + 5px 空白 */
+    /* 45° repeat line: 1px solid + 5px blank */
     background-image: repeating-linear-gradient(
             45deg,
             rgba(255,255,255,0.2) 0,
@@ -65,7 +65,7 @@
     transition: opacity 0.5s ease;
 }
 
-/* 文字及交互层 */
+/* Text & Interaction Layer */
 .tiles article > a {
     display: flex;
     flex-direction: column;
@@ -100,7 +100,7 @@
     margin-bottom: 0;
 }
 
-/* 不同 style 的背景色 */
+/* Background color of different styles */
 .tiles article.style1 > .image:before { background-color: #e7ab42; }
 .tiles article.style2 > .image:before { background-color: #e47f34; }
 .tiles article.style3 > .image:before { background-color: #85ced1; }
@@ -108,7 +108,7 @@
 .tiles article.style5 > .image:before { background-color: #7e6a6a; }
 .tiles article.style6 > .image:before { background-color: #493737; }
 
-/* Hover 效果（非触屏设备） */
+/* Hover effect (non-touchscreen devices) */
 body:not(.is-touch) .tiles article:hover > .image {
     transform: scale(1.1);
 }
@@ -124,24 +124,24 @@ body:not(.is-touch) .tiles article:hover .content {
     opacity: 1;
 }
 
-/* 首个 tiles 之前的间距 */
+/* Spacing before the first tiles */
 * + .tiles {
     margin-top: 2em;
 }
 
-/* 页面加载时的动画初始状态 */
+/* Initial state of the animation on page load */
 body.is-preload .tiles article {
     transform: scale(0.9);
     opacity: 0;
 }
 
-/* 触屏设备始终展开内容 */
+/* Touchscreen devices always expand content */
 body.is-touch .tiles article .content {
     max-height: 15em;
     opacity: 1;
 }
 
-/* 响应式调整 */
+/* Responsive Adjustment */
 @media screen and (max-width: 1280px) {
     .tiles {
         margin: -0.5em 0 0 -0.5em;
@@ -184,7 +184,7 @@ body.is-touch .tiles article .content {
     }
 }
 
-/* 深色模式下不同 style 的背景色 */
+/* Background color of different styles in dark mode */
 @media (prefers-color-scheme: dark) {
     .tiles article.style1 > .image:before { background-color: #e7ab42; }
     .tiles article.style2 > .image:before { background-color: #e47f34; }

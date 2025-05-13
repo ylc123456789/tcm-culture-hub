@@ -1,20 +1,20 @@
 // prewiki.js
 import axios from 'axios';
 
-// 自动适配开发和生产环境
+// Automatically adapt to development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
 
-// 获取所有药方（只获取 id 和 name）
+// Get all prescriptions (ID and Name only)
 export const getPrescriptions = async (lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/prescriptions`, {
-            params: { lang }  // 传递语言参数
+            params: { lang }  // Pass the language parameters
         });
         return response.data.map(p => ({
             id: p.id,
-            name: p.name  // API 返回不同语言的 name
+            name: p.name  // The API returns names in different languages
         }));
     } catch (error) {
         console.error(`获取药方列表失败: ${error.message}`);
@@ -22,11 +22,11 @@ export const getPrescriptions = async (lang = 'zh') => {
     }
 };
 
-// 获取单个药方详情（完整数据）
+// Get individual prescription details (full data)
 export const getPrescriptionDetail = async (id, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/prescriptions/${id}`, {
-            params: { lang }  // 传递语言参数
+            params: { lang }  // Pass the language parameters
         });
         return response.data;
     } catch (error) {
@@ -34,11 +34,11 @@ export const getPrescriptionDetail = async (id, lang = 'zh') => {
         return null;
     }
 };
-// 用于管理员获取单个药方详情（中英文完整数据）
+// Used by administrators to obtain the details of a single prescription (complete data in English and Chinese)
 export const getPrescriptionDetailAdmin = async (id, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/admin/getPrescriptionDetails/${id}`, {
-            params: { lang }  // 传递语言参数
+            params: { lang }  // Pass the language parameters
         });
         return response.data;
     } catch (error) {
@@ -58,7 +58,7 @@ export const searchPrescriptionsByName = async (query, lang) => {
         return [];
     }
 };
-// 添加药方
+// Add the prescription
 export const addPrescription = async (data, lang = 'zh') => {
     try {
         const response = await axios.post(
@@ -73,7 +73,7 @@ export const addPrescription = async (data, lang = 'zh') => {
     }
 };
 
-// 更新药方
+// Update the prescription
 export const updatePrescription = async (data, lang = 'zh') => {
     try {
         const response = await axios.post(`${API_BASE_URL}/admin/addPrescription`,
@@ -87,7 +87,7 @@ export const updatePrescription = async (data, lang = 'zh') => {
     }
 };
 
-// 删除药方
+// Delete the prescription
 export const deletePrescription = async (id, lang = 'zh') => {
     try {
         const response = await axios.delete(`${API_BASE_URL}/admin/deletePrescription`, {

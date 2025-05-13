@@ -1,30 +1,29 @@
 import axios from 'axios';
 
-// 自动适配开发和生产环境的 API 根路径
+// Automatically adapt to the API root path for development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
-    ? 'http://127.0.0.1:5000/api'  // 开发环境
-    : '/api'; // 生产环境（假设后端部署在同一域名下）
+    ? 'http://127.0.0.1:5000/api'  // Development environment
+    : '/api'; // Production environment (assuming that the backend is deployed under the same domain name)
 
 /**
- * 根据当前月份和用户信息获取养生建议
- * @param {Object} params 参数对象，包含：
- *   - month {Number} 当前月份
- *   - username {String} 用户名，作为用户唯一标识
- *   - age {Number} 用户年龄
- *   - weight {Number} 用户体重
- *   - height {Number} 用户身高
- *   - lang {String} 语言
- * @returns {Promise} axios 请求的 Promise
+ * Get health advice based on current month and user information
+ * @param {Object} params parameter object, containing:
+ * - month {Number} The current month
+ * - username {String} username, which is used as a unique identifier for the user
+ * - age {Number} The age of the user
+ * - weight {Number} The weight of the user
+ * - height {Number} The height of the user
+ * - lang {String} language
+ * @returns {Promise} axios request
  */
 export const getHealthSuggestion = (params) => {
-    // 假设登录时已经把 token 存到 localStorage
     const token = localStorage.getItem('token');
     return axios.post(
         `${API_BASE_URL}/health-suggestion`,
         params,
         {
             headers: {
-                // 后端使用 flask-jwt-extended 默认是 Bearer
+                // Back-end use flask-jwt-extended
                 Authorization: `Bearer ${token}`
             }
         }
