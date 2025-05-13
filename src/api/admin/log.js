@@ -1,11 +1,25 @@
 // log.js
 import axios from 'axios';
 
-// 自动适配开发和生产环境的 API 根路径
+// Automatically adapt to the API root path for development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
-
+/**
+ * Get server access logs and error logs (viewed by administrators)
+ * Request method: POST
+ * URL: ${API_BASE_URL}/admin/log
+ * Request parameters: None
+ * Example of backend response:
+ * {
+ *   "status": "success",
+ *   "Alogs": "2025-05-13 08:00:00 GET /index.html 200\n...",
+ *   "Elogs": "2025-05-13 08:00:05 ERROR Traceback...\n..."
+ * }
+ *
+ * @returns {Promise<{ access: string[], error: string[] } | null>}
+ * Returns an object containing access logs and error logs (each item is an array of strings split by row) on success and null on failure
+ */
 export const fetchLogs = async () => {
     try {
         const response = await axios.post(`${API_BASE_URL}/admin/log`);
@@ -16,7 +30,7 @@ export const fetchLogs = async () => {
             return null;
         }
 
-        // 将两个日志分别按行拆分为数组
+        // Split the two logs into arrays by rows
         return {
             access: data.Alogs.split('\n').filter(line => line.trim() !== ''),
             error: data.Elogs.split('\n').filter(line => line.trim() !== '')
@@ -26,5 +40,3 @@ export const fetchLogs = async () => {
         return null;
     }
 };
-
-

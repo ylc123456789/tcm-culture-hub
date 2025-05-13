@@ -1,21 +1,21 @@
 // picQuiz.js
 import axios from 'axios';
 
-// 自动适配开发和生产环境
+// Automatically adapt to development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
 
 /**
- * 获取药材 id 数组
- * @param {String} lang 语言（默认 'zh'）
+ * Get an array of herb IDs
+ * @param {String} lang language (default 'zh')
  */
 export const getHerbIds = async (lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/tcm/herb-ids`, {
             params: { lang }
         });
-        // 假设返回格式为：{ ids: [1, 2, 3, ...] }
+        // Suppose the return format is: { ids: [1, 2, 3, ...] }
         return response.data.ids;
     } catch (error) {
         console.error('获取药材ID失败：', error);
@@ -24,16 +24,16 @@ export const getHerbIds = async (lang = 'zh') => {
 };
 
 /**
- * 根据单个 id 获取药材详情
- * @param {Number} id 药材id
- * @param {String} lang 语言（默认 'zh'）
+ * Get herb details based on individual IDs
+ * @param {Number} id Herb ID
+ * @param {String} lang language (default 'zh')
  */
 export const getHerbDetail = async (id, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/tcm/herb-detail/${id}`, {
             params: { lang }
         });
-        // 假设返回格式为：{ imageUrl: '...', name: '...', options: ['药材1', '药材2', '药材3', '药材4'] }
+        // Suppose the return format is: { imageUrl: '...', name: '...', options: ['Herb 1', 'Herb 2', 'Herb 3', 'Herb 4'] }
         return response.data;
     } catch (error) {
         console.error(`获取id为${id}的药材详情失败:`, error);
@@ -42,11 +42,11 @@ export const getHerbDetail = async (id, lang = 'zh') => {
 };
 
 /**
- * 提交 Quiz 测试结果
- * 只提交 quiz 的正确率和当前用户的 username
- * @param {Number} accuracy 正确率（百分比）
- * @param {String} username 当前用户的用户名
- * @param {String} lang 语言（默认 'zh'）
+ * Submit Quiz test results
+ * Only submit the correct rate of quiz and the username of the current user
+ * @param {Number} accuracy (percentage)
+ * @param {String} username The username of the current user
+ * @param {String} lang language (default 'zh')
  */
 export const submitQuizScore = async (accuracy, username, lang = 'zh') => {
     try {

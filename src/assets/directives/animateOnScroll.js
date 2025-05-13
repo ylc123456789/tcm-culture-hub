@@ -1,7 +1,7 @@
 export default {
     mounted(el, binding) {
-        const className = binding.value || 'fade-in'; // 默认动画类
-        el.classList.add('before-enter'); // 初始隐藏
+        const className = binding.value || 'fade-in'; // Default animation class
+        el.classList.add('before-enter'); // Initial hiding
         const observer = new IntersectionObserver(([entry]) => {
             if (entry.isIntersecting) {
                 el.classList.add(className);
