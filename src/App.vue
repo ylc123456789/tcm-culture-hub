@@ -1,5 +1,5 @@
 <template>
-  <!-- Collapse status icon bar, only show --> when the sidebar is closed
+  <!-- Collapse status icon bar, only show when the sidebar is closed -->
   <div :class="{ 'force-dark-nav': route.name === 'HerbGame' || route.name === 'GamePage' }">
   <aside
       class="sidebar-collapsed"
