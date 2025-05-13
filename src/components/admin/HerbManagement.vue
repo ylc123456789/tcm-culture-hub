@@ -482,7 +482,7 @@ export default {
 /* 悬浮添加按钮 */
 .floating-add-btn {
   position: fixed;
-  top: 35%;
+  top: 15%;
   right: 5%;
   width: 50px;
   height: 50px;
