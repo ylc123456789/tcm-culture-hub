@@ -154,6 +154,7 @@ const goToPrescriptionGame = () => {
   border: none;
   border-radius: 8px;
   cursor: pointer;
+  margin-left: 10px;
 }
 
 .fade-zoom-enter-active {
