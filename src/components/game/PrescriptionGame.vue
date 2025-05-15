@@ -127,7 +127,7 @@
                 : $t('game.matchSuccess') }}
             </p>
 
-            <p class="detail">{{ prescriptionGameResult.message }}</p>
+
           </template>
         </div>
       </div>
