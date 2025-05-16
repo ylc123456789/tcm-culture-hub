@@ -46,7 +46,7 @@
       </button>
     </div>
 
-    <!-- ✏️ 搜索结果区域 -->
+    <!--  搜索结果区域 -->
     <div v-if="searchPerformed">
       <div class="group">
         <h2 class="group-title">{{ $t('herbs.searchResults') }}</h2>
@@ -77,7 +77,7 @@
       </div>
     </div>
 
-    <!-- 🎯 分组懒加载区域（searchPerformed 为 false 时渲染） -->
+    <!-- 分组懒加载区域（searchPerformed 为 false 时渲染） -->
     <div v-else>
       <div
           v-for="groupName in groupNames"
