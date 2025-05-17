@@ -259,7 +259,9 @@ const loadGroupHerbs = async name => {
   });
   groups.value[groupIndex].herbs = processed;
   processed.forEach(h => {
-    if (!allHerbs.value.some(a => a.id === h.id)) allHerbs.value.push({ id: h.id, name: h.name });
+    if (!allHerbs.value.some(a => a.id === h.id)) {
+      allHerbs.value.push({ id: h.id, name: h.name });
+    }
   });
 };
 
@@ -286,7 +288,8 @@ const loadClassifications = async () => {
 // Handlers
 const scrollToGroup = async name => {
   if (searchPerformed.value) return;
-  if (!groups.value.find(g => g.name === name).herbs.length) await loadGroupHerbs(name);
+  const grp = groups.value.find(g => g.name === name);
+  if (!grp.herbs.length) await loadGroupHerbs(name);
   selectedGroup.value = name;
   const el = document.getElementById(`group-${name}`);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -301,12 +304,26 @@ const toggleDisplayMode = async () => {
   else await loadCategories();
 };
 
+// 搜索逻辑：按需加载分组，保证映射和颜色一致
 const searchHerbs = async () => {
   if (!searchQuery.value.trim()) return;
+  // 1) 执行搜索
   const res = await searchHerbsByName(searchQuery.value, route.params.lang);
+  // 2) 对未映射的药材，按需加载它所属的分组
+  for (const h of res) {
+    if (!idToCategory[h.id]) {
+      for (const g of groups.value) {
+        if (!g.herbs.length) {
+          await loadGroupHerbs(g.name);
+        }
+        if (idToCategory[h.id]) break;
+      }
+    }
+  }
+  // 3) 赋色
   searchResults.value = res.map(h => {
     const cat = idToCategory[h.id] || h.name;
-    const hue = categoryColors[cat] || getHue(cat);
+    const hue = categoryColors[cat] ?? getHue(cat);
     return { ...h, color: `hsl(${hue},60%,80%)` };
   });
   searchPerformed.value = true;
