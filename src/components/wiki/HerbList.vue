@@ -38,15 +38,13 @@
           @click="clearSearch"
           class="clear-btn"
           title="Clear search"
-      >
-        ×
-      </button>
+      >×</button>
       <button @click="searchHerbs" class="search-btn">
         {{ $t('herbs.search') }}
       </button>
     </div>
 
-    <!--  搜索结果区域 -->
+    <!-- 搜索结果区域 -->
     <div v-if="searchPerformed">
       <div class="group">
         <h2 class="group-title">{{ $t('herbs.searchResults') }}</h2>
@@ -77,7 +75,7 @@
       </div>
     </div>
 
-    <!-- 分组懒加载区域（searchPerformed 为 false 时渲染） -->
+    <!-- 分组懒加载区域 -->
     <div v-else>
       <div
           v-for="groupName in groupNames"
@@ -120,7 +118,7 @@
       </div>
     </div>
 
-    <!-- 无结果时提示 -->
+    <!-- 无结果提示 -->
     <p v-if="groupNames.length === 0 && !searchPerformed">
       {{ $t('herbs.noResults') }}
     </p>
@@ -140,7 +138,7 @@ import {
 import ChatBot from '@/components/AI/ChatBot.vue';
 import router from '@/router.js';
 
-// 自定义 Intersection Observer 指令（不变）
+// Intersection Observer 指令
 const intersectDirective = {
   mounted(el, binding) {
     const loadFn = binding.value;
@@ -169,12 +167,12 @@ export default {
     const loadedImages = reactive({});
     const isClassificationMode = ref(false);
 
-    // —— 搜索相关状态 ——
+    // 搜索状态
     const searchQuery = ref('');
     const searchResults = ref([]);
     const searchPerformed = ref(false);
 
-    // 切换分类/分类模式
+    // 切换分组/分类模式
     const toggleDisplayMode = async () => {
       isClassificationMode.value = !isClassificationMode.value;
       groupNames.value = [];
@@ -188,7 +186,7 @@ export default {
       await nextTick();
     };
 
-    // 按需加载分组草药数据
+    // 懒加载单个分组
     const loadGroup = async (groupName) => {
       if (herbsByGroup[groupName]) return;
       const fetcher = isClassificationMode.value
@@ -200,7 +198,7 @@ export default {
       herbsByGroup[groupName] = herbs;
     };
 
-    // 生成分组统一颜色
+    // 生成固定分组色
     const getGroupColor = (groupName) => {
       let hash = 0;
       for (let i = 0; i < groupName.length; i++) {
@@ -214,18 +212,26 @@ export default {
       if (!loadedImages[id]) loadedImages[id] = url;
     };
 
-    // 查看详情 & 滚动
+    // 跳转详情 & 滚动
     const viewHerbDetail = id => router.push(`/${route.params.lang}/herbs/${id}`);
     const scrollToGroup = name => {
       const el = document.getElementById(`group-${name}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    // —— 恢复搜索逻辑 ——
+    // —— 搜索逻辑：先加载所有分组，再分配颜色 ——
     const searchHerbs = async () => {
       if (!searchQuery.value.trim()) return;
+      // 1) 搜索结果
       const results = await searchHerbsByName(searchQuery.value, route.params.lang);
-      results.forEach(h => h.color = getGroupColor(h.name)); // 给搜索结果也加颜色
+      // 2) 确保所有分组都已加载
+      await Promise.all(groupNames.value.map(g => loadGroup(g)));
+      // 3) 找到每条草药所属分组并分配颜色
+      results.forEach(h => {
+        const grp = Object.entries(herbsByGroup)
+            .find(([_, herbs]) => herbs.some(x => x.id === h.id))?.[0];
+        h.color = getGroupColor(grp || h.name);
+      });
       searchResults.value = results;
       searchPerformed.value = true;
     };
@@ -237,9 +243,7 @@ export default {
 
     onMounted(loadGroupNames);
     watch(() => route.params.lang, async () => {
-      // 重新加载分组名
       await loadGroupNames();
-      // 如果当前处于搜索模式，则重新搜索以刷新语言
       if (searchPerformed.value) {
         await searchHerbs();
       }
