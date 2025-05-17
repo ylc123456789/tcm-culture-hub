@@ -17,12 +17,16 @@
     <div v-if="feedback" class="feedback-modal">
       <div class="feedback-content">
         <p>{{ feedback }}</p>
-        <button class="next-btn" @click="handleNextQuestion">{{ $t('quiz.nextQuestion') }}</button>
+        <button class="next-btn" @click="handleNextQuestion">
+          {{ $t('quiz.nextQuestion') }}
+        </button>
       </div>
     </div>
 
     <div class="quiz-main">
-      <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
+      <button class="back-button" @click="goBack">
+        {{ $t('quiz.backToMenu') }}
+      </button>
 
       <div v-if="quizState === 'inProgress'" class="quiz-container">
         <h2>
@@ -47,7 +51,6 @@
         </div>
 
         <div class="herb-selection">
-
           <div class="search-bar">
             <input
                 type="text"
@@ -61,24 +64,32 @@
                 @click="clearSearch"
                 class="clear-btn"
                 :title="$t('herbs.clearSearch')"
-            >×</button>
+            >
+              ×
+            </button>
             <button @click="searchHerbs" class="search-btn">
               {{ $t('herbs.search') }}
             </button>
             <button @click="toggleDisplayMode" class="toggle-mode-btn">
-              {{ isClassificationMode ? $t('herbs.ClassificationMode') : $t('herbs.CategoryMode') }}
+              {{ isClassificationMode
+                ? $t('herbs.ClassificationMode')
+                : $t('herbs.CategoryMode') }}
             </button>
-            <button @click="submitAnswer" class="submit-btn">{{ $t('quiz.submit') }}</button>
+            <button @click="submitAnswer" class="submit-btn">
+              {{ $t('quiz.submit') }}
+            </button>
           </div>
 
           <div v-if="searchPerformed">
             <div class="group">
-              <h2 class="group-title">{{ $t('herbs.searchResults') }}</h2>
+              <h2 class="group-title">
+                {{ $t('herbs.searchResults') }}
+              </h2>
               <div class="herb-grid">
                 <div
                     v-for="herb in searchResults"
                     :key="herb.id"
-                    :class="['herb-item', { selected: selectedHerbs.includes(herb.id) }]"
+                    :class="['herb-item', { selected: selectedHerbs.includes(herb.id) } ]"
                     @mouseenter="loadImage(herb.id, herb.image)"
                     @click="toggleHerb(herb.id)"
                 >
@@ -88,10 +99,7 @@
                       alt="herb image"
                       class="herb-image"
                   />
-                  <div
-                      class="icon"
-                      :style="{ backgroundColor: herb.color }"
-                  >
+                  <div class="icon" :style="{ backgroundColor: herb.color }">
                     {{ herb.name[0] }}
                   </div>
                   <div class="name">{{ herb.name }}</div>
@@ -106,7 +114,7 @@
                 <div
                     v-for="herb in displayHerbs"
                     :key="herb.id"
-                    :class="['herb-item', { selected: selectedHerbs.includes(herb.id) }]"
+                    :class="['herb-item', { selected: selectedHerbs.includes(herb.id) } ]"
                     @mouseenter="loadImage(herb.id, herb.image)"
                     @click="toggleHerb(herb.id)"
                 >
@@ -116,10 +124,7 @@
                       alt="herb image"
                       class="herb-image"
                   />
-                  <div
-                      class="icon"
-                      :style="{ backgroundColor: herb.color }"
-                  >
+                  <div class="icon" :style="{ backgroundColor: herb.color }">
                     {{ herb.name[0] }}
                   </div>
                   <div class="name">{{ herb.name }}</div>
@@ -131,7 +136,6 @@
           <p v-else-if="searchPerformed">
             {{ $t('herbs.noResults') }}
           </p>
-
         </div>
       </div>
 
@@ -141,20 +145,27 @@
           <li v-for="(item, index) in results" :key="item.questionId">
             <div class="result-item-header">
               <div class="result-left">
-                {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }} "{{ item.prescriptionName }}"
+                {{ $t('quiz.question') }} {{ index + 1 }}: {{ $t('quiz.prescriptionTitle') }}
+                "{{ item.prescriptionName }}"
               </div>
               <div class="result-center">
-                <div><strong>{{ $t('quiz.yourAnswer') }}:</strong>
-                  {{ item.selectedHerbs.map(id => {
-                    const herb = allHerbs.find(h => h.id === id);
-                    return herb ? herb.name : id;
-                  }).join(', ') }}
+                <div>
+                  <strong>{{ $t('quiz.yourAnswer') }}:</strong>
+                  {{ item.selectedHerbs
+                    .map(id => {
+                      const herb = allHerbs.find(h => h.id === id);
+                      return herb ? herb.name : id;
+                    })
+                    .join(', ') }}
                 </div>
-                <div><strong>{{ $t('quiz.correctAnswer') }}:</strong>
-                  {{ item.correctHerbIds.map(id => {
-                    const herb = allHerbs.find(h => h.id === id);
-                    return herb ? herb.name : id;
-                  }).join(', ') }}
+                <div>
+                  <strong>{{ $t('quiz.correctAnswer') }}:</strong>
+                  {{ item.correctHerbIds
+                    .map(id => {
+                      const herb = allHerbs.find(h => h.id === id);
+                      return herb ? herb.name : id;
+                    })
+                    .join(', ') }}
                 </div>
               </div>
               <div class="result-right">
@@ -169,23 +180,17 @@
         <div class="time-info">
           {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
         </div>
-        <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
+        <button @click="resetQuiz" class="restart-btn">{{ $t('quiz.restart') }}</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-
-// =============================
-// Imports
-// =============================
 import { onMounted, ref, watch, computed, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/authStore.js';
-import router from '@/router.js';
-
 import {
   getHerbCategories,
   getHerbsByCategory,
@@ -195,41 +200,32 @@ import {
 } from '@/api/tcm/herbwiki.js';
 import { getPrescriptionQuestion, submitPrescriptionQuizScore } from '@/api/tcm/quiz.js';
 
-// =============================
-// i18n, Routing & Store
-// =============================
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 const emit = defineEmits(['back']);
 
-// =============================
-// Reactive State
-// =============================
-const groups = ref([]);
+// State
+const groups = ref([]);                 // [{ name, herbs: [] }]
 const selectedGroup = ref('');
+const categoryColors = reactive({});    // name -> hue
+const idToCategory = reactive({});      // herbId -> category name
 const allHerbs = ref([]);
 
 const searchQuery = ref('');
 const searchResults = ref([]);
 const searchPerformed = ref(false);
-
 const isClassificationMode = ref(false);
-
 const selectedHerbs = ref([]);
-
-// lazy-loaded images store
 const loadedImages = reactive({});
 
-// Computed: herbs of current group
+// Computed
 const displayHerbs = computed(() => {
   const grp = groups.value.find(g => g.name === selectedGroup.value);
   return grp ? grp.herbs : [];
 });
 
-// =============================
-// Quiz State
-// =============================
+// Quiz
 const quizState = ref('inProgress');
 const currentIndex = ref(0);
 const totalQuestions = 5;
@@ -241,9 +237,7 @@ const accuracy = ref(0);
 const quizStartTime = ref(0);
 const totalTime = ref(0);
 
-// =============================
-// Utility: generate hue
-// =============================
+// Helpers
 const getHue = key => {
   let hash = 0;
   for (let i = 0; i < key.length; i++) {
@@ -252,47 +246,52 @@ const getHue = key => {
   return hash % 360;
 };
 
-const scrollToGroup = name => {
-  if (searchPerformed.value) return;
-  const el = document.getElementById(`group-${name}`);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  selectedGroup.value = name;
+// Load herbs for a specific group
+const loadGroupHerbs = async name => {
+  const herbs = isClassificationMode.value
+      ? await getHerbsByClassification(name, route.params.lang)
+      : await getHerbsByCategory(name, route.params.lang);
+  const hue = categoryColors[name];
+  const groupIndex = groups.value.findIndex(g => g.name === name);
+  const processed = herbs.map(h => {
+    idToCategory[h.id] = name;
+    return { ...h, color: `hsl(${hue},60%,80%)` };
+  });
+  groups.value[groupIndex].herbs = processed;
+  processed.forEach(h => {
+    if (!allHerbs.value.some(a => a.id === h.id)) allHerbs.value.push({ id: h.id, name: h.name });
+  });
 };
 
-const goBack = () => emit('back');
-
-// =============================
-// Load groups
-// =============================
+// Initialize categories or classifications
 const loadCategories = async () => {
   const cats = await getHerbCategories(route.params.lang);
-  const result = [];
-  for (const cat of cats) {
-    const herbs = await getHerbsByCategory(cat, route.params.lang);
-    const hue = getHue(cat);
-    herbs.forEach(h => h.color = `hsl(${hue},60%,80%)`);
-    result.push({ name: cat, herbs });
-    herbs.forEach(h => { if (!allHerbs.value.some(a => a.id === h.id)) allHerbs.value.push(h); });
+  cats.forEach(cat => { categoryColors[cat] = getHue(cat); });
+  groups.value = cats.map(cat => ({ name: cat, herbs: [] }));
+  if (groups.value.length) {
+    selectedGroup.value = groups.value[0].name;
+    await loadGroupHerbs(selectedGroup.value);
   }
-  groups.value = result;
 };
-
 const loadClassifications = async () => {
   const clss = await getHerbClassifications(route.params.lang);
-  const result = [];
-  for (const cls of clss) {
-    const herbs = await getHerbsByClassification(cls, route.params.lang);
-    const hue = getHue(cls);
-    herbs.forEach(h => h.color = `hsl(${hue},60%,80%)`);
-    result.push({ name: cls, herbs });
-    herbs.forEach(h => { if (!allHerbs.value.some(a => a.id === h.id)) allHerbs.value.push(h); });
+  clss.forEach(cls => { categoryColors[cls] = getHue(cls); });
+  groups.value = clss.map(cls => ({ name: cls, herbs: [] }));
+  if (groups.value.length) {
+    selectedGroup.value = groups.value[0].name;
+    await loadGroupHerbs(selectedGroup.value);
   }
-  groups.value = result;
 };
 
-// =============================
-// Mode & search
-// =============================
+// Handlers
+const scrollToGroup = async name => {
+  if (searchPerformed.value) return;
+  if (!groups.value.find(g => g.name === name).herbs.length) await loadGroupHerbs(name);
+  selectedGroup.value = name;
+  const el = document.getElementById(`group-${name}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+const goBack = () => emit('back');
 const toggleDisplayMode = async () => {
   isClassificationMode.value = !isClassificationMode.value;
   searchQuery.value = '';
@@ -300,18 +299,16 @@ const toggleDisplayMode = async () => {
   searchPerformed.value = false;
   if (isClassificationMode.value) await loadClassifications();
   else await loadCategories();
-  if (groups.value.length) selectedGroup.value = groups.value[0].name;
 };
 
 const searchHerbs = async () => {
   if (!searchQuery.value.trim()) return;
   const res = await searchHerbsByName(searchQuery.value, route.params.lang);
-  const colored = res.map(h => {
-    const grp = groups.value.find(g => g.herbs.some(x => x.id === h.id));
-    const hue = getHue(grp ? grp.name : h.name);
+  searchResults.value = res.map(h => {
+    const cat = idToCategory[h.id] || h.name;
+    const hue = categoryColors[cat] || getHue(cat);
     return { ...h, color: `hsl(${hue},60%,80%)` };
   });
-  searchResults.value = colored;
   searchPerformed.value = true;
 };
 
@@ -321,25 +318,14 @@ const clearSearch = () => {
   searchPerformed.value = false;
 };
 
-// =============================
-// Lazy load image on hover
-// =============================
-const loadImage = (id, url) => {
-  if (!loadedImages[id]) loadedImages[id] = url;
-};
-
-// =============================
-// Herb selection toggle
-// =============================
+const loadImage = (id, url) => { if (!loadedImages[id]) loadedImages[id] = url; };
 const toggleHerb = id => {
   const idx = selectedHerbs.value.indexOf(id);
   if (idx >= 0) selectedHerbs.value.splice(idx, 1);
   else selectedHerbs.value.push(id);
 };
 
-// =============================
-// Quiz logic
-// =============================
+// Quiz flow
 const loadNextQuestion = async () => {
   if (currentIndex.value >= totalQuestions) {
     totalTime.value = Math.floor((Date.now() - quizStartTime.value) / 1000);
@@ -348,8 +334,8 @@ const loadNextQuestion = async () => {
   }
   selectedHerbs.value = [];
   feedback.value = '';
-  const done = results.value.map(r => r.questionId);
-  const q = await getPrescriptionQuestion(route.params.lang, currentDifficulty.value, done);
+  const doneIds = results.value.map(r => r.questionId);
+  const q = await getPrescriptionQuestion(route.params.lang, currentDifficulty.value, doneIds);
   if (q) currentQuestion.value = { id: q.id, prescriptionName: q.prescriptionName, correctHerbIds: q.correctHerbIds, difficulty: q.difficulty };
   else quizState.value = 'finished';
 };
@@ -361,11 +347,10 @@ const startQuiz = async () => {
   results.value = [];
   quizState.value = 'inProgress';
   await loadCategories();
-  if (groups.value.length) selectedGroup.value = groups.value[0].name;
   await loadNextQuestion();
 };
 
-const submitAnswer = async () => {
+const submitAnswer = () => {
   if (!selectedHerbs.value.length) return alert(t('quiz.selectAtLeastOneHerb'));
   const userSet = new Set(selectedHerbs.value);
   const correctSet = new Set(currentQuestion.value.correctHerbIds);
@@ -377,20 +362,26 @@ const submitAnswer = async () => {
 };
 
 const handleNextQuestion = () => { feedback.value = ''; currentIndex.value++; loadNextQuestion(); };
-const resetQuiz = () => { quizState.value='inProgress'; currentIndex.value=0; currentDifficulty.value=1; results.value=[]; feedback.value=''; selectedHerbs.value=[]; currentQuestion.value={id:'',prescriptionName:'',correctHerbIds:[],difficulty:1}; totalTime.value=0; startQuiz(); };
+const resetQuiz = () => { quizState.value='inProgress'; currentIndex.value=0; currentDifficulty.value=1; results.value=[]; feedback.value=''; selectedHerbs.value=[]; startQuiz(); };
 
-// =============================
-// Watchers
-// =============================
-watch(quizState, async s => { if(s==='finished'){ const total=results.value.length; accuracy.value=total?Math.round(results.value.filter(r=>r.correct).length/total*100):0; const user=authStore.user?.username||''; await submitPrescriptionQuizScore(accuracy.value,user,totalTime.value,route.params.lang);} });
-watch(()=>route.params.lang, async ()=>{ if(searchPerformed.value) await searchHerbs(); else if(isClassificationMode.value) await loadClassifications(); else await loadCategories(); });
+watch(quizState, async s => {
+  if (s === 'finished') {
+    const total = results.value.length;
+    accuracy.value = total ? Math.round(results.value.filter(r => r.correct).length / total * 100) : 0;
+    const user = authStore.user?.username || '';
+    await submitPrescriptionQuizScore(accuracy.value, user, totalTime.value, route.params.lang);
+  }
+});
 
-// =============================
-// Lifecycle
-// =============================
+watch(() => route.params.lang, async () => {
+  if (searchPerformed.value) await searchHerbs();
+  else if (isClassificationMode.value) await loadClassifications();
+  else await loadCategories();
+});
+
 onMounted(startQuiz);
-
 </script>
+
 
 
 <style scoped>
@@ -906,6 +897,3 @@ onMounted(startQuiz);
 }
 
 </style>
-
-
-
