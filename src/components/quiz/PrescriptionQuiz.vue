@@ -69,6 +69,7 @@
             </button>
             <button @click="searchHerbs" class="search-btn">
               {{ $t('herbs.search') }}
+              <span v-if="isLoading" class="loading-spinner"></span>
             </button>
             <button @click="toggleDisplayMode" class="toggle-mode-btn">
               {{ isClassificationMode
@@ -78,6 +79,12 @@
             <button @click="submitAnswer" class="submit-btn">
               {{ $t('quiz.submit') }}
             </button>
+          </div>
+
+          <!-- 加载动画（全屏或局部） -->
+          <div v-if="isLoading" class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>Loading...</p>
           </div>
 
           <div v-if="searchPerformed">
@@ -219,6 +226,8 @@ const isClassificationMode = ref(false);
 const selectedHerbs = ref([]);
 const loadedImages = reactive({});
 
+const isLoading = ref(false);
+
 // Computed
 const displayHerbs = computed(() => {
   const grp = groups.value.find(g => g.name === selectedGroup.value);
@@ -305,28 +314,63 @@ const toggleDisplayMode = async () => {
 };
 
 // 搜索逻辑：按需加载分组，保证映射和颜色一致
+// const searchHerbs = async () => {
+//   if (!searchQuery.value.trim()) return;
+//   // 1) 执行搜索
+//   const res = await searchHerbsByName(searchQuery.value, route.params.lang);
+//   // 2) 对未映射的药材，按需加载它所属的分组
+//   for (const h of res) {
+//     if (!idToCategory[h.id]) {
+//       for (const g of groups.value) {
+//         if (!g.herbs.length) {
+//           await loadGroupHerbs(g.name);
+//         }
+//         if (idToCategory[h.id]) break;
+//       }
+//     }
+//   }
+//   // 3) 赋色
+//   searchResults.value = res.map(h => {
+//     const cat = idToCategory[h.id] || h.name;
+//     const hue = categoryColors[cat] ?? getHue(cat);
+//     return { ...h, color: `hsl(${hue},60%,80%)` };
+//   });
+//   searchPerformed.value = true;
+// };
+
 const searchHerbs = async () => {
-  if (!searchQuery.value.trim()) return;
-  // 1) 执行搜索
-  const res = await searchHerbsByName(searchQuery.value, route.params.lang);
-  // 2) 对未映射的药材，按需加载它所属的分组
-  for (const h of res) {
-    if (!idToCategory[h.id]) {
-      for (const g of groups.value) {
-        if (!g.herbs.length) {
-          await loadGroupHerbs(g.name);
+  isLoading.value = true;
+
+  if (!searchQuery.value.trim()) {
+    isLoading.value = false;
+    return;
+  }
+  try {
+    // 1) 执行搜索
+    const res = await searchHerbsByName(searchQuery.value, route.params.lang);
+    // 2) 对未映射的药材，按需加载它所属的分组
+    for (const h of res) {
+      if (!idToCategory[h.id]) {
+        for (const g of groups.value) {
+          if (!g.herbs.length) {
+            await loadGroupHerbs(g.name);
+          }
+          if (idToCategory[h.id]) break;
         }
-        if (idToCategory[h.id]) break;
       }
     }
+    // 3) 赋色
+    searchResults.value = res.map(h => {
+      const cat = idToCategory[h.id] || h.name;
+      const hue = categoryColors[cat] ?? getHue(cat);
+      return {...h, color: `hsl(${hue},60%,80%)`};
+    });
+    searchPerformed.value = true;
+  } catch (error) {
+    console.error(error);
+  } finally {
+    isLoading.value = false;
   }
-  // 3) 赋色
-  searchResults.value = res.map(h => {
-    const cat = idToCategory[h.id] || h.name;
-    const hue = categoryColors[cat] ?? getHue(cat);
-    return { ...h, color: `hsl(${hue},60%,80%)` };
-  });
-  searchPerformed.value = true;
 };
 
 const clearSearch = () => {
@@ -402,6 +446,51 @@ onMounted(startQuiz);
 
 
 <style scoped>
+
+/* Loading animation */
+/* 按钮内的小旋转动画 */
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s linear infinite;
+  margin-left: 8px;
+}
+
+/* 全屏加载遮罩 */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loading-overlay .loading-spinner {
+  width: 40px;
+  height: 40px;
+  border-width: 4px;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.search-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .prescription-quiz {
   position: relative;
   height: 100%;
