@@ -15,7 +15,7 @@
     <!-- 右侧登录表单 -->
     <div class="login-container">
       <div class="login-box">
-        <h2>{{ $t('auth.login') }}</h2>
+        <h1>{{ $t('auth.login') }}</h1>
         <form @submit.prevent="handleLogin">
           <input
               v-model="username"
@@ -43,7 +43,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -60,6 +60,89 @@ const handleLogin = async () => {
     router.push(`/${route.params.lang}/personal`);
   }
 };
+
+// 动画圆圈逻辑
+onMounted(() => {
+  const loginBox = document.querySelector('.login-box');
+  let span;
+  let inTime, outTime;
+  let isIn = true;
+  let isOut;
+
+  if (!loginBox) return;
+
+  // 使用 mouseover 和 mouseout，并判断 relatedTarget
+  loginBox.addEventListener('mouseover', (e) => {
+    const related = e.relatedTarget;
+    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    if (!related || !loginBox.contains(related)) {
+      console.log('true mouseenter triggered');
+      isOut = false;
+      if (isIn) {
+        inTime = new Date().getTime();
+        span = document.createElement('span');
+        span.classList.add('hover-circle');
+        console.log('span created', span);
+        loginBox.appendChild(span);
+
+        span.style.animation = 'none';
+        span.offsetHeight;
+        requestAnimationFrame(() => {
+          span.style.animation = 'login-circle-in 1s ease-out forwards';
+        });
+
+        const rect = loginBox.getBoundingClientRect();
+        const top = e.clientY - rect.top;
+        const left = e.clientX - rect.left;
+        span.style.top = top + 'px';
+        span.style.left = left + 'px';
+
+        isIn = false;
+        isOut = true;
+      }
+    }
+  });
+
+  loginBox.addEventListener('mouseout', (e) => {
+    const related = e.relatedTarget;
+    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    if (!related || !loginBox.contains(related)) {
+      console.log('true mouseleave triggered');
+      if (isOut) {
+        outTime = new Date().getTime();
+        const passTime = outTime - inTime;
+
+        const leave = () => {
+          span.style.animation = 'none';
+          span.offsetHeight;
+          requestAnimationFrame(() => {
+            span.style.animation = 'login-circle-out 1s ease-out forwards';
+          });
+
+          const rect = loginBox.getBoundingClientRect();
+          const top = e.clientY - rect.top;
+          const left = e.clientX - rect.left;
+          span.style.top = top + 'px';
+          span.style.left = left + 'px';
+
+          setTimeout(() => {
+            console.log('removing span');
+            if (span && loginBox.contains(span)) {
+              loginBox.removeChild(span);
+            }
+            isIn = true;
+          }, 1000);
+        };
+
+        if (passTime < 1000) {
+          setTimeout(leave, 1000 - passTime);
+        } else {
+          leave();
+        }
+      }
+    }
+  });
+});
 </script>
 
 <style scoped>
@@ -81,7 +164,6 @@ const handleLogin = async () => {
   height: 100%;
   object-fit: cover;
   filter: blur(0);
-  animation: blurBg 3s ease-in-out forwards;
 }
 .hero-overlay {
   position: absolute;
@@ -117,8 +199,14 @@ const handleLogin = async () => {
   justify-content: center;
   background: var(--color-background);
 }
+/* 登录表单盒子，确保动画内容不会被裁剪 */
 .login-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   width: 100%;
+  height: 60%;
   max-width: 360px;
   background: var(--color-background-soft);
   backdrop-filter: blur(4px);
@@ -126,25 +214,46 @@ const handleLogin = async () => {
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   text-align: center;
+  overflow: hidden;
+  background-color: #f6f6f6;
+}
+.login-box h1 {
+  margin-bottom: 30px;
+  margin-top: 30px;
+  z-index: 11;
+}
+.login-box form {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  z-index: 11;
+}
+.login-box p {
+  margin-top: 20px;
+  z-index: 11;
 }
 
 /* 表单元素 */
 input {
   width: 100%;
   padding: 12px;
-  margin: 10px 0;
+  margin: 0;
   border: 1px solid var(--color-border);
   border-radius: 5px;
   font-size: 16px;
   background: var(--color-background-mute);
   color: var(--color-text);
   transition: border-color 0.3s;
+  z-index: 11;
 }
 input:focus {
   border-color: var(--vt-c-indigo);
   outline: none;
+  z-index: 11;
 }
-button {
+.login-box button {
   width: 100%;
   padding: 12px;
   background: var(--vt-c-indigo);
@@ -155,8 +264,10 @@ button {
   font-size: 16px;
   font-weight: bold;
   transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  z-index: 11;
 }
-button:hover {
+.login-box button:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
   background: #1f2a38;
@@ -190,19 +301,41 @@ a:hover {
   .login-box {
     background: rgba(32, 32, 32, 0.8);
   }
-  input {
+  .login-box h1,
+  .login-box form,
+  .login-box p,
+  .login-box input,
+  .login-box a {
+    position: relative;
+    z-index: 11;
+  }
+  .login-box input {
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.2);
     color: #eee;
   }
-  button {
+  .login-box button {
     background: #57606f;
     color: #fff;
+    z-index: 11;
   }
-  button:hover {
+  .login-box button:hover {
     background: #4a535f;
+    z-index: 11;
   }
-  p, h2 {
+  .login-box p, h2 {
+    color: #f0f0f0;
+    z-index: 11;
+  }
+  .hero-title {
+    font-family: inherit;
+    font-size: 3.5rem;
+    color: #fff;
+    margin: 0 0 1rem;
+  }
+  .hero-subtitle {
+    font-family: inherit;
+    font-size: 1.5rem;
     color: #f0f0f0;
   }
 }
@@ -212,5 +345,53 @@ a:hover {
   .login-page { flex-direction: column; }
   .hero-container { flex: none; height: 40vh; }
   .login-container { flex: none; height: 60vh; }
+}
+</style>
+
+<style>
+.login-page .hover-circle {
+  position: absolute;
+  width: 0;
+  height: 0;
+  background-color: var(--hover-circle-color);
+  /* Removed mix-blend-mode to ensure pure color overlay */
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.8;
+  animation-fill-mode: forwards;
+  will-change: width, height;
+  animation-play-state: running;
+}
+
+:root {
+  --hover-circle-color: #ffcf80; /* 白天时使用浅色 */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hover-circle-color: #213243; /* 夜间使用亮色 */
+  }
+}
+
+@keyframes login-circle-in {
+  0% {
+    width: 0;
+    height: 0;
+  }
+  100% {
+    width: 1200px;
+    height: 1200px;
+  }
+}
+@keyframes login-circle-out {
+  0% {
+    width: 1200px;
+    height: 1200px;
+  }
+  100% {
+    width: 0;
+    height: 0;
+  }
 }
 </style>

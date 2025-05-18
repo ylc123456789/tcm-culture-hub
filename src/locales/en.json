@@ -113,8 +113,8 @@
     "searchPrescription": "Search Prescription",
     "search": "Search",
     "selectedPrescription": "Selected Prescription",
-    "backToPrescription": "Back"
-
+    "backToPrescription": "Back",
+    "back": "Back to GamePage"
   },
   "quiz": {
     "title": "Quiz",

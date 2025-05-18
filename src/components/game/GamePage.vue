@@ -2,9 +2,11 @@
   <div class="game-page">
     <div v-if="!entered" class="intro-scene">
       <img
-          src="/gamePageBg.png"
-          class="clinic-bg"
-          :class="{'zoom-herb': zoomMode === 'herb','zoom-prescription': zoomMode === 'prescription'}"
+        src="/gamePageBg.png"
+        :class="[
+          'clinic-bg',
+          { 'zoom-herb': zoomMode === 'herb', 'zoom-prescription': zoomMode === 'prescription' }
+        ]"
       />
       <div class="intro-overlay">
         <h1>{{ $t('game.title') }}</h1>
@@ -114,13 +116,9 @@ const goToPrescriptionGame = () => {
   height: 100%;
   object-fit: cover;
   transition: transform 1.5s ease, filter 1.5s ease;
+  animation: bgFadeIn 2s ease-out both;
 }
 
-.clinic-bg.zooming {
-  transform: scale(1.5) translateY(-10%);
-  transform-origin: center center;
-  filter: brightness(0.6);
-}
 .clinic-bg.zoom-herb {
   transform: scale(1.5) translateY(-10%);
   filter: brightness(0.6);
@@ -143,6 +141,7 @@ const goToPrescriptionGame = () => {
   padding: 20px;
   border-radius: 12px;
   max-width: 400px;
+  animation: overlayFadeIn 1.2s ease-out both;
 }
 
 .enter-btn {
@@ -167,6 +166,28 @@ const goToPrescriptionGame = () => {
     transform: scale(0.9);
   }
   to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes overlayFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bgFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  100% {
     opacity: 1;
     transform: scale(1);
   }

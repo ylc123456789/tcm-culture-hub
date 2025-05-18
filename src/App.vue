@@ -253,7 +253,7 @@ const switchLanguage = () => {
   padding: 10px 0;
   font-size: 18px;
   width: 100%;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 .sidebar-nav button:hover {
   background: rgba(0, 0, 0, 0.1); /* Light mode button hover color */
@@ -288,6 +288,7 @@ const switchLanguage = () => {
 
   .sidebar-nav button {
     color: #ddd; /* Button text color in dark mode */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .sidebar-nav button:hover {

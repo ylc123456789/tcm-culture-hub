@@ -114,7 +114,8 @@
     "searchPrescription": "搜索药方",
     "search": "搜索",
     "selectedPrescription": "已选择的药方",
-    "backToPrescription": "返回"
+    "backToPrescription": "返回",
+    "back": "返回游戏主页"
   },
   "quiz": {
     "title": "小测",

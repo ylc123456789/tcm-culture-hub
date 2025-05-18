@@ -142,6 +142,11 @@
         <button class="close-btn" @click="showHelp = false">{{ $t('game.close') }}</button>
       </div>
     </div>
+
+    <!-- 返回按钮 -->
+    <button class="back-btn" @click="$router.push({ name: 'GamePage', params: { lang: route.params.lang } })">
+      {{ $t('game.back') }}
+    </button>
   </div>
 </template>
 
@@ -965,5 +970,24 @@ export default {
   line-height: 1.6;
 }
 
+.back-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 100px;
+  background-color: #ba5f39;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  z-index: 1001;
+}
+
+.back-btn:hover {
+  background-color: #a44e2f;
+}
 </style>
+
+
 
