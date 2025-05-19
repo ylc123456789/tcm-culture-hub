@@ -6,11 +6,11 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     : '/api';
 
 /**
- * 获取首页图片（//供管理员使用）
- * 请求方式：GET
- * 请求 URL: `${API_BASE_URL}/banner`
- * 请求参数：语言参数（如 ?lang=zh）
- * 后端响应示例：
+ * Get homepage image (// for admins)
+ * Request method: GET
+ * Request URL: '${API_BASE_URL}/banner'
+ * Request parameter: language parameter (e.g. ?lang=zh)
+ * Example of backend response:
  * {
  *   "code": 0,
  *   "data": [
@@ -21,7 +21,7 @@ const API_BASE_URL = window.location.origin.includes('localhost')
  *   "message": "Success"
  * }
  *
- * 为便于前端显示，返回时会为每个图片对象添加一个 lang 字段。
+ * For front-end display, a lang field is added for each image object when it returns.
  */
 export async function getHomepageImages(lang = 'zh') {
     try {
@@ -29,7 +29,7 @@ export async function getHomepageImages(lang = 'zh') {
             params: { lang }
         });
         if (response.data && response.data.code === 0 && response.data.data) {
-            // 为每个对象增加 lang 字段，便于前端显示
+            // Add a lang field for each object for easy front-end display
             return response.data.data.map(image => ({ ...image, lang }));
         }
         return [];
@@ -40,31 +40,31 @@ export async function getHomepageImages(lang = 'zh') {
 }
 
 /**
- * 修改首页图片的 URL（供管理员使用）
- * 现在管理员不支持更新操作，如果需要更换图片，
- * 只需删除原图，再添加一组新的中英文图片 URL 即可。
- * （本方法不再提供）
+ * Modify the URL of the homepage image (for administrators)
+ * Now the administrator does not support the update operation, if you need to change the picture,
+ * Just delete the original image and add a new set of image URLs in both English and Chinese.
+ * (This method is no longer available)
  */
 
 /**
- * 添加首页图片（供管理员使用）
- * 请求方式：POST
- * 请求 URL: `${API_BASE_URL}/admin/addMainImages`
- * 请求参数：{ imageUrlZh, imageUrlEn }
- * 后端响应示例：
+ * Add a homepage image (for admins)
+ * Request method: POST
+ * Request URL: '${API_BASE_URL}/admin/addMainImages'
+ * Request parameters: { imageUrlZh, imageUrlEn }
+ * Example of backend response:
  * {
  *   "code": 0,
  *   "data": {},
- *   "message": "添加成功"
+ * "message": "Added successfully"
  * }
  */
 export async function addHomepageImages(imageUrlZh, imageUrlEn) {
     try {
         const response = await axios.post(`${API_BASE_URL}/admin/addMainImage`, {
-            imageUrl_en: imageUrlEn,   // 后端接收的英文图片 URL
-            imageUrl_zh: imageUrlZh    // 后端接收的中文图片 URL
+            imageUrl_en: imageUrlEn,   // The URL of the image in English received by the backend
+            imageUrl_zh: imageUrlZh    // The Chinese image URL received by the backend
         });
-        // 这里根据后端返回的 message 判断成功
+        // Here, success is judged based on the message returned by the backend
         if (response.data && response.data.message === 'Image added successfully!') {
             return true;
         }
@@ -76,20 +76,20 @@ export async function addHomepageImages(imageUrlZh, imageUrlEn) {
 }
 
 /**
- * 删除首页图片（供管理员使用，根据图片 id 删除）
- * 请求方式：DELETE
- * 请求 URL: `${API_BASE_URL}/admin/deleteMainImage`
- * 请求参数：{ imageId } （通过请求体传递）
- * 后端响应示例：
+ * Delete the homepage image (for admins, delete according to the image ID)
+ * Request: DELETE
+ * Request URL: '${API_BASE_URL}/admin/deleteMainImage'
+ * Request parameter: { imageId } (passed via request body)
+ * Example of backend response:
  * {
  *   "code": 0,
  *   "image_id": {},
- *   "message": "删除成功"
+ * "message": "Deleted successfully"
  * }
  */
 export async function deleteHomepageImage(imageId) {
     try {
-        // 将 imageId 转为数字
+        // Turn the imageId to a number
         const id = Number(imageId);
         const response = await axios.post(`${API_BASE_URL}/admin/deleteMainImage`, {
             image_id: id
@@ -102,12 +102,12 @@ export async function deleteHomepageImage(imageId) {
 }
 
 /**
- * 上传图片（供管理员使用，通过文件上传方式添加图片）
- * 请求方式：POST
+ * Upload images (for admins to add images via file upload)
+ * Request method: POST
  * URL: ${API_BASE_URL}/admin/uploadImages
- * 请求参数：FormData 格式，包含两个文件：
- *   - 'image_zh'：中文图片
- *   - 'image_en'：英文图片
+ * Request parameters: FormData format, containing two files:
+ * - 'image_zh': Chinese picture
+ * - 'image_en': English image
  */
 export async function uploadHomepageImages(fileZh, fileEn) {
     try {

@@ -1,7 +1,7 @@
 <template>
   <div class="container">
     <!-- ====== 静态封面区域 ====== -->
-    <section class="hero-container">
+    <section class="hero-container reveal">
       <picture>
         <source media="(prefers-color-scheme: light)" srcset="/hero-static-light.jpg" />
         <img src="/hero-static.png" alt="静态封面" class="hero-image" />
@@ -9,94 +9,98 @@
       <div class="hero-overlay">
         <h1 class="hero-title">{{ $t('homePage.welcome') }}</h1>
         <p class="hero-subtitle">{{ $t('homePage.tagLine') }}</p>
+        <div class="hero-divider"></div>
+        <div class="scroll-down" @click="scrollToTiles">
+          <span class="arrow">&#x25BC;</span>
+        </div>
       </div>
     </section>
     <!-- Phantom-style cards -->
-    <section class="tiles">
+    <section class="tiles reveal">
       <article class="style1">
-        <span class="image">
-          <img src="/herbWiki.jpeg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/herbWiki.jpeg" alt="Herb Wiki" />
+    </span>
         <router-link
-          :to="{ name: 'HerbList', params: { lang: locale.value } }"
-          class="tile-link"
+            :to="{ name: 'HerbList', params: { lang: locale.value } }"
+            class="tile-link"
         >
           <h2>{{ $t('homePage.herbWiki')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.herbWikiDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style3">
-        <span class="image">
-          <img src="/preWiki.jpg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/preWiki.jpg" alt="Prescription Wiki" />
+    </span>
         <router-link
             :to="{ name: 'PrescriptionList', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.preWiki')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.preWikiDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style5">
-        <span class="image">
-          <img src="/quiz.jpg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/quiz.jpg" alt="Quiz Section" />
+    </span>
         <router-link
             :to="{ name: 'QuizPage', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.quiz')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.quizDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style2">
-        <span class="image">
-          <img src="/game.png" alt="" />
-        </span>
+    <span class="image">
+      <img src="/game.png" alt="Game Section" />
+    </span>
         <router-link
             :to="{ name: 'GamePage', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.game')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.gameDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style4">
-        <span class="image">
-          <img src="/story.webp" alt="" />
-        </span>
+    <span class="image">
+      <img src="/story.webp" alt="TCM Story" />
+    </span>
         <router-link
-            :to="{ name: 'NewPage', params: { lang: locale.value } }"
+            :to="{ name: 'Story', params: { lang: locale.value } }"
             class="tile-link"
         >
           <h2>{{ $t('homePage.story')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.storyDescription') }}</p>
           </div>
         </router-link>
       </article>
       <article class="style6">
-        <span class="image">
-          <img src="/BianQue.jpg" alt="" />
-        </span>
+    <span class="image">
+      <img src="/BianQue.jpg" alt="Contact Section" />
+    </span>
         <a href="#" @click.prevent="scrollToAboutUs" class="tile-link">
           <h2>{{ $t('homePage.contact')}}</h2>
           <div class="content">
-            <p>Sed nisl arcu euismod sit amet nisi lorem etiam dolor veroeros et feugiat.</p>
+            <p>{{ $t('homePage.contactDescription') }}</p>
           </div>
         </a>
       </article>
     </section>
     <!-- 轮播图片区域-->
-    <div class="image-section">
+    <div class="image-section reveal">
       <div class="text-block">
         <h2>{{ $t('homePage.aboutTcmTitle')}}</h2>
         <hr />
@@ -105,11 +109,18 @@
       <div class="image-container" v-if="bannerImages.length">
         <button class="arrow-btn left" @click="prevBanner">&#10094;</button>
         <button class="arrow-btn right" @click="nextBanner">&#10095;</button>
-        <img
-            :src="bannerImages[currentBannerIndex].imageUrl"
+        <div
+          class="image-slider"
+          :style="{ transform: `translateX(-${currentBannerIndex * 100}%)` }"
+        >
+          <img
+            v-for="(img, index) in bannerImages"
+            :key="index"
+            :src="img.imageUrl"
             alt="养生图片"
             class="image"
-        />
+          />
+        </div>
       </div>
       <div class="image-container" v-else>
         <p>{{ t('banner.noImage') }}</p>
@@ -164,7 +175,7 @@
 
 
   <!-- About Us Section -->
-  <section id="about-us" class="about-us">
+  <section id="about-us" class="about-us reveal">
     <h2>{{ $t('homePage.aboutUs')}}</h2>
     <div class="about-us-content">
       <p>
@@ -172,9 +183,14 @@
       </p>
     </div>
     <div class="about-us-images">
-      <img src="/quiz.jpg" alt="Team member 1" />
-      <img src="/quiz.jpg" alt="Team member 2" />
-      <img src="/quiz.jpg" alt="Team member 3" />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/huaxia-dark.png" />
+        <img src="/huaxia.png" alt="info 1" />
+      </picture>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/togawa-dark.png" />
+        <img src="/togawa.png" alt="info 2" />
+      </picture>
     </div>
   </section>
 
@@ -182,7 +198,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onUnmounted } from 'vue';
+import { ref, onMounted, watch, onUnmounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import HealthSuggestion from './AI/HealthSuggestion.vue';
 import RankingList from './ranking/RankingList.vue';
@@ -263,6 +279,18 @@ const nextBanner = () => {
   currentBannerIndex.value = (currentBannerIndex.value + 1) % bannerImages.value.length;
 };
 
+// scroll to tiles section
+const scrollToTiles = () => {
+  const tiles = document.querySelector('.tiles');
+  if (tiles) {
+    const offsetTop = tiles.getBoundingClientRect().top + window.pageYOffset + 95;
+    window.scrollTo({
+      top: offsetTop,
+      behavior: 'smooth'
+    });
+  }
+};
+
 
 watch(() => route.params.lang, async () => {
   await loadPrescriptions();
@@ -282,6 +310,27 @@ onMounted(async () => {
 
 onUnmounted(() => {
   stopBannerCarousel();
+});
+
+// 浮现动画 IntersectionObserver 逻辑
+const revealElements = () => {
+  const elements = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  elements.forEach((el) => observer.observe(el));
+};
+
+onMounted(() => {
+  nextTick(() => {
+    revealElements();
+  });
 });
 </script>
 
@@ -344,7 +393,7 @@ onUnmounted(() => {
 /* 3. 文字叠层：居中并加阴影 */
 .hero-overlay {
   position: absolute;
-  top: 50%;
+  top: 55%;
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
@@ -416,19 +465,26 @@ onUnmounted(() => {
 }
 
 .image-container {
+  overflow: hidden;
+  position: relative;
   width: 500px;
   height: 300px;
   margin: auto auto auto auto;
-  left: -60px;
-  overflow: hidden;
-  position: relative;
-  border-radius: 12px; /* 添加圆角效果 */
+  border-radius: 12px;
+}
+
+.image-slider {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s ease;
 }
 
 .image {
   width: 100%;
   height: 100%;
   object-fit: fill;
+  flex-shrink: 0;
 }
 
 .content-container {
@@ -523,7 +579,7 @@ tiles{
 .about-us {
   width: 100%;
   padding: 60px 20px;
-  background-color: #f9f9f9;
+  background-color: #eceae4; /* 更柔和区分色 */
   text-align: center;
   margin-top: 40px;
 }
@@ -607,7 +663,7 @@ tiles{
     );
   }
   .about-us {
-    background-color: #1e1e1e;
+    background-color: #1e1e1e; /* 深色背景 */
   }
   .about-us-content p {
     color: #ccc;
@@ -622,4 +678,68 @@ tiles{
     color: rgba(204, 204, 204, 0.9);
   }
 }
+
+/* reveal 浮现动画样式 */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-divider {
+  width: 0;
+  height: 2px;
+  background-color: #fff;
+  margin: 20px auto;
+  animation: expandDivider 2s ease-out forwards;
+}
+
+@keyframes expandDivider {
+  0% {
+    width: 0;
+  }
+  100% {
+    width:300px;
+  }
+}
+
+.scroll-down {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 15px;
+  cursor: pointer;
+  animation: fadeInUp 5s ease-out forwards;
+}
+
+.scroll-down .arrow {
+  font-size: 2rem;
+  color: #fff;
+  animation: bounce 2s infinite;
+}
+
+.scroll-down .explore-text {
+  color: #fff;
+  font-size: 1rem;
+  margin-top: 5px;
+  font-family: 'Open Sans', sans-serif;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(6px);
+  }
+  60% {
+    transform: translateY(3px);
+  }
+}
 </style>
+
+

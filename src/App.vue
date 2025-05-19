@@ -1,10 +1,11 @@
 <template>
-  <!-- 折叠状态图标条，仅在侧边栏关闭时显示 -->
+  <!-- Collapse status icon bar, only show when the sidebar is closed -->
+  <div :class="{ 'force-dark-nav': route.name === 'HerbGame' || route.name === 'GamePage' }">
   <aside
       class="sidebar-collapsed"
       v-if="!isSidebarOpen"
   >
-    <!-- 上半部分图标 -->
+    <!-- Upper half icon -->
     <div class="icon-group">
       <button class="icon-btn" @click="navigateTo('Home')" :title="$t('nav.home')">
         <HomeIcon />
@@ -21,12 +22,12 @@
       <button class="icon-btn" @click="navigateTo('QuizPage')" :title="$t('nav.quiz')">
         <QuestionMarkCircleIcon />
       </button>
-      <!-- 新增“故事模式”图标 -->
+      <!-- Added the Story Mode icon -->
       <button class="icon-btn" @click="navigateTo('Story')" :title="$t('nav.newPage')">
         <BookOpenIcon />
       </button>
 
-      <!-- 管理员专用 -->
+      <!-- Admin-only -->
       <button
           v-if="authStore.token && authStore.user?.role === 'admin'"
           class="icon-btn"
@@ -36,7 +37,7 @@
         <Cog6ToothIcon />
       </button>
 
-      <!-- 登录/注册 -->
+      <!-- Login/Register -->
       <button v-if="!authStore.user" class="icon-btn" @click="navigateTo('Login')" :title="$t('nav.login')">
         <KeyIcon />
       </button>
@@ -44,7 +45,7 @@
         <PencilSquareIcon />
       </button>
 
-      <!-- 个人中心/退出 -->
+      <!-- Personal Center/Exit -->
       <button v-if="authStore.user" class="icon-btn" @click="navigateTo('PersonalPage')" :title="$t('nav.personal')">
         <UserIcon />
       </button>
@@ -52,19 +53,19 @@
         <ArrowRightOnRectangleIcon />
       </button>
 
-      <!-- 语言切换 -->
+      <!-- Language Switching -->
       <button class="icon-btn" @click="switchLanguage" :title="$t('switch_language')">
         <GlobeAltIcon />
       </button>
     </div>
 
-    <!-- 底部展开按钮 -->
+    <!-- Expand button at the bottom -->
     <button class="hamburger" @click="toggleSidebar" :title="$t('nav.open')">
       <Bars3Icon />
     </button>
   </aside>
-
-  <!-- 展开状态侧边栏（原有样式） -->
+  </div>
+  <!-- Expand the status sidebar (legacy style) -->
   <aside class="sidebar" :class="{ open: isSidebarOpen }">
     <button class="close-btn" @click="toggleSidebar">×</button>
     <nav class="sidebar-nav">
@@ -75,7 +76,7 @@
       <button @click="navigateTo('QuizPage')">{{ $t('nav.quiz') }}</button>
       <button @click="navigateTo('Story')">{{ $t('nav.newPage') }}</button>
       <button
-          v-if="authStore.token && authStore.user.role === 'admin'"
+          v-if="authStore.token && authStore.user?.role === 'admin'"
           @click="navigateTo('AdminPage')"
       >{{ $t('nav.management') }}</button>
       <button v-if="!authStore.user" @click="navigateTo('Login')">{{ $t('nav.login') }}</button>
@@ -86,12 +87,14 @@
     </nav>
   </aside>
 
-  <!-- 遮罩层 & 主内容区保持不变 -->
+  <!-- Mask Layer > Main Content Area Remains Unchanged -->
   <transition name="overlay-fade">
     <div class="overlay" v-if="isSidebarOpen" @click="toggleSidebar"></div>
   </transition>
   <main>
-    <router-view></router-view>
+    <keep-alive include="HerbGame">
+      <router-view />
+    </keep-alive>
   </main>
 </template>
 
@@ -101,7 +104,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 
-// 正确的 Heroicons v2 outline 图标名称
+// The correct Heroicons v2 outline icon name
 import {
   HomeIcon,
   ClipboardDocumentListIcon,
@@ -148,7 +151,7 @@ const switchLanguage = () => {
 </script>
 
 <style scoped>
-/* — 折叠状态图标条 — */
+/* — Collapse status icon bar — */
 .sidebar-collapsed {
   position: fixed;
   top: 0;
@@ -157,8 +160,8 @@ const switchLanguage = () => {
   width: 60px;
   background: linear-gradient(
       to right,
-      rgba(255, 255, 255, 0.0),  /* 左侧透明 */
-      rgba(255, 255, 255, 0.6)   /* 右侧不透明 */
+      rgba(255, 255, 255, 0.0),  /* Left side transparent */
+      rgba(255, 255, 255, 0.6)   /* Opaque on the right */
   );
   display: flex;
   flex-direction: column;
@@ -168,7 +171,7 @@ const switchLanguage = () => {
   z-index: 1001;
 }
 
-/* 上半部分图标组 */
+/* Upper Half Icon Group */
 .sidebar-collapsed .icon-group {
   display: flex;
   flex-direction: column;
@@ -176,14 +179,14 @@ const switchLanguage = () => {
   gap: 16px;
 }
 
-/* 给按钮内的 SVG 指定尺寸和描边色 */
+/* Specify the size and stroke color of the SVG inside the button */
 .sidebar-collapsed .icon-btn svg {
   width: 24px;
   height: 24px;
   stroke: currentColor;
 }
 
-/* 默认图标灰色，hover 白色 */
+/* Default icon gray, hover white */
 .sidebar-collapsed .icon-btn {
   background: none;
   border: none;
@@ -195,7 +198,7 @@ const switchLanguage = () => {
   color: #fff;
 }
 
-/* 底部展开按钮 */
+/* Bottom Expand Button */
 .sidebar-collapsed .hamburger {
   background: none;
   border: none;
@@ -209,14 +212,14 @@ const switchLanguage = () => {
   stroke: currentColor;
 }
 
-/* — 展开状态侧边栏 — */
+/* — Expand the status sidebar — */
 .sidebar {
   position: fixed;
   top: 0;
   right: 0;
   width: 25%;
   height: 100%;
-  background-color: #f4f4f4; /* 浅色模式背景色 */
+  background-color: #f4f4f4; /* Light Mode Background Color */
   transform: translateX(100%);
   transition: transform 0.3s ease;
   z-index: 1001;
@@ -245,18 +248,18 @@ const switchLanguage = () => {
 .sidebar-nav button {
   background: none;
   border: none;
-  color: #333; /* 浅色模式按钮文字颜色 */
+  color: #333; /* Light Mode Button Text Color */
   text-align: left;
   padding: 10px 0;
   font-size: 18px;
   width: 100%;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 .sidebar-nav button:hover {
-  background: rgba(0, 0, 0, 0.1); /* 浅色模式按钮悬停颜色 */
+  background: rgba(0, 0, 0, 0.1); /* Light mode button hover color */
 }
 
-/* 遮罩层 */
+/* Mask Layer */
 .overlay {
   position: fixed;
   top: 0;
@@ -269,26 +272,27 @@ const switchLanguage = () => {
 }
 
 
-/* 深色模式下的侧边栏适配 */
+/* Sidebar adaptation in dark mode */
 @media (prefers-color-scheme: dark) {
   .sidebar-collapsed {
     background: linear-gradient(
         to right,
-        rgba(51, 51, 51, 0.0), /* 左侧透明 */
-        rgba(51, 51, 51, 0.6)  /* 右侧不透明 */
+        rgba(51, 51, 51, 0.0), /* Left Transparent */
+        rgba(51, 51, 51, 0.6)  /* Opaque on the right */
     );
   }
 
   .sidebar {
-    background-color: #222; /* 深色模式下的侧边栏背景色 */
+    background-color: #222; /* Sidebar background color in dark mode */
   }
 
   .sidebar-nav button {
-    color: #ddd; /* 深色模式下按钮文字颜色 */
+    color: #ddd; /* Button text color in dark mode */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .sidebar-nav button:hover {
-    background: rgba(255, 255, 255, 0.2); /* 深色模式下按钮悬停颜色 */
+    background: rgba(255, 255, 255, 0.2); /* Button hover color in dark mode */
   }
 
   .sidebar-collapsed .hamburger {
@@ -302,30 +306,30 @@ const switchLanguage = () => {
 
 }
 
-/* 浅色模式下的侧边栏适配 */
+/* Sidebar adaptation in light mode */
 @media (prefers-color-scheme: light) {
   .sidebar-collapsed {
     background: linear-gradient(
         to right,
-        rgba(51, 51, 51, 0.0), /* 左侧透明 */
-        rgba(51, 51, 51, 0.6)  /* 右侧不透明 */
+        rgba(51, 51, 51, 0.0), /* Left Transparent */
+        rgba(51, 51, 51, 0.6)  /* Opaque on the right */
     );
   }
 
   .sidebar {
-    background-color: #f4f4f4; /* 浅色模式下的侧边栏背景色 */
+    background-color: #f4f4f4; /* Sidebar background color in light mode */
   }
 
   .sidebar-nav button {
-    color: #333; /* 浅色模式下按钮文字颜色 */
+    color: #333; /* Button text color in light mode */
   }
 
   .sidebar-nav button:hover {
-    background: rgba(0, 0, 0, 0.1); /* 浅色模式下按钮悬停颜色 */
+    background: rgba(0, 0, 0, 0.1); /* Button hover color in light mode */
   }
 }
 
-/* 其他全局布局（保持不变） */
+/* Other global layouts (unchanged) */
 header {
   background-color: transparent;
   padding: 0;
@@ -351,8 +355,37 @@ main {
   align-items: center;
   flex-direction: column;
   width: 100%;
+  height:100%;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+  .force-dark-nav .sidebar-collapsed {
+    background: rgba(0, 0, 0, 0.7) !important;
+  }
+  .force-dark-nav .sidebar-collapsed .icon-btn {
+    color: white !important;
+  }
+  .force-dark-nav .sidebar-collapsed .icon-btn:hover {
+    color: #ccc !important;
+  }
+  .force-dark-nav .sidebar {
+    background-color: #000 !important;
+  }
+  .force-dark-nav .sidebar-nav button {
+    color: white !important;
+  }
+  .force-dark-nav .sidebar-nav button:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+
+
+
 </style>

@@ -14,6 +14,7 @@
     <div v-else>
       <p>{{ t('homepageManagement.noImage') }}</p>
     </div>
+
     <!-- 添加新图片区域 -->
     <div class="add-image">
       <h3>{{ t('homepageManagement.addImageTitle') }}</h3>
@@ -66,111 +67,90 @@ import {
 } from '@/api/admin/homeManagement.js';
 
 const { t } = useI18n();
-
-// 图片数组
 const images = ref([]);
-
-// 模式选择：'url' 或 'upload'（默认 URL 模式）
 const inputMode = ref('url');
-
-// URL 输入方式数据
 const newImageUrlZh = ref('');
 const newImageUrlEn = ref('');
-
-// 文件上传方式数据
 const fileZh = ref(null);
 const fileEn = ref(null);
 
-// 获取图片数据（中文和英文）
 const fetchImages = async () => {
   const zhImages = await getHomepageImages('zh');
   const enImages = await getHomepageImages('en');
   images.value = [...zhImages, ...enImages];
 };
 
-// 处理文件选择（中文图片）
-const handleFileChangeZh = (event) => {
-  fileZh.value = event.target.files[0];
-};
+const handleFileChangeZh = (e) => { fileZh.value = e.target.files[0]; };
+const handleFileChangeEn = (e) => { fileEn.value = e.target.files[0]; };
 
-// 处理文件选择（英文图片）
-const handleFileChangeEn = (event) => {
-  fileEn.value = event.target.files[0];
-};
-
-// 添加新图片
 const addImage = async () => {
-  // 文件上传模式
   if (inputMode.value === 'upload') {
     if (!fileZh.value || !fileEn.value) {
-      alert(t('homepageManagement.emptyFile'));
-      return;
+      return alert(t('homepageManagement.emptyFile'));
     }
-    const result = await uploadHomepageImages(fileZh.value, fileEn.value);
-    if (result) {
-      alert(t('homepageManagement.addSuccess'));
-      fileZh.value = null;
-      fileEn.value = null;
-      // 清空文件控件值（需要操作对应 DOM，可通过 ref 获取）
-      await fetchImages();
-    } else {
-      alert(t('homepageManagement.addFail'));
-    }
+    const res = await uploadHomepageImages(fileZh.value, fileEn.value);
+    res
+        ? (alert(t('homepageManagement.addSuccess')), await fetchImages())
+        : alert(t('homepageManagement.addFail'));
     return;
   }
-  // URL 方式模式
   if (!newImageUrlZh.value || !newImageUrlEn.value) {
-    alert(t('homepageManagement.emptyUrl'));
-    return;
+    return alert(t('homepageManagement.emptyUrl'));
   }
-  const result = await addHomepageImages(newImageUrlZh.value, newImageUrlEn.value);
-  if (result) {
-    alert(t('homepageManagement.addSuccess'));
-    newImageUrlZh.value = '';
-    newImageUrlEn.value = '';
-    await fetchImages();
-  } else {
-    alert(t('homepageManagement.addFail'));
-  }
+  const res = await addHomepageImages(newImageUrlZh.value, newImageUrlEn.value);
+  res
+      ? (alert(t('homepageManagement.addSuccess')), (newImageUrlZh.value = '', newImageUrlEn.value = '', await fetchImages()))
+      : alert(t('homepageManagement.addFail'));
 };
 
-const deleteImage = async (imageId) => {
+const deleteImage = async (id) => {
   if (!confirm(t('homepageManagement.confirmDelete'))) return;
-  const result = await deleteHomepageImage(imageId);
-  if (result) {
-    alert(t('homepageManagement.deleteSuccess'));
-    await fetchImages();
-  } else {
-    alert(t('homepageManagement.deleteFail'));
-  }
+  const res = await deleteHomepageImage(id);
+  res ? (alert(t('homepageManagement.deleteSuccess')), await fetchImages()) : alert(t('homepageManagement.deleteFail'));
 };
 
-onMounted(async () => {
-  await fetchImages();
-});
+onMounted(fetchImages);
 </script>
 
 <style scoped>
 .homepage-management {
   padding: 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+  --accent: #ba5f39;
+  --card-bg: #fff;
+  background: var(--bg, #faf5ee);
+  color: var(--text, #5d5d5a);
 }
+
+@media (prefers-color-scheme: dark) {
+  .homepage-management {
+    --bg: #121212;
+    --text: #e0e0e0;
+    --card-bg: #1f1f1f;
+  }
+}
+
 .image-list {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
   margin-bottom: 20px;
 }
+
 .image-item {
   border: 1px solid #ccc;
   border-radius: 4px;
   padding: 10px;
   text-align: center;
+  flex: 1 1 calc(33% - 20px);
 }
 .image-item img {
-  max-width: 150px;
-  max-height: 100px;
+  max-width: 100%;
+  height: auto;
   margin-bottom: 5px;
 }
+
 .delete-btn {
   background-color: #e74c3c;
   color: white;
@@ -179,38 +159,50 @@ onMounted(async () => {
   cursor: pointer;
   border-radius: 4px;
 }
+
 .add-image {
   border: 1px solid #ccc;
   border-radius: 4px;
   padding: 15px;
-  max-width: 400px;
-}
-.add-image .form-group {
-  margin-bottom: 10px;
-}
-.add-image label {
-  display: block;
-  margin-bottom: 5px;
-  font-weight: bold;
-}
-.add-image input[type="text"],
-.add-image input[type="file"] {
   width: 100%;
-  padding: 6px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  box-sizing: border-box;
+  background: var(--card-bg);
 }
+
 .mode-select {
   display: flex;
   gap: 20px;
   margin-bottom: 15px;
 }
+
+.form-group label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="file"] {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  background: var(--card-bg);
+  color: inherit;
+}
+
 .add-btn {
-  background-color: #4CAF50;
+  background-color: var(--accent);
   color: white;
   border: none;
   padding: 8px 15px;
   border-radius: 4px;
   cursor: pointer;
+  font-size: 1rem;
+}
+.add-btn:hover {
+  background-color: #9c4a2d;
 }
 </style>
+

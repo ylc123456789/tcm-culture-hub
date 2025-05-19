@@ -25,11 +25,11 @@ a,
   }
 
   #app {
-    max-width: 100%; /* 让 #app 充满整个页面 */
-    width: 100%; /* 让 #app 占满整个页面宽度 */
+    max-width: 100%; /*Fill the page with #app */
+    width: 100%; /* Let the #app fill the entire width of the page */
     display: flex;
-    flex-direction: column; /* 让内容按列排列 */
-    align-items: stretch; /* 确保子元素填充整个宽度 */
+    flex-direction: column; /* Arrange the content in columns */
+    align-items: stretch; /* Make sure the child element fills the entire width */
     padding: 0;
   }
 

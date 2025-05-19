@@ -1,12 +1,12 @@
 // herbwiki.js
 import axios from 'axios';
 
-// 自动适配开发和生产环境
+// Automatically adapt to development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
 
-// 获取所有药材分类
+// Get all herb categories
 export const getHerbCategories = async (lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/categories`, {
@@ -19,11 +19,11 @@ export const getHerbCategories = async (lang = 'zh') => {
     }
 };
 
-//获取前二十个药材
+//Get the first twenty herbs
 export const getUsefulHerbs = async (lang = 'zh') =>{
     try {
         const response = await axios.post(`${API_BASE_URL}/herbs/usefulHerbs`, null, {
-            params: { lang }  // 通过 params 传递 lang
+            params: { lang }  // Pass params By lang
         });
         return response.data;
     } catch (error) {
@@ -32,20 +32,20 @@ export const getUsefulHerbs = async (lang = 'zh') =>{
     }
 };
 
-// 获取所有药材性味分类
+// Get all herbal flavor classifications
 export const getHerbClassifications = async (lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/classifications`, {
-            params: { lang }  // 传递语言参数
+            params: { lang }  // Pass the language parameters
         });
-        return response.data; // 例: ["解表药", "解热药", "泻下药"]
+        return response.data;
     } catch (error) {
         console.error(`获取药材性味分类失败: ${error.message}`);
         return [];
     }
 };
 
-// 获取某个分类下的药材（获取 id, name, image）
+// Get herbs in a category (get ID, Name, IMAGE)
 export const getHerbsByCategory = async (category, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/${category}`, {
@@ -53,7 +53,7 @@ export const getHerbsByCategory = async (category, lang = 'zh') => {
         });
         return response.data.map(h => ({
             id: h.id,
-            name: h.name,  // API 返回不同语言的 name
+            name: h.name,  // The API returns names in different languages
             image: h.image
         }));
     } catch (error) {
@@ -62,15 +62,15 @@ export const getHerbsByCategory = async (category, lang = 'zh') => {
     }
 };
 
-// 获取某个分类下的药材（获取 id, name, image）
+// Get herbs in a category (get ID, Name, IMAGE)
 export const getHerbsByClassification = async (classification, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/classification/${classification}`, {
-            params: { lang }  // 传递语言参数
+            params: { lang }  // Pass the language parameters
         });
         return response.data.map(h => ({
             id: h.id,
-            name: h.name,  // API 返回不同语言的 name
+            name: h.name,  // The API returns names in different languages
             image: h.image
         }));
     } catch (error) {
@@ -79,11 +79,11 @@ export const getHerbsByClassification = async (classification, lang = 'zh') => {
     }
 };
 
-// 获取单个药材详情（完整数据）
+// Get details of individual herbs (full data)
 export const getHerbDetail = async (id, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/${id}`, {
-            params: { lang }  // 传递语言参数
+            params: { lang }  // Pass the language parameters
         });
         return response.data;
     } catch (error) {
@@ -92,15 +92,15 @@ export const getHerbDetail = async (id, lang = 'zh') => {
     }
 };
 
-// 搜索药材（根据名称模糊匹配）
+// Search for herbs (vague matching based on name)
 export const searchHerbsByName = async (query, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/herbs/search`, {
-            params: { name: query, lang }  // 传递语言参数
+            params: { name: query, lang }  // Pass the language parameters
         });
         return response.data.map(h => ({
             id: h.id,
-            name: h.name,  // API 返回不同语言的 name
+            name: h.name,  // The API returns names in different languages
             image: h.image
         }));
     } catch (error) {
@@ -109,11 +109,11 @@ export const searchHerbsByName = async (query, lang = 'zh') => {
     }
 };
 
-// 获取单个药材详情（完整数据）
+//Get details of individual herbs (full data)
 export const getHerbDetailAdmin = async (id, lang = 'zh') => {
     try {
         const response = await axios.get(`${API_BASE_URL}/admin/getHerbDetails/${id}`, {
-            params: { lang }  // 传递语言参数
+            params: { lang }  // Pass the language parameters
         });
         return response.data;
     } catch (error) {
@@ -124,44 +124,44 @@ export const getHerbDetailAdmin = async (id, lang = 'zh') => {
 
 
 /**
- * 编辑药材详情（管理员版）
+ * Edit Herb Details (Admin Version)
  *
- * 请求方式：PUT
- * 请求 URL: `${API_BASE_URL}/herbs/admin/{id}?lang=zh`
- * 请求体格式：
+ * Request method: PUT
+ * Request URL: '${API_BASE_URL}/herbs/admin/{id}? lang=zh'
+ * Request Body Format:
  * {
- *   // id 字段由前端隐式传递，不需要用户输入
- *   "name_zh": "黄芪",
- *   "name_en": "Astragalus",
- *   "image_zh": "http://example.com/huangqi_zh.jpg",
- *   "image_en": "http://example.com/huangqi_en.jpg",
- *   "category_zh": "根茎类",
- *   "category_en": "Root & Rhizome",
- *   "origin_zh": "某地",
- *   "origin_en": "Some Place",
- *   "production_regions_zh": "区域1",
- *   "production_regions_en": "Region 1",
- *   "properties_zh": "性质中文",
- *   "properties_en": "Properties in English",
- *   "functions_zh": "药效中文",
- *   "functions_en": "Functions in English",
- *   "classification_zh": "归经中文",
- *   "classification_en": "Classification in English",
- *   "action": 0  // 0 表示编辑
+ The * // id field is implicitly passed by the frontend and does not require user input
+ * "name_zh": "Astragalus",
+ * "name_en": "Astragalus",
+ * “image_zh”： “http://example.com/huangqi_zh.jpg”，
+ * “image_en”： “http://example.com/huangqi_en.jpg”，
+ * "category_zh": "rhizomes",
+ * "category_en": "roots and rhizomes",
+ * "origin_zh": "somewhere",
+ * "origin_en": "somewhere",
+ * "production_regions_zh": "Zone 1",
+ * "production_regions_en": "Zone 1",
+ * "properties_zh": "nature Chinese",
+ * "properties_en": "English Attributes",
+ * "functions_zh": "Chinese of efficacy",
+ * "functions_en": "function in English",
+ * "classification_zh": "return to the Chinese",
+ * "classification_en": "English classification",
+ * "action": 0 // 0 for editing
  * }
  *
- * 响应格式示例：
+ * Example of response format:
  * {
- *   "code": 0,
- *   "data": { ...更新后的药材详情数据... },
- *   "message": "更新成功"
+ * “code”： 0，
+ * "data": { ... Updated Medicinal Herb Detail Data... },
+ * "message": "Update successful"
  * }
  */
 export const updateHerbDetailAdmin = async (herbData, lang = 'zh') => {
     try {
         const response = await axios.post(
             `${API_BASE_URL}/admin/addHerb`,
-            { ...herbData, action: 0 },  // herbData 中包含 id，但不显示在 URL 中
+            { ...herbData, action: 0 },  // The id is included in the herbData, but it is not displayed in the URL
             { params: { lang } }
         );
         return response.data;
@@ -172,37 +172,37 @@ export const updateHerbDetailAdmin = async (herbData, lang = 'zh') => {
 };
 
 /**
- * 添加新药材（管理员版）
+ * Add new herbs (Admin Version)
  *
- * 请求方式：PUT
- * 请求 URL: `${API_BASE_URL}/herbs/admin/?lang=zh`
- * 请求体格式：
+ * Request method: PUT
+ * Request URL: '${API_BASE_URL}/herbs/admin/? lang=zh'
+ * Request Body Format:
  * {
- *   // id 字段为空或不传
- *   "name_zh": "新药材中文名",
- *   "name_en": "New Herb Name",
- *   "image_zh": "http://example.com/new_herb_zh.jpg",
- *   "image_en": "http://example.com/new_herb_en.jpg",
- *   "category_zh": "分类中文",
- *   "category_en": "Category in English",
- *   "origin_zh": "产地中文",
- *   "origin_en": "Origin in English",
- *   "production_regions_zh": "生产区域中文",
- *   "production_regions_en": "Production Regions in English",
- *   "properties_zh": "药材性质中文",
- *   "properties_en": "Properties in English",
- *   "functions_zh": "药效中文",
- *   "functions_en": "Functions in English",
- *   "classification_zh": "归经中文",
- *   "classification_en": "Classification in English",
- *   "action": 1  // 1 表示添加
+ * // id field is blank or not passed
+ * "name_zh": "New Herb Chinese Name",
+ * "name_en": "name of the new herb",
+ * “image_zh”： “http://example.com/new_herb_zh.jpg”，
+ * “image_en”： “http://example.com/new_herb_en.jpg”，
+ * "category_zh": "Classification Chinese",
+ * "category_en": "English classification",
+ * "origin_zh": "Origin Chinese",
+ * "origin_en": "English Origin",
+ * "production_regions_zh": "Production area Chinese",
+ * "production_regions_en": "English production area",
+ * "properties_zh": "Medicinal herbs Chinese properties",
+ * "properties_en": "English Attributes",
+ * "functions_zh": "Chinese of efficacy",
+ * "functions_en": "function in English",
+ * "classification_zh": "return to the Chinese",
+ * "classification_en": "English classification",
+ * "action": 1 // 1 indicates addition
  * }
  *
- * 响应格式示例：
+ * Example of response format:
  * {
- *   "code": 0,
- *   "data": { ...新添加的药材详情数据... },
- *   "message": "添加成功"
+ * “code”： 0，
+ * "data": { ... Newly added medicinal herb details... },
+ * "message": "Added successfully"
  * }
  */
 export const addHerbDetailAdmin = async (herbData, lang = 'zh') => {
@@ -220,27 +220,27 @@ export const addHerbDetailAdmin = async (herbData, lang = 'zh') => {
 };
 
 /**
- * 删除药材（管理员版）
+ * Delete herbs (Admin version)
  *
- * 请求方式：DELETE
- * 请求 URL: `${API_BASE_URL}/herbs/admin/?lang=zh`
- * 请求体格式（示例）：
+ * Request: DELETE
+ * Request URL: '${API_BASE_URL}/herbs/admin/?lang=en'
+ * Request body format (example):
  * {
  *   "id": 123
  * }
  *
- * 响应格式示例：
+ * Example of response format:
  * {
  *   "code": 0,
  *   "data": null,
- *   "message": "删除成功"
+ * "message": "Deleted successfully"
  * }
  */
 export const deleteHerbDetailAdmin = async (data, lang = 'zh') => {
     try {
         const response = await axios.delete(
             `${API_BASE_URL}/admin/deleteHerb`,
-            { params: { lang }, data }  // axios delete 请求可传递 data
+            { params: { lang }, data }
         );
         return response.data;
     } catch (error) {

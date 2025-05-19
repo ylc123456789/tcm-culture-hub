@@ -1,111 +1,272 @@
 <template>
-  <div class="home-container">
-    <h1>选择一个故事</h1>
-    <div class="story-list">
-      <button
-          v-for="story in stories"
-          :key="story.id"
-          @click="enterStory(story.id)">
-        {{ story.name }}
-      </button>
+  <div class="carousel-container">
+    <!-- 左右切换 -->
+    <div class="click-zone left-zone" @click="prevSlide">
+      <div class="arrow-indicator left-arrow">‹</div>
     </div>
-  </div>
-  <div id="main">
-    <article class="thumb">
-      <a href="/public/storyImage/images/fulls/01.jpg" class="image"><img src="/public/storyImage/images/thumbs/01.jpg" alt="" /></a>
-      <h2>Magna feugiat lorem</h2>
-      <p>Nunc blandit nisi ligula magna sodales lectus elementum non. Integer id venenatis velit.</p>
-    </article>
-    <article class="thumb">
-      <a href="/public/storyImage/images/fulls/02.jpg" class="image"><img src="/public/storyImage/images/thumbs/02.jpg" alt="" /></a>
-      <h2>Nisl adipiscing</h2>
-      <p>Nunc blandit nisi ligula magna sodales lectus elementum non. Integer id venenatis velit.</p>
-    </article>
-    <article class="thumb">
-      <a href="/public/storyImage/images/fulls/03.jpg" class="image"><img src="/public/storyImage/images/thumbs/03.jpg" alt="" /></a>
-      <h2>Tempus aliquam veroeros</h2>
-      <p>Nunc blandit nisi ligula magna sodales lectus elementum non. Integer id venenatis velit.</p>
-    </article>
+
+    <div class="click-zone right-zone" @click="nextSlide">
+      <div class="arrow-indicator right-arrow">›</div>
+    </div>
+    <!-- 故事卡片容器 -->
+    <div class="carousel-track" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
+      <div
+          v-for="(story, idx) in stories"
+          :key="idx"
+          class="carousel-slide"
+          :style="{ backgroundImage: `url(${story.bg})` }"
+          @click="enterStory(story.id)"
+      >
+        <div class="overlay"></div>
+        <div class="story-info" :key="currentIndex">
+          <h2 class="story-title">{{ stories[currentIndex].name }}</h2>
+          <p class="story-prompt blink">{{ $t('story.prompt') }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 圆点指示器 -->
+    <div class="dot-indicator">
+      <span
+          v-for="(story, idx) in stories"
+          :key="'dot-' + idx"
+          :class="{ dot: true, active: currentIndex === idx }"
+          @click="goToSlide(idx)"
+      ></span>
+    </div>
+    <!-- 左右点击区域，隐藏按钮 UI，只保留点击功能 -->
+    <div class="click-zone left-zone" @click="prevSlide"></div>
+    <div class="click-zone right-zone" @click="nextSlide"></div>
+
   </div>
 </template>
-
 <script>
 export default {
   data() {
     return {
-      stories: [
-        { id: 1, name: "藿香正气" },
-        { id: 2, name: "海上药箱" },
-        { id: 3, name: "中医秘方" }
-      ]
+      currentIndex: 0,
     };
+  },
+  computed: {
+    stories() {
+      return [
+        {
+          id: 1,
+          name: this.$t('story.huoxiang'),
+          bg: this.getImageUrl('/static/Story/bg_storm.jpg'),
+        },
+        {
+          id: 2,
+          name: this.$t('story.lingzhi'),
+          bg: this.getImageUrl('/static/Story/cabin_light.png'),
+        },
+        {
+          id: 3,
+          name: this.$t('story.herbheart'),
+          bg: this.getImageUrl('/static/Story/discuss.png'),
+        },
+      ];
+    }
   },
   methods: {
     enterStory(storyId) {
-      // 跳转到故事页面，传递故事的 ID
-      this.$router.push({ name: 'story1',  params: { storyId: storyId, lang: this.$route.params.lang  } });
-    }
-  }
+      if (storyId === 1) {
+        this.$router.push({
+          name: 'story1',
+          params: {
+            storyId,
+            lang: this.$route.params.lang,
+          },
+        });
+      } else {
+        this.$router.push({
+          name: 'storyUncompletePage',
+          params: {
+            storyId,
+            lang: this.$route.params.lang,
+          },
+        });
+      }
+    },
+    getImageUrl(imagePath) {
+      const baseURL = window.location.origin.includes('localhost')
+          ? 'http://localhost:5000'
+          : window.location.origin;
+      return `${baseURL}${imagePath}`;
+    },
+    nextSlide() {
+      if (this.currentIndex < this.stories.length - 1) {
+        this.currentIndex++;
+      } else {
+        this.currentIndex = 0;
+      }
+    },
+    prevSlide() {
+      if (this.currentIndex > 0) {
+        this.currentIndex--;
+      } else {
+        this.currentIndex = this.stories.length - 1;
+      }
+    },
+    goToSlide(idx) {
+      this.currentIndex = idx;
+    },
+  },
 };
 </script>
 
 <style scoped>
-.home-container {
-  text-align: center;
-  margin-top: 50px;
-}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&display=swap');
 
-.story-list button {
-  display: block;
-  margin: 10px auto;
-  padding: 15px 30px;
-  background-color: #4CAF50;
-  color: white;
-  border: none;
-  font-size: 18px;
-  cursor: pointer;
-}
-
-.story-list button:hover {
-  background-color: #45a049;
-}
-#main {
-  display: -moz-flex;
-  display: -webkit-flex;
-  display: -ms-flex;
-  display: flex;
-  -moz-flex-wrap: wrap;
-  -webkit-flex-wrap: wrap;
-  -ms-flex-wrap: wrap;
-  flex-wrap: wrap;
-  -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
-}
-
-#main .thumb {
-  -moz-transition: opacity 1.25s ease-in-out;
-  -webkit-transition: opacity 1.25s ease-in-out;
-  -ms-transition: opacity 1.25s ease-in-out;
-  transition: opacity 1.25s ease-in-out;
-  pointer-events: auto;
-  opacity: 1;
-  overflow: hidden;
+.carousel-container {
   position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #111;
 }
 
+.carousel-track {
+  display: flex;
+  transition: transform 0.6s ease-in-out;
+  height: 100%;
+}
 
+.carousel-slide {
+  min-width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-#main .thumb > h2 {
-  bottom: 1.875em;
-  font-size: 0.8em;
-  left: 2.1875em;
-  margin: 0;
+.overlay {
   position: absolute;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(4px) brightness(0.6);
+  background: rgba(0, 0, 0, 0.3);
   z-index: 1;
 }
 
-#main .thumb > p {
-  display: none;
+@keyframes fadeInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.story-info {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 30px;
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  max-width: 70%;
+  text-align: center;
+  color: white;
+  font-family: 'Noto Serif SC', serif;
+  animation: fadeInUp 0.9s ease-out;
+}
+
+/* 更精细地控制标题与文字动画延迟 */
+.story-title {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  opacity: 0;
+  animation: fadeInUp 0.9s ease-out 0.3s forwards;
+}
+
+@keyframes slowBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.blink {
+  animation: slowBlink 2.5s ease-in-out infinite;
 }
 
 
+.story-prompt {
+  font-size: 1.1rem;
+  opacity: 0;
+  animation: fadeInUp 0.9s ease-out 0.6s forwards;
+}
+
+/* 点击区域 */
+.click-zone {
+  position: absolute;
+  top: 0;
+  width: 40%;
+  height: 100%;
+  z-index: 8;
+}
+
+.left-zone {
+  left: 0;
+}
+
+.right-zone {
+  right: 0;
+}
+
+/* 箭头提示 */
+.arrow-indicator {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2.5rem;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.3s ease;
+  pointer-events: none; /* 不影响点击区域 */
+  user-select: none;
+}
+
+.left-arrow {
+  left: 80px;
+}
+
+.right-arrow {
+  right: 80px;
+}
+
+.click-zone:hover .arrow-indicator {
+  color: #fff;
+}
+
+/* 圆点指示器 */
+.dot-indicator {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 5;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+.dot.active {
+  background-color: #ffa45c;
+  transform: scale(1.3);
+}
 </style>

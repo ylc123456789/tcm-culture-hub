@@ -1,51 +1,78 @@
 <template>
-  <div class="prescription-detail" v-if="prescription">
-    <h1>{{ prescription.name }}</h1>
+  <div v-if="prescription">
+    <div class="prescription-detail">
+      <!-- 标题 -->
+      <h1 class="detail-title">{{ prescription.name }}</h1>
 
-    <!-- 语言为英语时显示中文名称和拼音 -->
-    <div v-if="route.params.lang === 'en'" class="cn-name-container">
-      <div class="cn-label"><strong>{{ $t('prescription.cnName') }}：</strong></div>
-      <div class="cn-name">
-        <div class="pinyin-text">
-          <span v-for="(py, index) in pinyinArray" :key="'pinyin-' + index" class="pinyin-item">
-            {{ py }}
-          </span>
+      <!-- 英文模式下的中文名与拼音 -->
+      <div v-if="route.params.lang === 'en'" class="cn-name-container">
+        <div class="cn-label">
+          <strong>{{ $t('prescription.cnName') }}：</strong>
         </div>
-        <div class="chinese-text">
-          <span v-for="(char, index) in prescription.cnName" :key="'char-' + index" class="chinese-item">
-            {{ char }}
-          </span>
-          <button @click="speakText" class="speak-button">🔊</button>
+        <div class="cn-name">
+          <div class="pinyin-text">
+            <span v-for="(py, index) in pinyinArray" :key="index" class="pinyin-item">
+              {{ py }}
+            </span>
+          </div>
+          <div class="chinese-text">
+            <span v-for="(char, index) in prescription.cnName" :key="index" class="chinese-item">
+              {{ char }}
+            </span>
+            <button @click="speakText" class="speak-button">🔊</button>
+          </div>
         </div>
       </div>
+
+      <!-- 药方组成 -->
+      <section class="detail-section section-constitute">
+        <h2 class="section-title">{{ $t('prescription.constitute') }}</h2>
+        <p class="section-content">
+          <template v-if="prescription.constitute">
+            <span v-for="(herb, index) in herbLinks" :key="index">
+              <template v-if="herb.id === -1">
+                {{ herb.name }}
+              </template>
+              <template v-else>
+                <router-link :to="`/${route.params.lang}/herbs/${herb.id}`">
+                  {{ herb.name }}
+                </router-link>
+              </template>
+              <span v-if="index < herbLinks.length - 1">, </span>
+            </span>
+          </template>
+          <template v-else>
+            {{ $t('prescription.noData') }}
+          </template>
+        </p>
+      </section>
+
+      <!-- 功效 -->
+      <section class="detail-section section-action">
+        <h2 class="section-title">{{ $t('prescription.action') }}</h2>
+        <p class="section-content">
+          {{ prescription.action || $t('prescription.noData') }}
+        </p>
+      </section>
+
+      <!-- 主治 -->
+      <section class="detail-section section-indication">
+        <h2 class="section-title">{{ $t('prescription.indication') }}</h2>
+        <p class="section-content">
+          {{ prescription.indication || $t('prescription.noData') }}
+        </p>
+      </section>
+
+      <!-- 返回 -->
+      <div class="back-container">
+        <router-link :to="`/${route.params.lang}/prescriptions`" class="back-btn">
+          {{ $t('prescription.backToList') }}
+        </router-link>
+      </div>
     </div>
-
-    <p><strong>{{ $t('prescription.constitute') }}：</strong>
-      <span v-if="prescription.constitute">
-        <span v-for="(herb, index) in herbLinks" :key="'herb-' + index">
-          <!-- 判断是否为-1 -->
-          <span v-if="herb.id === -1">
-            {{ herb.name }}  <!-- 仅显示药材名 -->
-          </span>
-          <router-link v-else :to="`/${route.params.lang}/herbs/${herb.id}`">
-            {{ herb.name }}  <!-- 超链接到药材详情 -->
-          </router-link>
-          <span v-if="index < herbLinks.length - 1">, </span>
-        </span>
-      </span>
-      <span v-else>{{ $t('prescription.noData') }}</span>
-    </p>
-
-    <p><strong>{{ $t('prescription.action') }}：</strong> {{ prescription.action || $t('prescription.noData') }}</p>
-    <p><strong>{{ $t('prescription.indication') }}：</strong> {{ prescription.indication || $t('prescription.noData') }}</p>
-
-    <!-- 返回列表的按钮，确保带上 :lang -->
-    <router-link :to="`/${route.params.lang}/prescriptions`">
-      {{ $t('prescription.backToList') }}
-    </router-link>
   </div>
   <div v-else>
-    <p>{{ $t('loading') }}</p>
+    <p class="loading-text">{{ $t('loading') }}</p>
   </div>
 </template>
 
@@ -60,111 +87,143 @@ export default {
     const prescription = ref(null);
     const route = useRoute();
 
-    // 获取药方详情
     const loadPrescriptionDetail = async () => {
-      prescription.value = await getPrescriptionDetail(route.params.id, route.params.lang);
+      prescription.value = await getPrescriptionDetail(
+          route.params.id,
+          route.params.lang
+      );
     };
 
-    // 监听语言变化，重新获取数据
-    watch(() => route.params.lang, async () => {
-      await loadPrescriptionDetail();
-    });
-
-    // 页面加载时获取数据
+    watch(
+        () => route.params.lang,
+        loadPrescriptionDetail
+    );
     onMounted(loadPrescriptionDetail);
 
-    // 计算拼音，确保与每个汉字对齐
     const pinyinArray = computed(() => {
-      if (!prescription.value || !prescription.value.cnName) return [];
+      if (!prescription.value?.cnName) return [];
       return pinyin(prescription.value.cnName, { toneType: 'none', type: 'array' });
     });
 
-    // 朗读函数
     const speakText = () => {
-      if (prescription.value && prescription.value.cnName) {
+      if (prescription.value?.cnName) {
         const msg = new SpeechSynthesisUtterance();
         msg.text = prescription.value.cnName;
-        msg.lang = "zh-CN"; // 朗读中文
+        msg.lang = 'zh-CN';
         window.speechSynthesis.speak(msg);
       }
     };
 
-    // 提取药材的链接和名称，处理constituteId为-1的情况
     const herbLinks = computed(() => {
-      if (!prescription.value || !prescription.value.constituteId) return [];
-      return prescription.value.constituteId.map((id, index) => ({
+      if (!prescription.value?.constituteId) return [];
+      return prescription.value.constituteId.map((id, idx) => ({
         id,
-        name: prescription.value.constitute.split('; ')[index],
+        name: prescription.value.constitute.split('; ')[idx]
       }));
     });
 
-
-    return { prescription, route, speakText, pinyinArray, herbLinks };
-  }
+    return { prescription, route, pinyinArray, speakText, herbLinks };
+  },
 };
 </script>
 
 <style scoped>
+/* 全局容器 */
 .prescription-detail {
+  width: 1000px;
+  margin: 0 auto;
   padding: 20px;
+  background: var(--bg, #faf5ee);
+  color: var(--text, #5d5d5a);
+  --accent: #ba5f39;
+  --card-bg: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  .prescription-detail {
+    --bg: #121212;
+    --text: #e0e0e0;
+    --card-bg: #1f1f1f;
+  }
 }
 
-/* 英文模式下的药方名称 */
+/* 标题 */
+.detail-title {
+  font-size: 2rem;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+}
+
+/* 拼音行 */
 .cn-name-container {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
+  background: var(--card-bg);
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
+.cn-label { font-size: 1.1rem; font-weight: bold; color: var(--accent); margin-right: 10px; }
+.cn-name { display: table; }
+.pinyin-text, .chinese-text { display: table-row; }
+.pinyin-item, .chinese-item { display: table-cell; padding: 0 4px; text-align: center; font-size: 1rem; }
+.pinyin-item { color: #3498db; font-weight: bold; }
+.speak-button { background: none; border: none; cursor: pointer; font-size: 1.2em; margin-left: 10px; }
 
-/* "Chinese name:" 文字样式 */
-.cn-label {
+/* 详情区块基础 */
+.detail-section {
+  background: var(--card-bg);
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  margin-bottom: 24px;
+  border-left: 4px solid transparent;
+}
+.section-title {
+  position: relative;
+  padding-left: 1.6em;
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+.section-content { font-size: 1rem; line-height: 1.6; }
+
+/* 不同区块的彩色条 & 图标 */
+.section-constitute { border-left-color: #27ae60; }
+.section-action { border-left-color: #e67e22; }
+.section-indication { border-left-color: #c0392b; }
+
+.section-constitute .section-title::before { content: '⚗️'; }
+.section-action    .section-title::before { content: '✨'; }
+.section-indication .section-title::before { content: '🏥'; }
+
+.section-title::before {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 1.2em;
-  font-weight: bold;
-  color: #d35400;
-  margin-right: 10px;
 }
 
-/* 拼音和中文采用表格布局 */
-.cn-name {
-  display: table;
-}
+/* 链接 */
+.section-content a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+.section-content a:hover { color: #9c4a2d; text-decoration: underline; }
 
-/* 拼音与汉字严格对齐 */
-.pinyin-text,
-.chinese-text {
-  display: table-row;
-}
-
-/* 让每个拼音和汉字都对齐 */
-.pinyin-item,
-.chinese-item {
-  display: table-cell;
-  padding: 0 3px;
-  text-align: center;
-  font-size: 1em;
-}
-
-.pinyin-item {
-  color: #3498db; /* 拼音颜色 */
-  font-weight: bold;
-}
-
-/* 朗读按钮 */
-.speak-button {
-  margin-left: 10px;
-  background: none;
+/* 返回按钮 */
+.back-container { text-align: center; margin-top: 32px; }
+.back-btn {
+  display: inline-block;
+  padding: 8px 20px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background 0.2s;
   border: none;
   cursor: pointer;
-  font-size: 1.2em;
 }
-p a {
-  color: #3498db;
-  text-decoration: none;
-  transition: all 0.3s ease;
-}
+.back-btn:hover { background: #9c4a2d; }
 
-p a:hover {
-  color: #1d6fa5;
-  text-decoration: underline;
-}
+/* 加载文案 */
+.loading-text { text-align: center; margin-top: 50px; font-size: 1rem; color: var(--text); }
 </style>

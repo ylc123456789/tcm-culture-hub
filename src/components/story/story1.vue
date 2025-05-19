@@ -1,13 +1,15 @@
 <template>
   <div class="story-container">
-    <!-- 切换语言按钮 -->
-    <div class="language-selector">
-      <button @click="toggleLanguage">{{ language === 'zh' ? 'English' : '中文' }}</button>
-    </div>
     <!-- 人物立绘居中显示 -->
     <div class="character-portrait" v-if="currentStory.character_image?.length">
       <img :src="getImageUrl(currentStory.character_image[0])" alt="Character" />
     </div>
+    <!-- 返回主页按钮 -->
+    <div class="back-button">
+      <button @click="goBackHome">{{ $t('story.back_to_home') }}</button>
+
+    </div>
+
 
 
     <!-- 对话框（点击跳过打字或下一段） -->
@@ -17,7 +19,10 @@
     </div>
 
     <!-- 选项按钮 -->
-    <div class="choices" v-if="!isTyping && currentStory.choices?.length">
+    <div
+        class="choices"
+        v-if="!isTyping && currentStory.choices?.length && showChoicesNormally">
+
       <button
           v-for="(choice, index) in currentStory.choices"
           :key="index"
@@ -31,13 +36,13 @@
 
     <!-- 加载提示 -->
     <div v-if="isLoading">
-      <p>正在加载故事...</p>
     </div>
   </div>
 </template>
 
 <script>
 import { fetchStoryData, handlePlayerChoice } from '@/api/tcm/story.js';
+import { useI18n } from 'vue-i18n';
 
 export default {
   data() {
@@ -45,7 +50,6 @@ export default {
       currentStory: {},
       currentStoryId: 1,
       isLoading: true,
-      language: 'zh',
       displayedDialog: '',
       typewriterTimer: null,
       isTyping: false
@@ -54,12 +58,25 @@ export default {
   mounted() {
     this.loadStory(this.currentStoryId);
   },
-  methods: {
-    toggleLanguage() {
-      this.language = this.language === 'zh' ? 'en' : 'zh';
+  watch: {
+    // 监听语言切换
+    '$i18n.locale'(newLang) {
       this.loadStory(this.currentStoryId);
+    }
+  },
+  computed: {
+    // 用 i18n 的 locale 来控制语言逻辑
+    language() {
+      return this.$i18n.locale;
     },
-
+    showChoicesNormally() {
+      // 如果有选项，且至少有一个不是“继续”或“Continue”，就显示按钮
+      return this.currentStory.choices?.some(
+          text => text.trim().toLowerCase() !== '继续' && text.trim().toLowerCase() !== 'continue'
+      );
+    }
+  },
+  methods: {
     async loadStory(storyId) {
       this.isLoading = true;
       const storyData = await fetchStoryData(storyId);
@@ -108,8 +125,7 @@ export default {
       let index = 0;
       this.typewriterTimer = setInterval(() => {
         if (index < text.length) {
-          this.displayedDialog += text[index];
-          index++;
+          this.displayedDialog += text[index++];
         } else {
           clearInterval(this.typewriterTimer);
           this.isTyping = false;
@@ -122,15 +138,30 @@ export default {
         clearInterval(this.typewriterTimer);
         this.displayedDialog = this.currentStory.dialog;
         this.isTyping = false;
-      } else if (!this.currentStory.choices?.length) {
+      } else if (
+          !this.currentStory.choices?.length ||
+          !this.showChoicesNormally // 全是“继续”或“continue”时
+      ) {
         this.handleChoice(0);
       }
+    },
+
+    goBackHome() {
+      this.$router.push({ name: 'Story', params: { lang: this.language } });
     }
+
   }
 };
 </script>
 
+
 <style scoped>
+.typewriter {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  caret-color: transparent; /* 屏蔽插入点光标显示 */
+}
+
 .story-container {
   position: relative;
   min-height: 100vh;
@@ -185,11 +216,12 @@ export default {
 
 .story-dialog-box {
   position: fixed;
-  bottom: 0;
+  bottom: 50px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.6);
   width: 100%;
+  height: 160px;
   max-width: 960px;
   padding: 24px 36px;
   border-radius: 12px 12px 0 0;
@@ -213,16 +245,16 @@ export default {
 /* 选项容器靠近底部 */
 .choices {
   position: fixed;
-  bottom: 0;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
-  margin-bottom: 130px; /* 位于对话框下方 */
+  transform: translate(-50%, -50%);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
   z-index: 2;
 }
+
 
 /* 选项按钮样式 */
 .choices button {
@@ -263,13 +295,40 @@ export default {
   transform: translate(-50%, -60%);
   z-index: 1;
   pointer-events: none;
+  user-select: none;
+  caret-color: transparent;
 }
+.character-portrait:focus {
+  outline: none;
+}
+
 
 .character-portrait img {
   height: 60vh;
   max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
+}
+.back-button {
+  position: fixed;
+  top: 30px;
+  left: 30px;
+  z-index: 10;
+}
+
+.back-button button {
+  padding: 10px 18px;
+  font-size: 16px;
+  background-color: rgba(255, 165, 0, 0.7); /* 半透明橙色 */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.back-button button:hover {
+  background-color: rgba(255, 140, 0, 0.9);
 }
 
 

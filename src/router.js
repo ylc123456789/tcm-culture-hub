@@ -16,11 +16,15 @@ import PrescriptionManagement from './components/admin/PrescriptionManagement.vu
 import { useAuthStore } from '@/stores/authStore'
 import i18n from './i18n'
 import UserManagement from "@/components/admin/UserManagement.vue";
-// 新增首页图片管理页面
+// Added the homepage image management page
 import HomepageManagement from './components/admin/HomepageManagement.vue'
 import NewHomePage from "@/components/NewHomePage.vue";
 import story1 from "@/components/story/story1.vue";
 import StoryHome from "@/components/story/StoryHome.vue";
+import LogManagement from './components/admin/LogManagement.vue'
+import HerbGame from "@/components/game/HerbGame.vue";
+import PrescriptionGame from "@/components/game/PrescriptionGame.vue";
+import storyUncompletePage from "@/components/story/storyUncompletePage.vue";
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -34,27 +38,38 @@ const routes = [
     { path: '/:lang/herbs/:id', name: 'HerbDetail', component: HerbDetail, props: true },
     { path: '/:lang/game', name: 'GamePage', component: GamePage },
     { path: '/:lang/quiz', name: 'QuizPage', component: QuizPage },
-    { path: '/:lang/new-home', name: 'NewHome', component: NewHomePage },
     { path: '/:lang/story', name: 'Story', component: StoryHome },
-    // 新增：动态路由，用于加载故事页面
+    { path: '/:lang/game/herbGame', name: 'HerbGame', component: HerbGame },
+{ path: '/:lang/game/prescriptionGame', name: 'PrescriptionGame', component: PrescriptionGame },
+
+
+    // New: Dynamic routing to load story pages
     {
-        path: '/:lang/story/:storyId',  // 动态路径，根据 storyId 加载具体的故事页面
+        path: '/:lang/story/:storyId',  // Dynamic paths that load specific story pages based on the storyId
         name: 'story1',
         component: story1,
-        props: true  // 启用 props，使得 storyId 可以作为组件的 prop 传递
+        props: true  // Enable props so that the storyId can be passed as a prop for the component
     },
-    // 新增的管理页面路由，带有子路由
+    {
+        path: '/:lang/story/UncompletedPage/:storyId',
+        name: 'storyUncompletePage',
+        component: storyUncompletePage,
+        props: true
+    },
+
+    // Added management page routing with sub-routes
     {
         path: '/:lang/admin',
         name: 'AdminPage',
         component: AdminPage,
         meta: { requiresAuth: true, requiresAdmin: true },
-        redirect: to => `/${to.params.lang}/admin/herbs`, // 当访问 /:lang/admin 时自动重定向到 /:lang/admin/herbs
+        redirect: to => `/${to.params.lang}/admin/herbs`, // Automatically redirects to /:lang/admin/herbs when accessing /:lang/admin
         children: [
             { path: 'herbs', name: 'HerbManagement', component: HerbManagement, props: true },
             { path: 'prescriptions', name: 'PrescriptionManagement', component: PrescriptionManagement, props: true },
             { path: 'users', name: 'UserManagement', component: UserManagement, props: true },
-            // 新增：首页图片管理路由
+            { path: 'log',           name: 'LogManagement',         component: LogManagement,         props: true },
+            // New: Homepage image management routing
             { path: 'homepage', name: 'HomepageManagement', component: HomepageManagement, props: true }
         ]
     },
@@ -65,23 +80,23 @@ const router = createRouter({
     routes
 })
 
-// 认证路由守卫 & 语言切换
+// Authentication Route Guard & Language Switching
 router.beforeEach(async (to, from, next) => {
     // console.log('目标路由:', to)
     const authStore = useAuthStore()
     const lang = to.params.lang
 
-    // 只允许 'zh' 和 'en' 作为语言
+    // Only 'zh' and 'en' are allowed as languages
     if (!['zh', 'en'].includes(lang)) {
         console.log(`不允许的语言 ${lang}，重定向到 /zh/home`)
         return next('/zh/home')
     }
 
-    // 切换 i18n 语言
+    // Toggle the i18n language
     i18n.global.locale = lang
     console.log(`当前语言设置为: ${lang}`)
 
-    // 如果 token 存在但用户信息为空，则尝试加载用户信息
+    // If the token exists but the user information is empty, then an attempt is made to load the user information
     if (authStore.token && !authStore.user) {
         try {
             await authStore.fetchUserInfo();
@@ -90,13 +105,13 @@ router.beforeEach(async (to, from, next) => {
         }
     }
 
-    // 检查是否需要登录
+    // Check if you need to sign in
     if (to.meta.requiresAuth && !authStore.token) {
         console.log('需要登录，但没有 token，重定向到登录页面')
         return next(`/${lang}/login`)
     }
 
-    // 检查是否需要管理员权限
+    // Check if administrator privileges are required
     if (to.meta.requiresAdmin && (!authStore.user || authStore.user.role !== 'admin')) {
         console.log('没有管理员权限，重定向到主页')
         return next(`/${lang}/home`)

@@ -47,7 +47,7 @@
 
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { sendUserMessage } from '@/api/ai/chatApi.js';
 import {useRoute} from "vue-router";
 
@@ -89,19 +89,31 @@ const toggleChat = () => {
   isChatOpen.value = !isChatOpen.value;
   if (isChatOpen.value) hasOpenedOnce.value = true;
   showWelcomeMessage.value = false;
-  localStorage.setItem('hasSeenWelcomeMessage', 'true');
 };
 
 // 手动关闭欢迎消息
 const closeWelcomeMessage = () => {
   showWelcomeMessage.value = false;
-  localStorage.setItem('hasSeenWelcomeMessage', 'true'); // 记录用户已看过欢迎消息
+  localStorage.setItem('welcomeLastShown', Date.now().toString());
 };
 
-// 检查是否首次访问，显示欢迎消息
+// 初始化欢迎消息显示（带 localStorage 检查）
 onMounted(() => {
-  if (!localStorage.getItem('hasSeenWelcomeMessage')) {
-    showWelcomeMessage.value = true; // 显示欢迎消息
+  const lastShown = localStorage.getItem('welcomeLastShown');
+  const now = Date.now();
+  if (!lastShown || now - parseInt(lastShown) > 3600000) {
+    showWelcomeMessage.value = route.name === 'Home';
+  }
+});
+
+// 监听路由变化，回到主页时显示欢迎消息（带 localStorage 检查）
+watch(() => route.name, (newName) => {
+  const lastShown = localStorage.getItem('welcomeLastShown');
+  const now = Date.now();
+  if (newName === 'Home' && (!lastShown || now - parseInt(lastShown) > 3600000)) {
+    showWelcomeMessage.value = true;
+    localStorage.setItem('welcomeLastShown', now.toString());
+    hasOpenedOnce.value = false;
   }
 });
 
@@ -142,28 +154,42 @@ const dialogClass = computed(() => isChatOpen.value ? 'fade-in' : 'fade-out');
   position: fixed;
   bottom: 20px;
   left: 150px;
-  background-color: #4CAF50;
-  color: white;
+  background-color: #fff;
+  color: #000;
   padding: 15px 20px;
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   font-size: 14px;
   z-index: 1001;
-  max-width: 250px;
-  word-wrap: break-word; /* 强制换行 */
+  max-width: 280px;
+  word-wrap: break-word;
+  animation: popIn 0.4s ease forwards;
+  border: 1px solid #ccc;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .welcome-message::after {
-  content: ''; /* 空内容 */
+  content: '';
   position: absolute;
-  top: 50%; /* 定位在消息框的垂直中部 */
-  left: -10px; /* 调整尖角位置，靠近右边缘 */
-  transform: translateY(-50%); /* 垂直居中 */
+  top: 50%;
+  left: -10px;
+  transform: translateY(-50%);
   width: 0;
   height: 0;
-  border-left: 10px solid #4CAF50; /* 设置尖角的颜色 */
+  border-right: 10px solid #fff;
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
+  filter: drop-shadow(-1px -1px 0 #ccc) drop-shadow(-1px 1px 0 #ccc);
 }
 
 .welcome-text {
@@ -181,7 +207,7 @@ const dialogClass = computed(() => isChatOpen.value ? 'fade-in' : 'fade-out');
   right: 5px;
   background-color: transparent;
   border: none;
-  color: white;
+  color: #000;
   font-size: 16px;
   cursor: pointer;
 }
@@ -344,6 +370,21 @@ const dialogClass = computed(() => isChatOpen.value ? 'fade-in' : 'fade-out');
   .chat-input::after {
     border-right-color: #1e1e1e;
     filter: drop-shadow(-1px -1px 0 #444) drop-shadow(-1px 1px 0 #444);
+  }
+
+  .welcome-message {
+    background-color: #1e1e1e;
+    color: #fff;
+    border-color: #444;
+  }
+
+  .welcome-message::after {
+    border-right-color: #1e1e1e;
+    filter: drop-shadow(-1px -1px 0 #444) drop-shadow(-1px 1px 0 #444);
+  }
+
+  .close-btn {
+    color: #fff;
   }
 }
 </style>

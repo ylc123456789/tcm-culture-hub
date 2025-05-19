@@ -1,24 +1,24 @@
 // userManagement.js
 import axios from 'axios';
 
-// 自动适配开发和生产环境的 API 根路径
+// Automatically adapt to the API root path for development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
 
 /**
- * 获取所有用户信息
- * 请求方式：GET
- * 请求 URL: `${API_BASE_URL}/users`
- * 请求参数：可选的语言参数，例如 ?lang=zh
- * 后端响应示例：
+ * Get all user information
+ * Request method: GET
+ * Request URL: '${API_BASE_URL}/users'
+ * Request parameter: An optional language parameter, e.g. ?lang=zh
+ * Example of backend response:
  * {
  *   "code": 0,
  *   "data": [
  *     { "id": 1, "username": "user1", "role": "user", ... },
  *     { "id": 2, "username": "admin", "role": "admin", ... }
  *   ],
- *   "message": "查询成功"
+ * "message": "query successful"
  * }
  */
 export const getAllUsers = async (lang = 'zh') => {
@@ -34,29 +34,29 @@ export const getAllUsers = async (lang = 'zh') => {
 };
 
 /**
- * 更新用户信息
- * 请求方式：PUT
- * 请求 URL: `${API_BASE_URL}/users/`   // id 不再拼接在 URL 中，而是通过请求体隐式传递
- * 请求参数：语言参数（如 ?lang=zh）
- * 请求体格式（示例）：
+ * Update user information
+ * Request method: PUT
+ * Request URL: '${API_BASE_URL}/users/' // id is no longer concatenated in the URL, but is implicitly passed through the request body
+ * Request parameter: language parameter (e.g. ?lang=zh)
+ * Request body format (example):
  * {
- *   "id": 1,                        // 隐式传递
+ * "id": 1, // passed implicitly
  *   "username": "newUsername",
  *   "role": "user"
- *   // 其他需要更新的字段
+ * // Other fields that need to be updated
  * }
- * 后端响应示例：
+ * Example of backend response:
  * {
  *   "code": 0,
  *   "data": { "id": 1, "username": "newUsername", "role": "user", ... },
- *   "message": "更新成功"
+ * "message": "Update successful"
  * }
  */
 export const updateUser = async (userData, lang = 'zh') => {
     try {
         const response = await axios.put(
             `${API_BASE_URL}/admin/updateUser`,
-            userData, // userData 中必须包含 id 字段
+            userData, // The id field must be included in the userData
             { params: { lang } }
         );
         return response.data;
@@ -67,19 +67,19 @@ export const updateUser = async (userData, lang = 'zh') => {
 };
 
 /**
- * 删除用户信息
- * 请求方式：DELETE
- * 请求 URL: `${API_BASE_URL}/users/`   // id 不再拼接在 URL 中
- * 请求参数：语言参数（如 ?lang=zh）
- * 请求体格式（示例）：
+ * Delete user information
+ * Request: DELETE
+ * Request URL: '${API_BASE_URL}/users/' // id is no longer concatenated in the URL
+ * Request parameter: language parameter (e.g. ?lang=zh)
+ * Request body format (example):
  * {
  *   "id": 1
  * }
- * 后端响应示例：
+ * Example of backend response:
  * {
  *   "code": 0,
  *   "data": null,
- *   "message": "删除成功"
+ * "message": "Deleted successfully"
  * }
  */
 export const deleteUser = async (id, lang = 'zh') => {
@@ -96,24 +96,24 @@ export const deleteUser = async (id, lang = 'zh') => {
 };
 
 /**
- * 创建新用户（管理员版）
- * 请求方式：POST
- * 请求 URL: `${API_BASE_URL}/admin/createUser`
- * 请求参数：语言参数（如 ?lang=zh）
- * 请求体格式（示例）：
+ * Create a new user (Admin Edition)
+ * Request method: POST
+ * Request URL: '${API_BASE_URL}/admin/createUser'
+ * Request Parameters: Language parameters (e.g. ? lang=zh）
+ * Request body format (example):
  * {
- *   "username": "newUser",
- *   "role": "user",  // "admin" 或 "client"
- *   "height": 170,
- *   "weight": 60,
- *   "age": 25,
- *   "password": "newPassword"
+ * "Username": "New User",
+ * "role": "user", // "admin" or "client"
+ * “height”： 170，
+ * “weight”： 60，
+ * "Age": 25,
+ * “password”： “newPassword”
  * }
- * 后端响应示例：
+ * Example of backend response:
  * {
- *   "code": 0,
- *   "data": { "id": 123, "username": "newUser", "role": "user", ... },
- *   "message": "创建成功"
+ * “code”： 0，
+ * “data”： { “id”： 123， “username”： “newUser”， “role”： “user”， ... }，
+ * "message": "Created successfully"
  * }
  */
 export const createUser = async (userData, lang = 'zh') => {
@@ -131,12 +131,12 @@ export const createUser = async (userData, lang = 'zh') => {
 };
 
 /**
- * 修改用户头像（管理员接口）
- * 请求方式：POST
- * 请求 URL: `${API_BASE_URL}/admin/changeUserAvatar/${userId}`
- * 请求参数：
- *   - lang (可选，query 参数)
- * 请求体 (FormData)：
+ * Modify user avatar (Admin interface)
+ * Request method: POST
+ * Request URL: '${API_BASE_URL}/admin/changeUserAvatar/${userId}'
+ * Request Parameters:
+ * - lang (optional, query parameter)
+ * Request Body (FormData):
  *   - avatar: File
  */
 export const changeUserAvatar = async (file, userId, lang = 'zh') => {
@@ -149,7 +149,7 @@ export const changeUserAvatar = async (file, userId, lang = 'zh') => {
             formData,
             {
                 params: { lang }
-                // 不要手动设置 Content-Type，axios 会自动补全 boundary
+                // Don't set the Content-Type manually, axios will automatically complete the boundary
             }
         );
 
@@ -161,11 +161,11 @@ export const changeUserAvatar = async (file, userId, lang = 'zh') => {
 };
 
 /**
- * 获取当前登录用户头像
- * 请求方式：GET
- * 请求 URL: `${API_BASE_URL}/user/getAvatar`
- * 请求头：Authorization: Bearer <token>
- * 返回：{ avatar: string }
+ * Get the avatar of the currently logged-in user
+ * Request method: GET
+ * Request URL: '${API_BASE_URL}/user/getAvatar'
+ * Request header: Authorization: <token>Bearer
+ * Return: { avatar: string }
  */
 export const getAvatar = async (token) => {
     try {
@@ -177,7 +177,7 @@ export const getAvatar = async (token) => {
                 }
             }
         );
-        // 假设后端直接返回 { avatar: '/path/to/avatar.jpg' }
+
         return response.data.avatar || null;
     } catch (error) {
         console.error(`获取头像失败: ${error.message}`);
