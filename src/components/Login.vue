@@ -88,7 +88,7 @@ onMounted(() => {
         span.style.animation = 'none';
         span.offsetHeight;
         requestAnimationFrame(() => {
-          span.style.animation = 'login-circle-in 1s ease-out forwards';
+          span.style.animation = 'login-circle-in 0.5s ease-out forwards';
         });
 
         const rect = loginBox.getBoundingClientRect();
@@ -116,7 +116,7 @@ onMounted(() => {
           span.style.animation = 'none';
           span.offsetHeight;
           requestAnimationFrame(() => {
-            span.style.animation = 'login-circle-out 1s ease-out forwards';
+            span.style.animation = 'login-circle-out 0.5s ease-out forwards';
           });
 
           const rect = loginBox.getBoundingClientRect();
@@ -131,11 +131,11 @@ onMounted(() => {
               loginBox.removeChild(span);
             }
             isIn = true;
-          }, 1000);
+          }, 500);
         };
 
-        if (passTime < 1000) {
-          setTimeout(leave, 1000 - passTime);
+        if (passTime < 500) {
+          setTimeout(leave, 500 - passTime);
         } else {
           leave();
         }
