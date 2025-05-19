@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// 自动适配开发和生产环境的 API 根路径
+// Automatically adapt to development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
