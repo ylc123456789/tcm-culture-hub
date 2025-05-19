@@ -1,4 +1,11 @@
 <template>
+  <div v-if="isLoading" class="global-loader">
+    <div class="loader-overlay"></div>
+    <div class="loader-content">
+      <div class="spinner"></div>
+      <p>加载中...</p>
+    </div>
+  </div>
   <!-- Collapse status icon bar, only show when the sidebar is closed -->
   <div :class="{ 'force-dark-nav': route.name === 'HerbGame' || route.name === 'GamePage' }">
   <aside
@@ -103,6 +110,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
+import { onMounted } from 'vue'
 
 // The correct Heroicons v2 outline icon name
 import {
@@ -148,6 +156,33 @@ const switchLanguage = () => {
   locale.value = newLang
   router.push({ path: `/${newLang}${route.path.substring(3)}` })
 }
+
+const isLoading = ref(true)
+
+onMounted(() => {
+  const images = Array.from(document.images)
+  if (images.length === 0) {
+    isLoading.value = false
+    return
+  }
+
+  let loadedCount = 0
+  const checkDone = () => {
+    loadedCount++
+    if (loadedCount === images.length) {
+      isLoading.value = false
+    }
+  }
+
+  images.forEach((img) => {
+    if (img.complete) {
+      checkDone()
+    } else {
+      img.addEventListener('load', checkDone)
+      img.addEventListener('error', checkDone)
+    }
+  })
+})
 </script>
 
 <style scoped>
@@ -367,6 +402,48 @@ html, body, #app {
   padding: 0;
 }
 
+.global-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+}
+
+.loader-overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(8px);
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.loader-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 10px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
   .force-dark-nav .sidebar-collapsed {
     background: rgba(0, 0, 0, 0.7) !important;
   }
@@ -385,7 +462,6 @@ html, body, #app {
   .force-dark-nav .sidebar-nav button:hover {
     background: rgba(255, 255, 255, 0.1) !important;
   }
-
 
 
 </style>
