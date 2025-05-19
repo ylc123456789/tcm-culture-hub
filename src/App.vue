@@ -160,27 +160,9 @@ const switchLanguage = () => {
 const isLoading = ref(true)
 
 onMounted(() => {
-  const images = Array.from(document.images)
-  if (images.length === 0) {
+  // Solution A: hide the global loader once the whole page (including images, CSS, fonts) is fully loaded
+  window.addEventListener('load', () => {
     isLoading.value = false
-    return
-  }
-
-  let loadedCount = 0
-  const checkDone = () => {
-    loadedCount++
-    if (loadedCount === images.length) {
-      isLoading.value = false
-    }
-  }
-
-  images.forEach((img) => {
-    if (img.complete) {
-      checkDone()
-    } else {
-      img.addEventListener('load', checkDone)
-      img.addEventListener('error', checkDone)
-    }
   })
 })
 </script>
