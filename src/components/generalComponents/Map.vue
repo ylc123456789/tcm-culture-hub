@@ -31,20 +31,30 @@ const loadHerbArea = async () => {
   polygonLayers.forEach(layer => map.removeLayer(layer));
   polygonLayers = [];
 
-  // 请求 API，获取药材产区数据，传递当前语言
+  // 请求 API，获取药材产区数据
   const data = await fetchHerbArea(props.herbId, route.params.lang);
   console.log("获取的产区数据：", data);
 
   if (data && data.areas && data.areas.length > 0) {
+    // 用 featureGroup 收集所有多边形
+    const group = L.featureGroup();
+
     data.areas.forEach(area => {
       const polygonLayer = L.polygon(area.coordinates, {
-        color: 'blue',
-        fillColor: 'blue',
+        color: '#BA5F39',
+        fillColor: '#BA5F39',
         fillOpacity: 0.3,
       }).addTo(map);
       polygonLayers.push(polygonLayer);
-      map.fitBounds(polygonLayer.getBounds());
+      group.addLayer(polygonLayer);
     });
+
+    // 一次性 fitBounds 到所有多边形的总体边界，带 padding 并限制最大放大级别
+    map.fitBounds(group.getBounds(), {
+      padding: [40, 40],
+      maxZoom: 10
+    });
+
     errorMessage.value = '';
   } else {
     errorMessage.value = t('map.noData'); // 支持国际化
@@ -58,12 +68,12 @@ onMounted(() => {
   map = L.map('herb-map').setView([39.8768, 116.4770], 5);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, HERE, Garmin, USGS, Intermap…'
-  }).addTo(map)
+  }).addTo(map);
 
   loadHerbArea();
 });
 
-// 监听 `route.params.lang`，当语言切换时重新加载地图数据
+// 监听语言切换，重新加载地图数据
 watch(() => route.params.lang, async () => {
   await loadHerbArea();
 });
@@ -134,3 +144,4 @@ watch(() => route.params.lang, async () => {
   100% { transform: rotate(360deg); }
 }
 </style>
+
