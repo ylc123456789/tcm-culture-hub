@@ -57,7 +57,7 @@ const handleClick = (mode) => {
   bgZooming.value = true
   setTimeout(() => {
     router.push({ name: mode === 'herb' ? 'HerbGame' : 'PrescriptionGame', params: { lang } })
-  }, 900) // 动画时间略大于 transition 时长
+  }, 900) // Animation duration slightly longer than the transition duration
 }
 
 </script>
@@ -67,7 +67,7 @@ const handleClick = (mode) => {
   position: fixed;
   width: 100%;
   height: 100%;
-  box-sizing: border-box; /* 包括 padding 在内的宽高 */
+  box-sizing: border-box;
   overflow-y: auto;
 }
 

@@ -1,48 +1,46 @@
 <template>
   <div class="category-wrapper">
-    <!-- 分类侧栏：仅在已选药方且分类模式下显示 -->
+    <!-- Category sidebar: Displayed only when a prescription is selected and in classification mode -->
     <div
-      v-if="selectedPrescriptionId && isClassificationMode"
-      class="category-sidebar"
+        v-if="selectedPrescriptionId && isClassificationMode"
+        class="category-sidebar"
     >
       <div class="classifications">
         <button
-          v-for="classf in classifications"
-          :key="classf"
-          @click="selectClassification(classf)"
-          :class="{ active: classf === selectedClassification }"
+            v-for="classf in classifications"
+            :key="classf"
+            @click="selectClassification(classf)"
+            :class="{ active: classf === selectedClassification }"
         >
           {{ classf }}
         </button>
       </div>
     </div>
-    <!-- 分类侧栏：仅在已选药方且分类模式为false时显示（原有的侧栏） -->
+    <!-- Category sidebar: Displayed only when a prescription is selected and classification mode is false (original sidebar) -->
     <div
-      v-if="selectedPrescriptionId && !isClassificationMode"
-      class="category-sidebar"
+        v-if="selectedPrescriptionId && !isClassificationMode"
+        class="category-sidebar"
     >
       <div
-        v-for="cat in categories"
-        :key="cat"
-        @click="selectCategory(cat); scrollToGroup(cat)"
-        :class="['category-item', { active: cat === selectedCategory }]"
+          v-for="cat in categories"
+          :key="cat"
+          @click="selectCategory(cat); scrollToGroup(cat)"
+          :class="['category-item', { active: cat === selectedCategory }]"
       >
         {{ cat }}
       </div>
     </div>
     <div class="prescription-game">
       <h2 v-if="!selectedPrescriptionId">{{ $t('game.selectPrescription') }}</h2>
-
       <div v-if="!selectedPrescriptionId" class="search-bar">
         <input
-          type="text"
-          v-model="searchQuery"
-          @keyup.enter="searchPrescriptions"
-          :placeholder="$t('game.searchPrescription')"
+            type="text"
+            v-model="searchQuery"
+            @keyup.enter="searchPrescriptions"
+            :placeholder="$t('game.searchPrescription')"
         />
         <button @click="searchPrescriptions">{{ $t('game.search') }}</button>
       </div>
-
       <div v-if="!selectedPrescriptionId" class="prescription-list">
         <div
             v-for="(group, letter) in groupedPrescriptions"
@@ -69,7 +67,6 @@
           </div>
         </div>
       </div>
-
       <div v-if="selectedPrescriptionId" class="prescription-herbs">
         <button class="back-btn" @click="deselectPrescription">
           ← {{ $t('game.backToPrescription') }}
@@ -82,14 +79,12 @@
           </p>
         </div>
         <h3>{{ $t('game.selectPrescriptionHerbs') }}</h3>
-
-        <!-- 切换分类/性味模式按钮 -->
+        <!-- Toggle classification/flavor mode button -->
         <button @click="toggleDisplayMode" class="toggle-mode-btn">
           {{ isClassificationMode
             ? $t('herbs.ClassificationMode')
             : $t('herbs.CategoryMode') }}
         </button>
-
         <div class="herb-list">
           <button
               v-for="herb in herbs"
@@ -100,39 +95,33 @@
             {{ herb.name }}
           </button>
         </div>
-
         <button @click="submitPrescriptionGameAndScroll" class="submit-btn">
           {{ $t('game.submit') }}
         </button>
-
-        <!-- 结构化结果展示 -->
+        <!-- Structured result display -->
         <div v-if="prescriptionGameResult" class="result">
-          <!-- 后端错误 -->
+          <!-- Backend error -->
           <p v-if="prescriptionGameResult.error" class="error">
             {{ prescriptionGameResult.error }}
           </p>
-          <!-- 正常结果 -->
+          <!-- Normal result -->
           <template v-else>
             <h3>{{ $t('game.extraHerbs') }}</h3>
             <ul>
               <li v-if="extraNames.length === 0">{{ $t('game.none') }}</li>
               <li v-for="(name, idx) in extraNames" :key="'e-'+idx">{{ name }}</li>
             </ul>
-
             <h3>{{ $t('game.lackHerbs') }}</h3>
             <ul>
               <li v-if="lackNames.length === 0">{{ $t('game.none') }}</li>
               <li v-for="(name, idx) in lackNames" :key="'l-'+idx">{{ name }}</li>
             </ul>
-
             <h3>{{ $t('game.result') }}</h3>
             <p>
               {{ prescriptionGameResult.result === 'failure'
                 ? $t('game.matchFailure')
                 : $t('game.matchSuccess') }}
             </p>
-
-
           </template>
         </div>
       </div>
@@ -189,7 +178,6 @@ export default {
           .split(/'\s*,\s*'/)
           .map(s => s.replace(/'/g, '').trim());
     });
-
     const lackNames = computed(() => {
       const msg = prescriptionGameResult.value?.message || '';
       const matches = [...msg.matchAll(/{\s*([^}]*)\s*}/g)].map(m => m[1]);
@@ -281,7 +269,7 @@ export default {
     const groupedPrescriptions = computed(() => {
       const groups = {};
       const filtered = prescriptions.value.filter(prescription =>
-        prescription.name.includes(searchQuery.value)
+          prescription.name.includes(searchQuery.value)
       );
       filtered.forEach(prescription => {
         let firstLetter = pinyin(prescription.name[0], { pattern: 'first', type: 'array' })[0];
@@ -348,29 +336,30 @@ export default {
         }
     );
 
-    // 滚动到分组（用于侧栏点击分类时）
+    // Scroll to group (used when clicking on category in sidebar)
     const scrollToGroup = (cat) => {
-      // 这里假设每个分组的ref为group-分类名，可以自定义
-      // 由于herb列表并非分组，若有需要可自定义滚动逻辑
-      // 可选：可滚动到.herb-list
+      // Here it is assumed that each group's ref is group-categoryName, can be customized
+      // Since the herb list is not grouped, you can customize scrolling logic if needed
+      // Optional: Can scroll to .herb-list
       const herbList = document.querySelector('.herb-list');
       if (herbList) {
         herbList.scrollIntoView({ behavior: 'smooth' });
       }
     };
 
-    // 新增: 获取方剂名称
+    // New: Get prescription name
     const getPrescriptionName = (id) => {
       const match = prescriptions.value.find(p => p.id === id);
       return match ? match.name : '';
     };
-    // 新增: 获取已选中药材名称
+
+    // New: Get selected herb names
     const getSelectedHerbNames = computed(() => {
       // selectedPrescriptionHerbs.value is an array of { id, name }
       return selectedPrescriptionHerbs.value.map(h => h.name || `ID:${h.id}`);
     });
 
-    // 新增: 返回按钮逻辑
+    // New: Back button logic
     const deselectPrescription = () => {
       selectedPrescriptionId.value = null;
       selectedPrescriptionHerbs.value = [];
@@ -504,7 +493,7 @@ export default {
 }
 .prescription-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* 保证对齐 */
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* Ensure alignment */
   gap: 16px;
 }
 
@@ -519,7 +508,7 @@ export default {
   cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
   color: var(--text);
-  min-height: 56px; /* 保证高度统一 */
+  min-height: 56px;
   overflow: hidden;
 }
 .prescription-item:hover {
@@ -640,8 +629,7 @@ export default {
   color: #666666;
 }
 
-/* 分类侧栏样式 */
-/* 分类侧栏样式 */
+/* Sidebar category list styles */
 .category-sidebar {
   position: fixed;
   top: 120px;
@@ -677,7 +665,7 @@ export default {
   margin: 0;
 }
 
-/* 夜间模式适配 */
+/* night mode */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1e1e1e;
@@ -743,7 +731,7 @@ export default {
   }
 }
 
-/* 新增：包裹侧栏和主内容的flex布局 */
+/* Added: Flex layout to wrap the sidebar and main content */
 .category-wrapper {
   display: flex;
   align-items: flex-start;
@@ -753,7 +741,7 @@ export default {
 .prescription-game {
   flex: 1;
 }
-/* 新增: 选中信息样式 */
+/* Added: Selected information styles */
 .selected-info {
   margin-bottom: 12px;
   font-size: 1.1rem;
