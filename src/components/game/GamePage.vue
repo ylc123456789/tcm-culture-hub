@@ -2,19 +2,17 @@
   <div class="game-page">
     <div v-if="!entered" class="intro-scene">
       <img
-        src="/gamePageBg.png"
-        :class="[
-          'clinic-bg',
-          { 'zoom-herb': zoomMode === 'herb', 'zoom-prescription': zoomMode === 'prescription' }
-        ]"
+          src="/gamePageBg.png"
+          :class="['clinic-bg', { 'fade-in': showBgFadeIn, 'bg-zoom-darken': bgZooming }]"
       />
+
       <div class="intro-overlay">
         <h1>{{ $t('game.title') }}</h1>
         <p>{{ $t('game.intro') }}</p>
-        <button @click="goToHerbGame" class="enter-btn">{{ $t('game.enterHerbMode') }}</button>
-        <button @click="goToPrescriptionGame" class="enter-btn">{{ $t('game.enterPrescriptionMode') }}</button>
+        <button @click="handleClick('herb')" class="enter-btn-herb">{{ $t('game.enterHerbMode') }}</button>
+        <button @click="handleClick('prescription')" class="enter-btn-practice">{{ $t('game.enterPrescriptionMode') }}</button>
       </div>
-    </div>
+      </div>
 
     <transition name="fade-zoom">
       <div v-if="entered" class="game-select-scene">
@@ -34,34 +32,33 @@
 
 <script setup>
 import { ref } from 'vue';
+import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router';
-import ChatBot from "@/components/AI/ChatBot.vue";
-import HerbGame from "@/components/game/HerbGame.vue";
-import PrescriptionGame from "@/components/game/PrescriptionGame.vue";
 
 const route = useRoute();
 const router = useRouter();
 const lang = route.params.lang || 'zh';
 
 const entered = ref(false);
-const isZooming = ref(false);
-const zoomMode = ref('none'); // 'herb' | 'prescription'
 
-
-const goToHerbGame = () => {
-  zoomMode.value = 'herb';
+const showBgFadeIn = ref(true)
+onMounted(() => {
+  // Only run fade-in animation on first load
   setTimeout(() => {
-    router.push({ name: 'HerbGame', params: { lang } });
-  }, 1500);
-};
+    showBgFadeIn.value = false
+  }, 2000)
+})
 
-const goToPrescriptionGame = () => {
-  zoomMode.value = 'prescription';
+
+const clickedButton = ref(null)
+const bgZooming = ref(false)
+
+const handleClick = (mode) => {
+  bgZooming.value = true
   setTimeout(() => {
-    router.push({ name: 'PrescriptionGame', params: { lang } });
-  }, 1500);
-};
-
+    router.push({ name: mode === 'herb' ? 'HerbGame' : 'PrescriptionGame', params: { lang } })
+  }, 900) // 动画时间略大于 transition 时长
+}
 
 </script>
 
@@ -116,20 +113,12 @@ const goToPrescriptionGame = () => {
   height: 100%;
   object-fit: cover;
   transition: transform 1.5s ease, filter 1.5s ease;
+}
+
+.clinic-bg.fade-in {
   animation: bgFadeIn 2s ease-out both;
 }
 
-.clinic-bg.zoom-herb {
-  transform: scale(1.5) translateY(-10%);
-  filter: brightness(0.6);
-  transition: transform 1.5s ease, filter 1.5s ease;
-}
-
-.clinic-bg.zoom-prescription {
-  transform: scale(1.7) translateX(-10%) translateY(-20%);
-  filter: brightness(1.3) saturate(1.2);
-  transition: transform 1.5s ease, filter 1.5s ease;
-}
 
 
 .intro-overlay {
@@ -144,7 +133,7 @@ const goToPrescriptionGame = () => {
   animation: overlayFadeIn 1.2s ease-out both;
 }
 
-.enter-btn {
+.enter-btn-herb,.enter-btn-practice {
   margin-top: 15px;
   padding: 10px 20px;
   font-size: 18px;
@@ -155,6 +144,20 @@ const goToPrescriptionGame = () => {
   cursor: pointer;
   margin-left: 10px;
 }
+
+.clinic-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.6s ease;
+}
+
+.clinic-bg.bg-zoom-darken {
+  transform: scale(1.5) translateY(-10%);
+  filter: brightness(0.6);
+  transition: transform 1.5s ease, filter 1.5s ease;
+}
+
 
 .fade-zoom-enter-active {
   animation: fadeZoomIn 0.8s ease-out;

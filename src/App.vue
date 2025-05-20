@@ -109,7 +109,7 @@
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useI18n } from 'vue-i18n'
-import { computed, ref, onMounted, nextTick } from 'vue'
+import { computed, ref, nextTick } from 'vue'
 
 // The correct Heroicons v2 outline icon name
 import {
@@ -158,25 +158,20 @@ const switchLanguage = () => {
 
 const isLoading = ref(true)
 
-// Show loader during in‑app navigation
 router.beforeEach((to, from, next) => {
   isLoading.value = true
   next()
 })
 
 router.afterEach(() => {
-  // ensure DOM update complete before hiding
-  nextTick(() => {
-    isLoading.value = false
+  // 把关闭动作推到两帧之后，保证 loader 至少出现 1 帧
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      isLoading.value = false
+    })
   })
 })
 
-onMounted(() => {
-  // Solution A: hide the global loader once the whole page (including images, CSS, fonts) is fully loaded
-  window.addEventListener('load', () => {
-    isLoading.value = false
-  })
-})
 </script>
 
 <style scoped>
