@@ -42,12 +42,12 @@ export const fetchLogs = async () => {
 };
 
 /**
- * 分析日志文件中的 <url> 字段并统计每种 URL 的访问次数。
+ * Analyze the fields in the log file <url> and count the number of visits to each URL.
  *
- * 返回值:
- *   - 一个 JSON 对象，其中键是 URL，值是该 URL 的访问次数。
- *   - 数据类型：Dict[str, int]
- *   - 示例返回值：
+ * Return value:
+ * - A JSON object where the key is the URL and the value is the number of visits to that URL.
+ * - Data type: Dict[str, int]
+ * - Example return value:
  *       {
  *         "http://example.com/page1": 5,
  *         "http://example.com/page2": 3
