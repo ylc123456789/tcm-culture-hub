@@ -15,7 +15,7 @@
     <!-- 右侧注册表单 -->
     <div class="register-container">
       <div class="register-box">
-        <h2>{{ $t('auth.register') }}</h2>
+        <h1>{{ $t('auth.register') }}</h1>
         <form @submit.prevent="handleRegister">
           <input
               v-model="username"
@@ -63,7 +63,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import {ref, computed, onMounted} from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useI18n } from 'vue-i18n';
@@ -105,6 +105,89 @@ const handleRegister = async () => {
   await authStore.registerUser(username.value, password.value);
   router.push(`/${route.params.lang}/login`);
 };
+
+// 动画圆圈逻辑
+onMounted(() => {
+  const loginBox = document.querySelector('.register-box');
+  let span;
+  let inTime, outTime;
+  let isIn = true;
+  let isOut;
+
+  if (!loginBox) return;
+
+  // 使用 mouseover 和 mouseout，并判断 relatedTarget
+  loginBox.addEventListener('mouseover', (e) => {
+    const related = e.relatedTarget;
+    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    if (!related || !loginBox.contains(related)) {
+      console.log('true mouseenter triggered');
+      isOut = false;
+      if (isIn) {
+        inTime = new Date().getTime();
+        span = document.createElement('span');
+        span.classList.add('hover-circle');
+        console.log('span created', span);
+        loginBox.appendChild(span);
+
+        span.style.animation = 'none';
+        span.offsetHeight;
+        requestAnimationFrame(() => {
+          span.style.animation = 'login-circle-in 0.5s ease-out forwards';
+        });
+
+        const rect = loginBox.getBoundingClientRect();
+        const top = e.clientY - rect.top;
+        const left = e.clientX - rect.left;
+        span.style.top = top + 'px';
+        span.style.left = left + 'px';
+
+        isIn = false;
+        isOut = true;
+      }
+    }
+  });
+
+  loginBox.addEventListener('mouseout', (e) => {
+    const related = e.relatedTarget;
+    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    if (!related || !loginBox.contains(related)) {
+      console.log('true mouseleave triggered');
+      if (isOut) {
+        outTime = new Date().getTime();
+        const passTime = outTime - inTime;
+
+        const leave = () => {
+          span.style.animation = 'none';
+          span.offsetHeight;
+          requestAnimationFrame(() => {
+            span.style.animation = 'login-circle-out 0.5s ease-out forwards';
+          });
+
+          const rect = loginBox.getBoundingClientRect();
+          const top = e.clientY - rect.top;
+          const left = e.clientX - rect.left;
+          span.style.top = top + 'px';
+          span.style.left = left + 'px';
+
+          setTimeout(() => {
+            console.log('removing span');
+            if (span && loginBox.contains(span)) {
+              loginBox.removeChild(span);
+            }
+            isIn = true;
+          }, 500);
+        };
+
+        if (passTime < 500) {
+          setTimeout(leave, 500 - passTime);
+        } else {
+          leave();
+        }
+      }
+    }
+  });
+});
 </script>
 
 <style scoped>
@@ -127,7 +210,6 @@ const handleRegister = async () => {
   object-fit: cover;
   display: block;
   filter: blur(0);
-  animation: blurBg 3s ease-in-out forwards;
 }
 .hero-overlay {
   position: absolute;
@@ -164,6 +246,8 @@ const handleRegister = async () => {
   background: var(--color-background);
 }
 .register-box {
+  position: relative;
+  z-index: 3;
   width: 100%;
   max-width: 360px;
   background: var(--color-background-soft);
@@ -172,6 +256,7 @@ const handleRegister = async () => {
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   text-align: center;
+  overflow: hidden;
 }
 
 /* 密码强度指示 */
@@ -250,6 +335,15 @@ a:hover {
   to { opacity: 1; }
 }
 
+.register-box h1,
+.register-box form,
+.register-box p,
+.register-box input,
+.register-box a {
+  position: relative;
+  z-index: 11;
+}
+
 /* 深色模式适配 */
 @media (prefers-color-scheme: dark) {
   .register-box {
@@ -273,6 +367,14 @@ a:hover {
   p, h2 {
     color: #f0f0f0;
   }
+  .register-box h1,
+  .register-box form,
+  .register-box p,
+  .register-box input,
+  .register-box a {
+    position: relative;
+    z-index: 11;
+  }
 }
 
 /* 小屏幕适配 */
@@ -281,4 +383,55 @@ a:hover {
   .hero-container { flex: none; height: 40vh; }
   .register-container { flex: none; height: 60vh; }
 }
+</style>
+
+<style>
+/* Hover circle for register-box */
+.register-page .hover-circle {
+  position: absolute;
+  width: 0;
+  height: 0;
+  background-color: var(--hover-circle-color);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0.8;
+  animation-fill-mode: forwards;
+  will-change: width, height;
+  animation-play-state: running;
+}
+
+:root {
+  --hover-circle-color: #ffcf80;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hover-circle-color: #213243;
+  }
+}
+
+@keyframes login-circle-in {
+  0% {
+    width: 0;
+    height: 0;
+  }
+  100% {
+    width: 1200px;
+    height: 1200px;
+  }
+}
+
+@keyframes login-circle-out {
+  0% {
+    width: 1200px;
+    height: 1200px;
+  }
+  100% {
+    width: 0;
+    height: 0;
+  }
+}
+
 </style>

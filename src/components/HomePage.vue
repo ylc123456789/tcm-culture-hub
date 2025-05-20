@@ -9,10 +9,9 @@
       <div class="hero-overlay">
         <h1 class="hero-title">{{ $t('homePage.welcome') }}</h1>
         <p class="hero-subtitle">{{ $t('homePage.tagLine') }}</p>
-        <div class="hero-divider"></div>
-        <div class="scroll-down" @click="scrollToTiles">
-          <span class="arrow">&#x25BC;</span>
-        </div>
+      </div>
+      <div class="scroll-down" @click="scrollToTiles">
+        <span class="arrow">&#x25BC;</span>
       </div>
     </section>
     <!-- Phantom-style cards -->
@@ -369,7 +368,7 @@ onMounted(() => {
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 150px; /* 根据需要调整高度 */
+  height: 50px; /* 根据需要调整高度 */
   background: linear-gradient(
       rgba(255,255,255,0) 0%,
       rgba(255,255,255,1) 100%
@@ -393,7 +392,7 @@ onMounted(() => {
 /* 3. 文字叠层：居中并加阴影 */
 .hero-overlay {
   position: absolute;
-  top: 55%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
@@ -711,9 +710,11 @@ tiles{
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 15px;
+  position: absolute;
+  bottom: 20px;
+  left: 49%;
   cursor: pointer;
-  animation: fadeInUp 5s ease-out forwards;
+  animation: fadeInUp 2s ease-out forwards;
 }
 
 .scroll-down .arrow {

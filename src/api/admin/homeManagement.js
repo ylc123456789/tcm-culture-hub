@@ -40,13 +40,6 @@ export async function getHomepageImages(lang = 'zh') {
 }
 
 /**
- * Modify the URL of the homepage image (for administrators)
- * Now the administrator does not support the update operation, if you need to change the picture,
- * Just delete the original image and add a new set of image URLs in both English and Chinese.
- * (This method is no longer available)
- */
-
-/**
  * Add a homepage image (for admins)
  * Request method: POST
  * Request URL: '${API_BASE_URL}/admin/addMainImages'

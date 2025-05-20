@@ -1,5 +1,10 @@
 <template>
   <div class="herb-game">
+    <div style="display: none;">
+      <img src="/process1.png" />
+      <img src="/process2.png" />
+      <img src="/process3.png" />
+    </div>
     <div class="herb-game-herbs">
 
       <!-- 切换分类 / 性味模式按钮 -->
