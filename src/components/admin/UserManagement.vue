@@ -2,14 +2,13 @@
   <div class="user-management">
     <div class="header">
       <h2>{{ t('userManagement.title') }}</h2>
-      <!-- 内置添加用户按钮，与标题齐平 -->
+      <!-- Built-in add user button, aligned with the title -->
       <button class="add-user-btn" @click="addNewUser">+</button>
     </div>
-
-    <!-- 用户列表 -->
+    <!-- User list -->
     <ul class="user-list">
       <li v-for="user in users" :key="user.id" class="user-item">
-        <!-- 头像上传 -->
+        <!-- Avatar upload -->
         <div class="user-avatar">
           <img
               :src="user.avatar || defaultAvatar"
@@ -27,8 +26,7 @@
             />
           </label>
         </div>
-
-        <!-- 用户信息 -->
+        <!-- User information -->
         <div class="user-info">
           <p>
             <strong>ID:</strong> {{ user.id }} |
@@ -51,8 +49,7 @@
             {{ user.password }}
           </p>
         </div>
-
-        <!-- 操作按钮 -->
+        <!-- Action buttons -->
         <div class="user-actions">
           <button class="edit-btn" @click="editUser(user)">
             {{ t('userManagement.edit') }}
@@ -63,8 +60,7 @@
         </div>
       </li>
     </ul>
-
-    <!-- 编辑/添加用户弹窗 -->
+    <!-- Edit/Add user modal -->
     <div v-if="showModal" class="modal">
       <div class="modal-content">
         <button class="close-btn" @click="closeModal">×</button>
@@ -73,44 +69,41 @@
             ? t('userManagement.editUser')
             : t('userManagement.addUser') }}
         </h3>
-
         <div class="form-group" v-if="isEditing">
-          <label>{{ t('userManagement.id') }}：</label>
+          <label>{{ t('userManagement.id') }}:</label>
           <input type="text" v-model="editData.id" readonly />
         </div>
-
         <div class="form-group">
-          <label>{{ t('userManagement.name') }}：</label>
+          <label>{{ t('userManagement.name') }}:</label>
           <input type="text" v-model="editData.username" />
         </div>
         <div class="form-group">
-          <label>{{ t('userManagement.height') }} (cm)：</label>
+          <label>{{ t('userManagement.height') }} (cm):</label>
           <input type="number" v-model.number="editData.height" />
         </div>
         <div class="form-group">
-          <label>{{ t('userManagement.weight') }} (kg)：</label>
+          <label>{{ t('userManagement.weight') }} (kg):</label>
           <input type="number" v-model.number="editData.weight" />
         </div>
         <div class="form-group">
-          <label>{{ t('userManagement.age') }}：</label>
+          <label>{{ t('userManagement.age') }}:</label>
           <input type="number" v-model.number="editData.age" />
         </div>
         <div class="form-group">
-          <label>{{ t('userManagement.role') }}：</label>
+          <label>{{ t('userManagement.role') }}:</label>
           <select v-model="editData.role">
             <option value="admin">{{ t('userManagement.admin') }}</option>
             <option value="client">{{ t('userManagement.client') }}</option>
           </select>
         </div>
         <div class="form-group">
-          <label>{{ t('userManagement.password') }}：</label>
+          <label>{{ t('userManagement.password') }}:</label>
           <input
               type="password"
               v-model="editData.password"
-              placeholder="留空表示不修改"
+              placeholder="Leave blank to keep unchanged"
           />
         </div>
-
         <div class="form-actions">
           <button class="save-btn" @click="saveUser">
             {{ t('userManagement.save') }}
@@ -139,26 +132,25 @@ import {
 
 const { t } = useI18n()
 
-// 状态
+// State
 const users = ref([])
 const showModal = ref(false)
 const isEditing = ref(false)
 const editData = ref({})
 const originalPassword = ref('')
 
-
-// 拉取用户列表并打印 avatar 列表
+// Fetch the user list and print the avatar list
 const fetchUsers = async () => {
   const res = await getAllUsers()
   if (res && res.code === 0) {
     users.value = res.data
     console.log('👀 fetched avatar URLs:', users.value.map(u => u.avatar))
   } else {
-    console.error('获取用户信息失败')
+    console.error('Failed to fetch user information')
   }
 }
 
-// 头像变更
+// Avatar change
 const onAvatarChange = async (e, userId) => {
   const file = e.target.files[0]
   if (!file) return
@@ -173,16 +165,17 @@ const onAvatarChange = async (e, userId) => {
   }
 }
 
-// 图片加载成功
+// Image loaded successfully
 const onImgLoad = (user) => {
   console.log(`✅ avatar loaded for user ${user.id}:`, user.avatar)
 }
-// 图片加载失败
+
+// Image loading failed
 const onImgError = (user) => {
   console.error(`❌ avatar failed to load for user ${user.id}:`, user.avatar)
 }
 
-// 编辑用户
+// Edit user
 const editUser = (user) => {
   isEditing.value = true
   originalPassword.value = user.password
@@ -190,7 +183,7 @@ const editUser = (user) => {
   showModal.value = true
 }
 
-// 添加新用户
+// Add new user
 const addNewUser = () => {
   isEditing.value = false
   editData.value = {
@@ -204,7 +197,7 @@ const addNewUser = () => {
   showModal.value = true
 }
 
-// 保存用户（编辑/添加）
+// Save user (Edit/Add)
 const saveUser = async () => {
   let result
   if (isEditing.value) {
@@ -224,7 +217,7 @@ const saveUser = async () => {
   }
 }
 
-// 删除用户
+// Delete user
 const confirmDelete = async (id) => {
   if (confirm(t('userManagement.confirmDelete'))) {
     const result = await deleteUser(id)
@@ -237,7 +230,7 @@ const confirmDelete = async (id) => {
   }
 }
 
-// 关闭弹窗
+// Close modal
 const closeModal = () => {
   showModal.value = false
 }
@@ -253,7 +246,7 @@ onMounted(fetchUsers)
   --accent: #ba5f39;
 }
 
-/* 标题与添加按钮容器 */
+/* Container for the title and the add button */
 .header {
   display: flex;
   justify-content: space-between;
@@ -271,6 +264,7 @@ onMounted(fetchUsers)
   cursor: pointer;
   border: none;
 }
+
 .add-user-btn:hover {
   background-color: #9c4a2d;
 }
@@ -291,13 +285,14 @@ onMounted(fetchUsers)
   margin-bottom: 10px;
 }
 
-/* 头像区域 */
+/* Avatar area */
 .user-avatar {
   display: flex;
   flex-direction: column;
   align-items: center;
   margin-right: 16px;
 }
+
 .avatar-img {
   width: 60px;
   height: 60px;
@@ -306,26 +301,29 @@ onMounted(fetchUsers)
   margin-bottom: 6px;
   border: 1px solid #ccc;
 }
+
 .avatar-upload-label {
   font-size: 12px;
   color: #555;
   cursor: pointer;
 }
+
 .avatar-upload-label input {
   display: none;
 }
 
-/* 用户信息 */
+/* User information */
 .user-info {
   flex: 1;
 }
 
-/* 操作按钮 */
+/* Action buttons */
 .user-actions {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+
 .edit-btn {
   padding: 6px 12px;
   border: none;
@@ -334,6 +332,7 @@ onMounted(fetchUsers)
   background-color: #3498db;
   color: white;
 }
+
 .delete-btn {
   padding: 6px 12px;
   border: none;
@@ -343,7 +342,7 @@ onMounted(fetchUsers)
   color: white;
 }
 
-/* Modal 样式 */
+/* Modal styles */
 .modal {
   position: fixed;
   top: 0;
@@ -356,6 +355,7 @@ onMounted(fetchUsers)
   justify-content: center;
   z-index: 1000;
 }
+
 .modal-content {
   background-color: #fff;
   padding: 20px;
@@ -366,6 +366,7 @@ onMounted(fetchUsers)
   overflow-y: auto;
   position: relative;
 }
+
 .close-btn {
   position: absolute;
   top: 10px;
@@ -375,14 +376,17 @@ onMounted(fetchUsers)
   font-size: 1.2rem;
   cursor: pointer;
 }
+
 .form-group {
   margin-bottom: 12px;
 }
+
 .form-group label {
   display: block;
   font-weight: bold;
   margin-bottom: 4px;
 }
+
 .form-group input,
 .form-group select {
   width: 100%;
@@ -390,11 +394,13 @@ onMounted(fetchUsers)
   border: 1px solid #ccc;
   border-radius: 4px;
 }
+
 .form-actions {
   display: flex;
   justify-content: space-between;
   margin-top: 16px;
 }
+
 .save-btn {
   padding: 8px 16px;
   border: none;
@@ -403,9 +409,11 @@ onMounted(fetchUsers)
   background-color: var(--accent);
   color: white;
 }
+
 .save-btn:hover:not(:disabled) {
   background-color: #9c4a2d;
 }
+
 .cancel-btn {
   padding: 8px 16px;
   border: none;
@@ -415,49 +423,60 @@ onMounted(fetchUsers)
   color: white;
 }
 
-/* 深色模式 */
+/* Dark mode styles */
 @media (prefers-color-scheme: dark) {
   .user-management {
     background-color: #2b2b2b;
     color: #e0e0e0;
     --accent: #ba5f39;
   }
+
   .user-item {
     background-color: #3a3a3a;
     border-color: #555;
   }
+
   .avatar-img {
     border-color: #555;
   }
+
   .avatar-upload-label {
     color: #ccc;
   }
+
   .user-info p {
     color: #e0e0e0;
   }
+
   .edit-btn {
     background-color: #1e88e5;
   }
+
   .delete-btn {
     background-color: #c62828;
   }
+
   .modal-content {
     background-color: #424242;
   }
+
   .form-group input,
   .form-group select {
     background-color: #555;
     border-color: #666;
     color: #e0e0e0;
   }
+
   .save-btn {
     background-color: var(--accent);
   }
+
   .save-btn:hover:not(:disabled) {
     background-color: #9c4a2d;
   }
+
   .cancel-btn {
     background-color: #c62828;
   }
 }
-</style>
+</style>  

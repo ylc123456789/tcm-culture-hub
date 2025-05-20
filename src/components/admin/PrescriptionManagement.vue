@@ -1,97 +1,93 @@
 <template>
   <div class="admin-prescription">
     <h3>{{ t('prescriptions.title') }}</h3>
-
-    <!-- 搜索栏 -->
+    <!-- Search Bar -->
     <div class="search-bar">
       <input v-model="searchQuery" :placeholder="t('prescriptions.searchPlaceholder')" />
       <button @click="handleSearch">{{ t('prescriptions.searchButton') }}</button>
     </div>
-
-    <!-- 药方列表 -->
+    <!-- Prescription List -->
     <ul class="prescription-list">
       <li
-          v-for="prescription in prescriptions"
-          :key="prescription.id"
-          @click="viewDetail(prescription.id)"
-          class="prescription-item"
+        v-for="prescription in prescriptions"
+        :key="prescription.id"
+        @click="viewDetail(prescription.id)"
+        class="prescription-item"
       >
         {{ prescription.name }}
       </li>
     </ul>
-
-    <!-- 悬浮添加按钮 -->
+    <!-- Floating Add Button -->
     <button class="floating-add-btn" @click="addNew">
       +
     </button>
-
-    <!-- 药方详情/编辑/添加弹窗 -->
+    <!-- Prescription Detail/Edit/Add Modal -->
     <div v-if="showModal" class="modal">
       <div class="modal-content">
         <button class="close-btn" @click="closeModal">×</button>
         <div v-if="(prescriptionDetail && !isAdding) || isAdding">
           <div v-if="!editMode">
-            <!-- 只读详情显示 -->
+            <!-- Read-Only Detail Display -->
             <h2>
               {{ prescriptionDetail.id ? prescriptionDetail.id + ' / ' : '' }}
               {{ prescriptionDetail.name_zh }} / {{ prescriptionDetail.name_en }}
             </h2>
             <p>
-              <strong>{{ t('prescription.constitute') }}：</strong>
+              <strong>{{ t('prescription.constitute') }}:</strong>
               {{ prescriptionDetail.constitute_zh || t('prescription.noData') }} /
               {{ prescriptionDetail.constitute_en || t('prescription.noData') }}
             </p>
             <p>
-              <strong>{{ t('prescription.action') }}：</strong>
+              <strong>{{ t('prescription.action') }}:</strong>
               {{ prescriptionDetail.action_zh || t('prescription.noData') }} /
               {{ prescriptionDetail.action_en || t('prescription.noData') }}
             </p>
             <p>
-              <strong>{{ t('prescription.indication') }}：</strong>
+              <strong>{{ t('prescription.indication') }}:</strong>
               {{ prescriptionDetail.indication_zh || t('prescription.noData') }} /
               {{ prescriptionDetail.indication_en || t('prescription.noData') }}
             </p>
-            <!-- 编辑和删除按钮 -->
+            <!-- Edit and Delete Buttons -->
             <button class="edit-btn" @click="enterEditMode">{{ t('prescriptions.edit') }}</button>
             <button class="delete-btn" @click="handleDelete(prescriptionDetail.id)">{{ t('prescriptions.delete') }}</button>
           </div>
           <div v-else>
-            <!-- 编辑/添加表单 -->
+            <!-- Edit/Add Form -->
             <h4>{{ isAdding ? t('prescriptions.addNew') : t('prescriptions.editInfo') }}</h4>
-            <!-- 编辑表单 -->
+            <!-- Edit Form -->
             <div class="form-group">
-              <label>{{ t('prescription.name_zh') }}：</label>
+              <label>{{ t('prescription.name_zh') }}:</label>
               <input type="text" v-model="editData.name_zh" />
             </div>
             <div class="form-group">
-              <label>{{ t('prescription.name_en') }}：</label>
+              <label>{{ t('prescription.name_en') }}:</label>
               <input type="text" v-model="editData.name_en" />
             </div>
             <div class="form-group">
-              <label>{{ t('prescription.constitute') }} (ZH)：</label>
+              <label>{{ t('prescription.constitute') }} (ZH):</label>
               <input type="text" v-model="editData.constitute_zh" />
             </div>
             <div class="form-group">
-              <label>{{ t('prescription.constitute') }} (EN)：</label>
+              <label>{{ t('prescription.constitute') }} (EN):</label>
               <input type="text" v-model="editData.constitute_en" />
             </div>
             <div class="form-group">
-              <label>{{ t('prescription.action') }} (ZH)：</label>
+              <label>{{ t('prescription.action') }} (ZH):</label>
               <input type="text" v-model="editData.action_zh" />
             </div>
             <div class="form-group">
-              <label>{{ t('prescription.action') }} (EN)：</label>
+              <label>{{ t('prescription.action') }} (EN):</label>
               <input type="text" v-model="editData.action_en" />
             </div>
             <div class="form-group">
-              <label>{{ t('prescription.indication') }} (ZH)：</label>
+              <label>{{ t('prescription.indication') }} (ZH):</label>
               <input type="text" v-model="editData.indication_zh" />
             </div>
             <div class="form-group">
-              <label>{{ t('prescription.indication') }} (EN)：</label>
+              <label>{{ t('prescription.indication') }} (EN):</label>
               <input type="text" v-model="editData.indication_en" />
             </div>
-            <!-- 保存和取消按钮 -->
+            <!-- Save and Cancel Buttons -->
             <div class="form-actions">
               <button class="save-btn" @click="saveEdit">{{ t('prescriptions.save') }}</button>
               <button class="cancel-btn" @click="cancelEdit">{{ t('prescriptions.cancel') }}</button>
@@ -133,7 +129,7 @@ export default {
     const isAdding = ref(false)
     const editData = ref({})
 
-    // 虽然 formLabels 目前未使用，但可用于后续统一管理表单标签
+    // Although `formLabels` is not currently used, it can be used later for unified management of form labels
     const formLabels = {
       name_zh: '药方中文名',
       name_en: '药方英文名',
@@ -146,7 +142,7 @@ export default {
     }
 
 
-    // 获取药方列表
+    // Fetch prescription list
     const fetchList = async () => {
       prescriptions.value = await getPrescriptions(route.params.lang)
     }
@@ -155,7 +151,7 @@ export default {
       await fetchList()
     })
 
-    // 搜索药方
+    // Search prescriptions
     const handleSearch = async () => {
       if (searchQuery.value.trim()) {
         prescriptions.value = await searchPrescriptionsByName(searchQuery.value, lang)
@@ -164,7 +160,7 @@ export default {
       }
     }
 
-    // 查看药方详情（管理员接口）
+    // View prescription details (Admin interface)
     const viewDetail = async (id) => {
       const data = await getPrescriptionDetailAdmin(id, lang)
       if (data) {
@@ -176,7 +172,7 @@ export default {
       }
     }
 
-    // 添加新药方，打开添加弹窗（悬浮按钮触发）
+    // Add new prescription, open the addition popup (triggered by floating button)
     const addNew = () => {
       editData.value = {
         name_zh: '',
@@ -193,7 +189,7 @@ export default {
       isAdding.value = true
     }
 
-    // 保存编辑或添加操作
+    // Save edit or add operation
     const saveEdit = async () => {
       let result
       if (isAdding.value) {
@@ -210,7 +206,7 @@ export default {
       }
     }
 
-    // 删除药方操作
+    // Delete prescription operation
     const handleDelete = async (id) => {
       if (confirm(t('prescriptions.confirmDelete'))) {
         const result = await deletePrescription(id, lang)
@@ -224,17 +220,17 @@ export default {
       }
     }
 
-    // 关闭弹窗
+    // Close the popup
     const closeModal = () => {
       showModal.value = false
     }
 
-    // 进入编辑模式
+    // Enter edit mode
     const enterEditMode = () => {
       editMode.value = true
     }
 
-    // 取消编辑模式并关闭弹窗
+    // Cancel edit mode and close the popup
     const cancelEdit = () => {
       editMode.value = false
       showModal.value = false
@@ -291,13 +287,11 @@ export default {
 
 .prescription-item {
   padding: 6px 12px;
-  /* 主题色改为橙色 */
   border: 1px solid #ba5f39;
   border-radius: 5px;
   cursor: pointer;
 }
 
-/* 悬浮添加按钮 */
 .floating-add-btn {
   position: fixed;
   top: 15%;
@@ -305,7 +299,6 @@ export default {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  /* 主题色橙色 */
   background-color: #ba5f39;
   color: white;
   font-size: 2rem;
@@ -388,7 +381,6 @@ export default {
   margin-left: 10px;
 }
 .save-btn {
-  /* 主题色橙色 */
   background-color: #ba5f39;
   color: white;
 }

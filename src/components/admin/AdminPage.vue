@@ -8,7 +8,7 @@
       <button @click="navigateTo('PrescriptionManagement')">
         {{ t('admin.prescriptionManagement') }}
       </button>
-      <!-- 新增：首页图片管理入口 -->
+      <!-- Added: Homepage image management entry -->
       <button @click="navigateTo('HomepageManagement')">
         {{ t('admin.homepageManagement') }}
       </button>
@@ -38,7 +38,7 @@ const navigateTo = (childRouteName) => {
   router.push({ name: childRouteName, params: { lang: locale.value } })
 }
 
-// 当访问 /:lang/admin 时自动重定向到默认子路由
+// When accessing /:lang/admin, automatically redirect to the default child route
 onMounted(() => {
   if (route.fullPath === `/${locale.value}/admin`) {
     router.push({ name: 'HerbManagement', params: { lang: locale.value } })

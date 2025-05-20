@@ -1,10 +1,10 @@
 <template>
   <div class="homepage-management">
     <h2>{{ t('homepageManagement.title') }}</h2>
-    <!-- 图片列表（显示所有中英文图片） -->
+    <!-- Image List (Displays all images in Chinese and English) -->
     <div class="image-list" v-if="images.length">
       <div v-for="img in images" :key="img.id" class="image-item">
-        <img :src="img.imageUrl" alt="首页图片" />
+        <img :src="img.imageUrl" alt="Homepage Image" />
         <p>{{ t('homepageManagement.lang') }}: {{ img.lang }}</p>
         <button class="delete-btn" @click="deleteImage(img.id)">
           {{ t('homepageManagement.delete') }}
@@ -14,31 +14,32 @@
     <div v-else>
       <p>{{ t('homepageManagement.noImage') }}</p>
     </div>
-
-    <!-- 添加新图片区域 -->
+    <!-- Add New Image Section -->
     <div class="add-image">
       <h3>{{ t('homepageManagement.addImageTitle') }}</h3>
-      <!-- 模式选择 -->
+      <!-- Mode Selection -->
       <div class="form-group mode-select">
         <label>
-          <input type="radio" value="url" v-model="inputMode" /> {{ t('homepageManagement.urlMode') }}
+          <input type="radio" value="url" v-model="inputMode" />
+          {{ t('homepageManagement.urlMode') }}
         </label>
         <label>
-          <input type="radio" value="upload" v-model="inputMode" /> {{ t('homepageManagement.uploadMode') }}
+          <input type="radio" value="upload" v-model="inputMode" />
+          {{ t('homepageManagement.uploadMode') }}
         </label>
       </div>
-      <!-- URL 输入方式 -->
+      <!-- URL Input Mode -->
       <div v-if="inputMode === 'url'">
         <div class="form-group">
           <label>{{ t('homepageManagement.newImageUrlZh') }}:</label>
-          <input type="text" v-model="newImageUrlZh" placeholder="请输入中文图片 URL" />
+          <input type="text" v-model="newImageUrlZh" placeholder="Enter Chinese image URL" />
         </div>
         <div class="form-group">
           <label>{{ t('homepageManagement.newImageUrlEn') }}:</label>
-          <input type="text" v-model="newImageUrlEn" placeholder="请输入英文图片 URL" />
+          <input type="text" v-model="newImageUrlEn" placeholder="Enter English image URL" />
         </div>
       </div>
-      <!-- 文件上传方式 -->
+      <!-- File Upload Mode -->
       <div v-else-if="inputMode === 'upload'">
         <div class="form-group">
           <label>{{ t('homepageManagement.uploadImageZh') }}:</label>
@@ -57,58 +58,77 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { ref, onMounted } from 'vue'; // Importing Vue composition API functions
+import { useI18n } from 'vue-i18n'; // Importing i18n for internationalization
 import {
   getHomepageImages,
   addHomepageImages,
   deleteHomepageImage,
   uploadHomepageImages
-} from '@/api/admin/homeManagement.js';
+} from '@/api/admin/homeManagement.js'; // Importing API functions for homepage image management
 
+// Initialize i18n for localization
 const { t } = useI18n();
-const images = ref([]);
-const inputMode = ref('url');
-const newImageUrlZh = ref('');
-const newImageUrlEn = ref('');
-const fileZh = ref(null);
-const fileEn = ref(null);
 
+// Reactive variables
+const images = ref([]); // Stores the list of images displayed on the homepage
+const inputMode = ref('url'); // Determines the mode for adding images: 'url' or 'upload'
+const newImageUrlZh = ref(''); // Stores the URL of the new image in Chinese
+const newImageUrlEn = ref(''); // Stores the URL of the new image in English
+const fileZh = ref(null); // Stores the uploaded image file in Chinese
+const fileEn = ref(null); // Stores the uploaded image file in English
+
+// Function to fetch images from the server for both Chinese and English versions
 const fetchImages = async () => {
-  const zhImages = await getHomepageImages('zh');
-  const enImages = await getHomepageImages('en');
-  images.value = [...zhImages, ...enImages];
+  const zhImages = await getHomepageImages('zh'); // Get images for Chinese homepage
+  const enImages = await getHomepageImages('en'); // Get images for English homepage
+  images.value = [...zhImages, ...enImages]; // Combine both lists into a single array
 };
 
-const handleFileChangeZh = (e) => { fileZh.value = e.target.files[0]; };
-const handleFileChangeEn = (e) => { fileEn.value = e.target.files[0]; };
+// Function to handle file selection for Chinese image upload
+const handleFileChangeZh = (e) => {
+  fileZh.value = e.target.files[0]; // Store the selected file
+};
 
+// Function to handle file selection for English image upload
+const handleFileChangeEn = (e) => {
+  fileEn.value = e.target.files[0]; // Store the selected file
+};
+
+// Function to add a new image to the homepage
 const addImage = async () => {
+  // If the input mode is 'upload', handle file uploads
   if (inputMode.value === 'upload') {
     if (!fileZh.value || !fileEn.value) {
-      return alert(t('homepageManagement.emptyFile'));
+      return alert(t('homepageManagement.emptyFile')); // Alert if files are not selected
     }
-    const res = await uploadHomepageImages(fileZh.value, fileEn.value);
+    const res = await uploadHomepageImages(fileZh.value, fileEn.value); // Upload files
     res
-        ? (alert(t('homepageManagement.addSuccess')), await fetchImages())
-        : alert(t('homepageManagement.addFail'));
+      ? (alert(t('homepageManagement.addSuccess')), await fetchImages()) // Show success message and refresh images
+      : alert(t('homepageManagement.addFail')); // Show failure message
     return;
   }
+
+  // If the input mode is 'url', handle URL-based image addition
   if (!newImageUrlZh.value || !newImageUrlEn.value) {
-    return alert(t('homepageManagement.emptyUrl'));
+    return alert(t('homepageManagement.emptyUrl')); // Alert if URLs are empty
   }
-  const res = await addHomepageImages(newImageUrlZh.value, newImageUrlEn.value);
+  const res = await addHomepageImages(newImageUrlZh.value, newImageUrlEn.value); // Add images using URLs
   res
-      ? (alert(t('homepageManagement.addSuccess')), (newImageUrlZh.value = '', newImageUrlEn.value = '', await fetchImages()))
-      : alert(t('homepageManagement.addFail'));
+    ? (alert(t('homepageManagement.addSuccess')), (newImageUrlZh.value = '', newImageUrlEn.value = '', await fetchImages())) // Show success message, clear input fields, and refresh images
+    : alert(t('homepageManagement.addFail')); // Show failure message
 };
 
+// Function to delete an image from the homepage
 const deleteImage = async (id) => {
-  if (!confirm(t('homepageManagement.confirmDelete'))) return;
-  const res = await deleteHomepageImage(id);
-  res ? (alert(t('homepageManagement.deleteSuccess')), await fetchImages()) : alert(t('homepageManagement.deleteFail'));
+  if (!confirm(t('homepageManagement.confirmDelete'))) return; // Ask for confirmation before deleting
+  const res = await deleteHomepageImage(id); // Delete image by ID
+  res
+    ? (alert(t('homepageManagement.deleteSuccess')), await fetchImages()) // Show success message and refresh images
+    : alert(t('homepageManagement.deleteFail')); // Show failure message
 };
 
+// Fetch images when the component is mounted
 onMounted(fetchImages);
 </script>
 

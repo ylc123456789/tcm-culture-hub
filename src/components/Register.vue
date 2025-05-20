@@ -413,7 +413,7 @@ a:hover {
     width: 1200px;
     height: 1200px;
   }
-}  
+}
 
 @keyframes login-circle-out {
   0% {

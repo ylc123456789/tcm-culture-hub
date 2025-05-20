@@ -2,79 +2,74 @@
   <div class="admin-herb-list">
     <h1>{{ $t('herbs.title') }}</h1>
 
-    <!-- 搜索模式切换按钮 -->
+    <!-- Search mode toggle button -->
     <button @click="toggleSearchMode" class="toggle-mode-btn">
       {{ isSearchMode ? $t('herbs.backToCategory') : $t('herbs.enterSearchMode') }}
     </button>
 
-    <!-- 分组模式切换按钮，仅在非搜索模式下显示 -->
+    <!-- Group display mode toggle button, only shown in non-search mode -->
     <button @click="toggleDisplayMode" class="toggle-mode-btn" v-if="!isSearchMode">
       {{ isClassificationMode ? $t('herbs.ClassificationMode') : $t('herbs.CategoryMode') }}
     </button>
 
-    <!-- 搜索模式 -->
+    <!-- Search mode -->
     <div v-if="isSearchMode" class="search-mode">
       <input
-          type="text"
-          v-model="searchQuery"
-          :placeholder="$t('herbs.searchPlaceholder')"
-          class="search-input"
+        type="text"
+        v-model="searchQuery"
+        :placeholder="$t('herbs.searchPlaceholder')"
+        class="search-input"
       />
       <button @click="searchHerbs" class="search-btn">{{ $t('herbs.search') }}</button>
-
-      <!-- 搜索结果 -->
+      <!-- Search results -->
       <ul v-if="searchResults.length > 0" class="herb-items">
         <li
-            v-for="herb in searchResults"
-            :key="herb.id"
-            class="herb-item"
-            @click="openDetailModal(herb.id)"
+          v-for="herb in searchResults"
+          :key="herb.id"
+          class="herb-item"
+          @click="openDetailModal(herb.id)"
         >
           <span>{{ herb.name }}</span>
         </li>
       </ul>
       <p v-else-if="searchPerformed">{{ $t('herbs.noResults') }}</p>
     </div>
-
-    <!-- 分组展示模式 -->
+    <!-- Group display mode -->
     <div v-else>
-      <!-- 分组导航 -->
+      <!-- Group navigation -->
       <div class="groups">
         <button
-            v-for="group in groups"
-            :key="group"
-            @click="selectGroup(group)"
-            :class="{ active: group === selectedGroup }"
+          v-for="group in groups"
+          :key="group"
+          @click="selectGroup(group)"
+          :class="{ active: group === selectedGroup }"
         >
           {{ group }}
         </button>
       </div>
-
-      <!-- 当前分组的药材列表 -->
+      <!-- Herb list for the current group -->
       <ul class="herb-items">
         <li
-            v-for="herb in herbs"
-            :key="herb.id"
-            class="herb-item"
-            @click="openDetailModal(herb.id)"
+          v-for="herb in herbs"
+          :key="herb.id"
+          class="herb-item"
+          @click="openDetailModal(herb.id)"
         >
           <span>{{ herb.name }}</span>
         </li>
       </ul>
     </div>
-
-    <!-- 悬浮添加按钮 -->
+    <!-- Floating add button -->
     <button class="floating-add-btn" @click="openAddModal">
       +
     </button>
-
-    <!-- 药材详情/编辑/添加弹窗 -->
+    <!-- Herb detail/edit/add modal -->
     <div v-if="showDetailModal" class="modal">
       <div class="modal-content detail-modal">
         <button class="close-btn" @click="closeDetailModal">×</button>
         <div v-if="(herbDetail && !isAdding) || isAdding">
           <div v-if="!editMode">
-            <!-- 只读详情显示 -->
+            <!-- Read-only detail display -->
             <h2>{{ herbDetail.id ? herbDetail.id + ' / ' : '' }}{{ herbDetail.name_zh }} / {{ herbDetail.name_en }}</h2>
             <div class="images">
               <img :src="herbDetail.image_zh" :alt="herbDetail.name_zh" class="herb-image" v-if="herbDetail.image_zh" />
@@ -104,14 +99,14 @@
               <strong>{{ $t('herb.classification') }}：</strong>
               {{ herbDetail.classification_zh || $t('herb.noData') }} / {{ herbDetail.classification_en || $t('herb.noData') }}
             </p>
-            <!-- 编辑和删除按钮 -->
+            <!-- Edit and delete buttons -->
             <button class="edit-btn" @click="enterEditMode">{{ $t('herbs.edit') }}</button>
             <button class="delete-btn" @click="deleteHerb">{{ $t('herbs.delete') }}</button>
           </div>
           <div v-else>
-            <!-- 编辑/添加表单 -->
+            <!-- Edit/add form -->
             <h2>{{ isAdding ? $t('herbs.addNew') : $t('herbs.editInfo') }}</h2>
-            <!-- id 隐式传递，不显示在表单中 -->
+            <!-- ID is implicitly passed, not displayed in the form -->
             <div class="form-group">
               <label>{{ $t('herb.name_zh') }}：</label>
               <input type="text" v-model="editData.name_zh" />
@@ -176,7 +171,7 @@
               <label>{{ $t('herb.classification') }} (EN)：</label>
               <input type="text" v-model="editData.classification_en" />
             </div>
-            <!-- 保存和取消按钮 -->
+            <!-- Save and cancel buttons -->
             <div class="form-actions">
               <button class="save-btn" @click="saveEdit">{{ $t('herbs.save') }}</button>
               <button class="cancel-btn" @click="cancelEdit">{{ $t('herbs.cancel') }}</button>
@@ -210,30 +205,30 @@ import {
 export default {
   setup() {
     const route = useRoute();
-    const { t } = useI18n()
+    const { t } = useI18n();
 
-    // 分组及列表数据
+    // Group and list data
     const groups = ref([]);
     const selectedGroup = ref('');
     const herbs = ref([]);
 
-    // 搜索模式相关
+    // Search mode-related
     const isSearchMode = ref(false);
     const searchQuery = ref('');
     const searchResults = ref([]);
     const searchPerformed = ref(false);
 
-    // 分组方式：false 默认按分类，true 按性味分类
+    // Grouping method: false for default by category, true for taste classification
     const isClassificationMode = ref(false);
 
-    // 药材详情弹窗及编辑状态
+    // Herb detail modal and editing state
     const showDetailModal = ref(false);
     const herbDetail = ref(null);
     const editMode = ref(false);
     const isAdding = ref(false);
     const editData = ref({});
 
-    // 加载分类数据（默认按 category）
+    // Load category data (default by category)
     const loadCategories = async () => {
       groups.value = await getHerbCategories(route.params.lang);
       if (groups.value.length > 0) {
@@ -241,7 +236,7 @@ export default {
       }
     };
 
-    // 加载性味分类数据
+    // Load taste classification data
     const loadClassifications = async () => {
       groups.value = await getHerbClassifications(route.params.lang);
       if (groups.value.length > 0) {
@@ -249,7 +244,7 @@ export default {
       }
     };
 
-    // 切换分组显示模式
+    // Toggle group display mode
     const toggleDisplayMode = async () => {
       isClassificationMode.value = !isClassificationMode.value;
       searchQuery.value = '';
@@ -262,7 +257,7 @@ export default {
       }
     };
 
-    // 根据当前分组加载药材数据
+    // Load herb data based on the current group
     const selectGroup = async (group) => {
       selectedGroup.value = group;
       if (isClassificationMode.value) {
@@ -272,7 +267,7 @@ export default {
       }
     };
 
-    // 切换搜索模式
+    // Toggle search mode
     const toggleSearchMode = () => {
       isSearchMode.value = !isSearchMode.value;
       searchQuery.value = '';
@@ -280,14 +275,14 @@ export default {
       searchPerformed.value = false;
     };
 
-    // 执行搜索
+    // Execute search
     const searchHerbs = async () => {
       if (!searchQuery.value.trim()) return;
       searchResults.value = await searchHerbsByName(searchQuery.value, route.params.lang);
       searchPerformed.value = true;
     };
 
-    // 打开详情弹窗（编辑或只读）
+    // Open detail modal (edit or read-only)
     const openDetailModal = async (id) => {
       showDetailModal.value = true;
       editMode.value = false;
@@ -296,7 +291,7 @@ export default {
       herbDetail.value = await getHerbDetailAdmin(id, route.params.lang);
     };
 
-    // 关闭详情弹窗
+    // Close detail modal
     const closeDetailModal = () => {
       showDetailModal.value = false;
       herbDetail.value = null;
@@ -304,32 +299,32 @@ export default {
       isAdding.value = false;
     };
 
-    // 进入编辑模式（复制详情数据到编辑表单）
+    // Enter edit mode (copy detail data to the edit form)
     const enterEditMode = () => {
       editMode.value = true;
       editData.value = { ...herbDetail.value };
     };
 
-    // 取消编辑模式
+    // Cancel edit mode
     const cancelEdit = () => {
       editMode.value = false;
       editData.value = { ...herbDetail.value };
     };
 
-    // 保存编辑或添加操作
+    // Save edit or add operation
     const saveEdit = async () => {
       let result = null;
       if (isAdding.value) {
-        // 添加操作，action=1，id 隐式传递（不传或为空）
+        // Add operation, action=1, id implicitly passed (not passed or empty)
         result = await addHerbDetailAdmin(editData.value, route.params.lang);
       } else {
-        // 编辑操作，action=0，id 从编辑数据中隐式传递
+        // Edit operation, action=0, id implicitly passed from the edit data
         result = await updateHerbDetailAdmin(editData.value, route.params.lang);
       }
       if (result && result.code === 0) {
         alert(result.message || (isAdding.value ? '添加成功' : '更新成功'));
         if (isAdding.value) {
-          // 添加后刷新当前分组列表
+          // Refresh the current group list after adding
           await selectGroup(selectedGroup.value);
         } else {
           herbDetail.value = { ...editData.value };
@@ -337,30 +332,30 @@ export default {
         editMode.value = false;
         isAdding.value = false;
       } else {
-        alert(result ? result.message : '操作失败');
+        alert(result ? result.message : 'Operation failed');
       }
     };
 
-    // 删除操作
+    // Delete operation
     const deleteHerb = async () => {
       if (confirm(t('herbs.confirmDelete'))) {
         const result = await deleteHerbDetailAdmin({ id: herbDetail.value.id }, route.params.lang);
         if (result && result.code === 0) {
-          alert(result.message || '删除成功');
+          alert(result.message || 'Deleted successfully');
           closeDetailModal();
           await selectGroup(selectedGroup.value);
         } else {
-          alert(result ? result.message : '删除失败');
+          alert(result ? result.message : 'Deletion failed');
         }
       }
     };
 
-    // 打开添加新药材弹窗
+    // Open modal to add new herb
     const openAddModal = () => {
       showDetailModal.value = true;
       editMode.value = true;
       isAdding.value = true;
-      // 初始化空数据，不包含 id
+      // Initialize empty data, excluding id
       editData.value = {
         name_zh: '',
         name_en: '',
@@ -379,7 +374,7 @@ export default {
         classification_zh: '',
         classification_en: ''
       };
-      // 清空详情数据
+      // Clear detail data
       herbDetail.value = {};
     };
 
@@ -430,7 +425,7 @@ export default {
 .admin-herb-list {
   padding: 20px;
 }
-
+/* Toggle mode button */
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
@@ -439,7 +434,8 @@ export default {
   border-radius: 5px;
   cursor: pointer;
 }
-/* 分组导航 */
+
+/* Group navigation */
 .groups {
   display: flex;
   flex-wrap: wrap;
@@ -447,7 +443,7 @@ export default {
   margin-bottom: 20px;
 }
 
-/* Herb Items 居中显示 */
+/* Herb Items centered display */
 .herb-items {
   list-style: none;
   padding: 0;
@@ -455,31 +451,30 @@ export default {
   flex-wrap: wrap;
   justify-content: center;
 }
-
 .herb-item {
   cursor: pointer;
   padding: 8px 15px;
-  /* 主题色改为橙色 */
+  /* Theme color changed to orange */
   border: 1px solid #ba5f39;
   border-radius: 5px;
   margin: 10px;
   transition: background-color 0.3s;
 }
 .herb-item:hover {
-  background-color: #f6eadf; /* 橙色的浅色 hover 效果 */
+  background-color: #f6eadf; /* Light orange hover effect */
 }
 
-/* 切换模式按钮 */
+/* Toggle mode button */
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
-  background-color: #faf0e6; /* 浅橙米色 */
-  border: 1px solid #d6b08c; /* 稍深一点 */
+  background-color: #faf0e6; /* Light orange beige */
+  border: 1px solid #d6b08c; /* Slightly darker shade */
   border-radius: 5px;
   cursor: pointer;
 }
 
-/* 悬浮添加按钮 */
+/* Floating add button */
 .floating-add-btn {
   position: fixed;
   top: 15%;
@@ -487,7 +482,7 @@ export default {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  /* 主题色橙色 */
+  /* Theme color orange */
   background-color: #ba5f39;
   color: white;
   font-size: 2rem;
@@ -499,14 +494,14 @@ export default {
   background-color: #9c4a2d;
 }
 
-/* 搜索模式 */
+/* Search mode */
 .search-mode {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-/* 搜索输入框 */
+/* Search input box */
 .search-input {
   width: 100%;
   padding: 8px;
@@ -514,10 +509,10 @@ export default {
   border-radius: 5px;
 }
 
-/* 搜索按钮 */
+/* Search button */
 .search-btn {
   padding: 8px;
-  /* 主题色橙色 */
+  /* Theme color orange */
   background-color: #ba5f39;
   color: white;
   border: none;
@@ -528,7 +523,7 @@ export default {
   background-color: #9c4a2d;
 }
 
-/* 弹窗样式 */
+/* Modal styles */
 .modal {
   position: fixed;
   top: 0;
@@ -541,7 +536,6 @@ export default {
   justify-content: center;
   z-index: 1000;
 }
-
 .modal-content {
   background-color: #404040;
   padding: 20px;
@@ -553,23 +547,23 @@ export default {
   position: relative;
 }
 
-/* 亮色模式下的弹窗 */
+/* Light mode modal styles */
 @media (prefers-color-scheme: light) {
   .modal {
     background-color: rgba(255, 255, 255, 0.5);
   }
   .modal-content {
-    /* 用米色背景，呼应橙色主题 */
+    /* Use beige background to align with orange theme */
     background-color: #faf0e6;
   }
 }
 
-/* 详情弹窗标题 */
+/* Detail modal title */
 .detail-modal h2 {
   margin-top: 0;
 }
 
-/* Herb 详情图 */
+/* Herb detail image */
 .herb-image {
   width: 100%;
   max-height: 300px;
@@ -577,7 +571,7 @@ export default {
   margin: 10px 0;
 }
 
-/* 关闭按钮 */
+/* Close button */
 .close-btn {
   position: absolute;
   top: 5px;
@@ -588,7 +582,7 @@ export default {
   cursor: pointer;
 }
 
-/* 编辑表单样式 */
+/* Edit form styles */
 .form-group {
   margin-bottom: 10px;
 }
@@ -604,7 +598,7 @@ export default {
   border-radius: 4px;
 }
 
-/* 操作按钮 */
+/* Action buttons */
 .form-actions {
   margin-top: 15px;
   display: flex;
@@ -615,7 +609,7 @@ export default {
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  background-color: #3498db; /* 保留原来蓝色 */
+  background-color: #3498db; /* Keep original blue */
   color: white;
 }
 .delete-btn {
@@ -623,7 +617,7 @@ export default {
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  background-color: #e74c3c; /* 保留红色 */
+  background-color: #e74c3c; /* Keep original red */
   color: white;
 }
 .save-btn {
@@ -631,7 +625,7 @@ export default {
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  /* 主题色橙色 */
+  /* Theme color orange */
   background-color: #ba5f39;
   color: white;
 }
@@ -640,7 +634,7 @@ export default {
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  background-color: #e74c3c; /* 保留红色 */
+  background-color: #e74c3c; /* Keep original red */
   color: white;
 }
 </style>
