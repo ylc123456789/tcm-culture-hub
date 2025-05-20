@@ -40,3 +40,25 @@ export const fetchLogs = async () => {
         return null;
     }
 };
+
+/**
+ * 分析日志文件中的 <url> 字段并统计每种 URL 的访问次数。
+ *
+ * 返回值:
+ *   - 一个 JSON 对象，其中键是 URL，值是该 URL 的访问次数。
+ *   - 数据类型：Dict[str, int]
+ *   - 示例返回值：
+ *       {
+ *         "http://example.com/page1": 5,
+ *         "http://example.com/page2": 3
+ *       }
+ */
+export async function fetchLogStats() {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/admin/analyze-logs`);
+        return response.data || {};
+    } catch (err) {
+        console.error('获取日志统计失败:', err);
+        return {};
+    }
+}

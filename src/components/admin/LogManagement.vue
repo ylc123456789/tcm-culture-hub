@@ -5,6 +5,12 @@
     <button class="btn" @click="exportLogs" :disabled="!accessLogs.length && !errorLogs.length">
       {{ t('admin.exportLogs') }}
     </button>
+    <button class="btn" @click="loadStats">
+      {{ t('admin.loadLogStats') }}
+    </button>
+
+    <!-- 数据可视化图表 -->
+    <LogStatsChart :stats="logStats" />
 
     <div v-if="accessLogs.length">
       <h4>{{ t('admin.accessLogs') }}</h4>
@@ -21,55 +27,53 @@
     </div>
 
     <p v-if="!accessLogs.length && !errorLogs.length">{{ t('admin.noLogs') }}</p>
+
+
   </div>
 </template>
 
 <script setup>
-// Importing necessary functions and modules
-import { ref } from 'vue' // The `ref` function is used to define reactive variables.
-import { useI18n } from 'vue-i18n' // The `useI18n` function is used for internationalization support.
-import { fetchLogs } from '@/api/admin/log.js' // Importing a function to fetch logs from the API.
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { fetchLogs, fetchLogStats } from '@/api/admin/log.js';
+import LogStatsChart from '@/components/generalComponents/LogStatsChart.vue';
 
-const { t } = useI18n() // Destructuring the `t` function from `useI18n` for translations.
-const accessLogs = ref([]) // Defining a reactive variable to store access logs.
-const errorLogs = ref([]) // Defining a reactive variable to store error logs.
+const { t } = useI18n();
+
+const accessLogs = ref([]);
+const errorLogs = ref([]);
+const logStats = ref({});
 
 const loadLogs = async () => {
-  // Function to load logs from the server
-  const result = await fetchLogs() // Fetch logs using the `fetchLogs` API function.
+  const result = await fetchLogs();
   if (result) {
-    // If logs are successfully fetched, update the reactive variables.
-    accessLogs.value = result.access // Assign the fetched access logs to the `accessLogs` variable.
-    errorLogs.value = result.error // Assign the fetched error logs to the `errorLogs` variable.
+    accessLogs.value = result.access;
+    errorLogs.value = result.error;
   } else {
-    // If the fetch fails or no logs are returned, reset the variables to empty arrays.
-    accessLogs.value = []
-    errorLogs.value = []
+    accessLogs.value = [];
+    errorLogs.value = [];
   }
-}
+};
 
 const exportLogs = () => {
-  // Function to export logs as a text file
   const content = [
-    '=== Access Logs ===', // Add a header for access logs.
-    ...accessLogs.value, // Append the access logs.
-    '', // Add a blank line for separation.
-    '=== Error Logs ===', // Add a header for error logs.
-    ...errorLogs.value // Append the error logs.
-  ].join('\n') // Combine all content into a single string with line breaks.
+    '=== Access Logs ===',
+    ...accessLogs.value,
+    '',
+    '=== Error Logs ===',
+    ...errorLogs.value
+  ].join('\n');
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `server-log-${new Date().toISOString()}.txt`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
 
-  // Create a Blob object for the text content.
-  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-
-  // Create a temporary link element for downloading the file.
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob) // Generate a URL for the Blob object.
-  link.download = `server-log-${new Date().toISOString()}.txt` // Set the filename with a timestamp.
-
-  link.click() // Programmatically trigger a click on the link to initiate the download.
-
-  URL.revokeObjectURL(link.href) // Revoke the Blob URL to free resources.
-}
+const loadStats = async () => {
+  logStats.value = await fetchLogStats();
+};
 </script>
 
 <style scoped>
