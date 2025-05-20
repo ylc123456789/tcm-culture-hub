@@ -1,18 +1,17 @@
 <template>
   <div class="register-page">
-    <!-- 左侧 Hero 区 -->
+    <!-- Left-side Hero Section -->
     <section class="hero-container">
       <picture>
         <source media="(prefers-color-scheme: light)" srcset="/hero-static-light.jpg" />
-        <img src="/hero-static.png" alt="静态封面" class="hero-image" />
+        <img src="/hero-static.png" alt="Static Cover" class="hero-image" />
       </picture>
       <div class="hero-overlay">
         <h1 class="hero-title">{{ $t('homePage.welcome') }}</h1>
         <p class="hero-subtitle">{{ $t('homePage.tagLine') }}</p>
       </div>
     </section>
-
-    <!-- 右侧注册表单 -->
+    <!-- Right-side Registration Form -->
     <div class="register-container">
       <div class="register-box">
         <h1>{{ $t('auth.register') }}</h1>
@@ -23,14 +22,13 @@
               :placeholder="$t('auth.username')"
               required
           />
-
           <input
               v-model="password"
               type="password"
               :placeholder="$t('auth.password')"
               required
           />
-          <!-- 密码强度指示 -->
+          <!-- Password Strength Indicator -->
           <div class="strength-meter">
             <div
                 class="strength-bar"
@@ -40,14 +38,12 @@
               }"
             ></div>
           </div>
-
           <input
               v-model="confirmPassword"
               type="password"
               :placeholder="$t('auth.confirmPassword')"
               required
           />
-
           <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
           <button type="submit">{{ $t('auth.register') }}</button>
         </form>
@@ -63,7 +59,7 @@
 </template>
 
 <script setup>
-import {ref, computed, onMounted} from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useI18n } from 'vue-i18n';
@@ -78,7 +74,7 @@ const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
 
-// 密码强度计算
+// Password strength calculation
 const strengthScore = computed(() => {
   let score = 0;
   const pwd = password.value;
@@ -89,6 +85,7 @@ const strengthScore = computed(() => {
   if (/[^A-Za-z0-9]/.test(pwd)) score += 15;
   return Math.min(score, 100);
 });
+
 const strengthColor = computed(() => {
   const s = strengthScore.value;
   if (s < 40) return '#e03e2d';
@@ -106,7 +103,7 @@ const handleRegister = async () => {
   router.push(`/${route.params.lang}/login`);
 };
 
-// 动画圆圈逻辑
+// Animation circle logic
 onMounted(() => {
   const loginBox = document.querySelector('.register-box');
   let span;
@@ -116,10 +113,10 @@ onMounted(() => {
 
   if (!loginBox) return;
 
-  // 使用 mouseover 和 mouseout，并判断 relatedTarget
+  // Use mouseover and mouseout, and check relatedTarget
   loginBox.addEventListener('mouseover', (e) => {
     const related = e.relatedTarget;
-    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    // Only trigger when relatedTarget is not inside loginBox
     if (!related || !loginBox.contains(related)) {
       console.log('true mouseenter triggered');
       isOut = false;
@@ -150,7 +147,7 @@ onMounted(() => {
 
   loginBox.addEventListener('mouseout', (e) => {
     const related = e.relatedTarget;
-    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    // Only trigger when relatedTarget is not inside loginBox
     if (!related || !loginBox.contains(related)) {
       console.log('true mouseleave triggered');
       if (isOut) {
@@ -197,7 +194,7 @@ onMounted(() => {
   overflow: hidden;
 }
 
-/* 左侧 Hero 区 */
+/* Left Hero Section */
 .hero-container {
   position: relative;
   flex: 1.2;
@@ -237,7 +234,7 @@ onMounted(() => {
   color: #f0f0f0;
 }
 
-/* 右侧注册表单 */
+/* Right Registration Form */
 .register-container {
   flex: 0.8;
   display: flex;
@@ -259,7 +256,7 @@ onMounted(() => {
   overflow: hidden;
 }
 
-/* 密码强度指示 */
+/* Password Strength Indicator */
 .strength-meter {
   height: 6px;
   background: var(--color-background-mute);
@@ -273,7 +270,7 @@ onMounted(() => {
   transition: width 0.3s, background-color 0.3s;
 }
 
-/* 表单元素 */
+/* Form Elements */
 input {
   width: 100%;
   padding: 12px;
@@ -325,7 +322,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* 动画关键帧 */
+/* Animation Keyframes */
 @keyframes blurBg {
   from { filter: blur(0); }
   to { filter: blur(8px); }
@@ -334,17 +331,12 @@ a:hover {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
-.register-box h1,
-.register-box form,
-.register-box p,
-.register-box input,
-.register-box a {
+.register-box h1,.register-box form,.register-box p,.register-box input,.register-box a {
   position: relative;
   z-index: 11;
 }
 
-/* 深色模式适配 */
+/* Dark Mode Adaptation */
 @media (prefers-color-scheme: dark) {
   .register-box {
     background: rgba(32, 32, 32, 0.8);
@@ -377,7 +369,7 @@ a:hover {
   }
 }
 
-/* 小屏幕适配 */
+/* Small Screen Adaptation */
 @media (max-width: 768px) {
   .register-page { flex-direction: column; }
   .hero-container { flex: none; height: 40vh; }
@@ -386,7 +378,7 @@ a:hover {
 </style>
 
 <style>
-/* Hover circle for register-box */
+/* Hover circle effect for register-box */
 .register-page .hover-circle {
   position: absolute;
   width: 0;
@@ -421,7 +413,7 @@ a:hover {
     width: 1200px;
     height: 1200px;
   }
-}
+}  
 
 @keyframes login-circle-out {
   0% {
@@ -433,5 +425,4 @@ a:hover {
     height: 0;
   }
 }
-
 </style>

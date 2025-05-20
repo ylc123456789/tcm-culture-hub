@@ -1,18 +1,17 @@
 <template>
   <div class="login-page">
-    <!-- 左侧 Hero 区 -->
+    <!-- Left-side Hero section -->
     <section class="hero-container">
       <picture>
         <source media="(prefers-color-scheme: light)" srcset="/hero-static-light.jpg" />
-        <img src="/hero-static.png" alt="静态封面" class="hero-image" />
+        <img src="/hero-static.png" alt="Static cover" class="hero-image" />
       </picture>
       <div class="hero-overlay">
         <h1 class="hero-title">{{ $t('homePage.welcome') }}</h1>
         <p class="hero-subtitle">{{ $t('homePage.tagLine') }}</p>
       </div>
     </section>
-
-    <!-- 右侧登录表单 -->
+    <!-- Right-side login form -->
     <div class="login-container">
       <div class="login-box">
         <h1>{{ $t('auth.login') }}</h1>
@@ -61,7 +60,7 @@ const handleLogin = async () => {
   }
 };
 
-// 动画圆圈逻辑
+// Animation circle logic
 onMounted(() => {
   const loginBox = document.querySelector('.login-box');
   let span;
@@ -71,10 +70,10 @@ onMounted(() => {
 
   if (!loginBox) return;
 
-  // 使用 mouseover 和 mouseout，并判断 relatedTarget
+  // Use mouseover and mouseout, and check relatedTarget
   loginBox.addEventListener('mouseover', (e) => {
     const related = e.relatedTarget;
-    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    // Only trigger when relatedTarget is not inside loginBox
     if (!related || !loginBox.contains(related)) {
       console.log('true mouseenter triggered');
       isOut = false;
@@ -105,7 +104,7 @@ onMounted(() => {
 
   loginBox.addEventListener('mouseout', (e) => {
     const related = e.relatedTarget;
-    // 只有当 relatedTarget 不在 loginBox 内部时才触发
+    // Only trigger when relatedTarget is not inside loginBox
     if (!related || !loginBox.contains(related)) {
       console.log('true mouseleave triggered');
       if (isOut) {
@@ -152,7 +151,7 @@ onMounted(() => {
   overflow: hidden;
 }
 
-/* Hero 区 */
+/* Hero Section */
 .hero-container {
   position: relative;
   flex: 1.2;
@@ -191,7 +190,7 @@ onMounted(() => {
   color: #f0f0f0;
 }
 
-/* 登录表单区 */
+/* Login Form Section */
 .login-container {
   flex: 0.8;
   display: flex;
@@ -199,7 +198,8 @@ onMounted(() => {
   justify-content: center;
   background: var(--color-background);
 }
-/* 登录表单盒子，确保动画内容不会被裁剪 */
+
+/* Login form box, ensures the animated content won't be clipped */
 .login-box {
   position: relative;
   display: flex;
@@ -235,7 +235,7 @@ onMounted(() => {
   z-index: 11;
 }
 
-/* 表单元素 */
+/* Form Elements */
 input {
   width: 100%;
   padding: 12px;
@@ -286,7 +286,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* 动画关键帧 */
+/* Animation Keyframes */
 @keyframes blurBg {
   from { filter: blur(0); }
   to { filter: blur(8px); }
@@ -296,7 +296,7 @@ a:hover {
   to { opacity: 1; }
 }
 
-/* 深色模式 */
+/* Dark Mode */
 @media (prefers-color-scheme: dark) {
   .login-box {
     background: rgba(32, 32, 32, 0.8);
@@ -340,14 +340,13 @@ a:hover {
   }
 }
 
-/* 小屏幕适配 */
+/* Small Screen Adaptation */
 @media (max-width: 768px) {
   .login-page { flex-direction: column; }
   .hero-container { flex: none; height: 40vh; }
   .login-container { flex: none; height: 60vh; }
 }
 </style>
-
 <style>
 .login-page .hover-circle {
   position: absolute;
@@ -364,16 +363,14 @@ a:hover {
   will-change: width, height;
   animation-play-state: running;
 }
-
 :root {
-  --hover-circle-color: #ffcf80; /* 白天时使用浅色 */
+  --hover-circle-color: #ffcf80; /* Use light color during the day */
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --hover-circle-color: #213243; /* 夜间使用亮色 */
+    --hover-circle-color: #213243; /* Use bright color at night */
   }
 }
-
 @keyframes login-circle-in {
   0% {
     width: 0;

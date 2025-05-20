@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <!-- ====== 静态封面区域 ====== -->
+    <!-- ====== Static cover area ====== -->
     <section class="hero-container reveal">
       <picture>
         <source media="(prefers-color-scheme: light)" srcset="/hero-static-light.jpg" />
@@ -98,7 +98,7 @@
         </a>
       </article>
     </section>
-    <!-- 轮播图片区域-->
+    <!-- Carousel image area-->
     <div class="image-section reveal">
       <div class="text-block">
         <h2>{{ $t('homePage.aboutTcmTitle')}}</h2>
@@ -207,34 +207,34 @@ import { getPrescriptions } from "@/api/tcm/prewiki.js";
 import { getUsefulHerbs } from "@/api/tcm/herbwiki.js";
 import { useRoute, useRouter } from "vue-router";
 
-// 假设已有用于获取banner图片的接口方法
+// Assume there is an API method for fetching banner images
 import { getHomepageImages } from '@/api/admin/homeManagement.js';
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-// 保存药材和药方数据
+// Store data for herbs and prescriptions
 const herbs = ref([]);
 const prescriptions = ref([]);
 
-// 轮播图片相关数据
+// Carousel images-related data
 const bannerImages = ref([]);
 const currentBannerIndex = ref(0);
 let bannerTimer = null;
 
-// 加载banner图片（根据当前语言获取）
+// Load banner images (based on the current language)
 const fetchBannerImages = async () => {
-  // 调用 getBannerImages 获取一个图片数组（每个对象包含 imageUrl 等字段）
+  // Call `getBannerImages` to fetch an array of images (each object contains fields like `imageUrl`)
   const images = await getHomepageImages(route.params.lang || 'zh');
   bannerImages.value = images;
 };
 
 const navigateTo = (pageName) => {
-  router.push({ name: pageName, params: { lang: locale.value } })
+  router.push({ name: pageName, params: { lang: locale.value } });
 }
 
-// 启动轮播（如果有多张图片，每隔3秒切换）
+// Start carousel (if there are multiple images, switch every 3 seconds)
 const startBannerCarousel = () => {
   if (bannerImages.value.length > 1) {
     bannerTimer = setInterval(() => {
@@ -242,19 +242,22 @@ const startBannerCarousel = () => {
     }, 3000);
   }
 };
+
 const stopBannerCarousel = () => {
   if (bannerTimer) clearInterval(bannerTimer);
 };
 
+// Load top 10 useful herbs
 const loadUsefulHerbs = async () => {
   herbs.value = await getUsefulHerbs(route.params.lang);
   herbs.value = herbs.value.slice(0, 10);
   console.log(herbs.value);
 };
 
+// Load top 18 prescriptions
 const loadPrescriptions = async () => {
   const allPrescriptions = await getPrescriptions(route.params.lang);
-  prescriptions.value = allPrescriptions.slice(0, 18); // 取前18个药方
+  prescriptions.value = allPrescriptions.slice(0, 18); // Take the first 18 prescriptions
 };
 
 const viewPrescriptionDetail = (id) => {
@@ -265,6 +268,7 @@ const viewHerbDetail = (id) => {
   router.push(`/${route.params.lang}/herbs/${id}`);
 };
 
+// Scroll to the "About Us" section
 const scrollToAboutUs = () => {
   const el = document.getElementById('about-us');
   if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -278,7 +282,7 @@ const nextBanner = () => {
   currentBannerIndex.value = (currentBannerIndex.value + 1) % bannerImages.value.length;
 };
 
-// scroll to tiles section
+// Scroll to the tiles section
 const scrollToTiles = () => {
   const tiles = document.querySelector('.tiles');
   if (tiles) {
@@ -289,7 +293,6 @@ const scrollToTiles = () => {
     });
   }
 };
-
 
 watch(() => route.params.lang, async () => {
   await loadPrescriptions();
@@ -311,7 +314,7 @@ onUnmounted(() => {
   stopBannerCarousel();
 });
 
-// 浮现动画 IntersectionObserver 逻辑
+// IntersectionObserver logic for reveal animations
 const revealElements = () => {
   const elements = document.querySelectorAll('.reveal');
   const observer = new IntersectionObserver((entries) => {
@@ -335,30 +338,32 @@ onMounted(() => {
 
 <style scoped>
 @import '@/assets/css/tile.css';
-/* 1. 引入 Google Fonts */
+
+/* 1. Import Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Open+Sans:wght@400&display=swap');
 
 .container {
   display: flex;
   flex-direction: column;
   width: 100%;
-  /* 改为 min-height，允许内容超出时滚动 */
+  /* Change to min-height, allowing content to scroll if it exceeds the viewport */
   min-height: 100vh;
 }
 
-/* 2. 静态封面区域 */
+/* 2. Static cover area */
 .hero-container {
   position: relative;
   width: 100%;
-  height: 100vh;     /* 固定视口高度 */
-  overflow: hidden;   /* 隐藏超出区域，限制 zoom 范围 */
+  height: 100vh; /* Fixed viewport height */
+  overflow: hidden; /* Hide overflow area, limit zoom range */
 }
+
 .hero-image {
   width: 100%;
   height: auto;
   object-fit: cover;
-  margin-top: -15vh;      /* 向上移动 20% 视口高度，可根据需求调整 */
-  /* 简单的放大并淡入动画 */
+  margin-top: -15vh; /* Move up by 20% of the viewport height, adjust as needed */
+  /* Simple zoom and fade-in animation */
   animation: heroZoomFade 10s ease-out forwards;
 }
 
@@ -368,14 +373,15 @@ onMounted(() => {
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 50px; /* 根据需要调整高度 */
+  height: 50px; /* Adjust height as needed */
   background: linear-gradient(
-      rgba(255,255,255,0) 0%,
-      rgba(255,255,255,1) 100%
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,1) 100%
   );
   pointer-events: none;
   z-index: 2;
 }
+
 @keyframes heroZoomFade {
   0% {
     transform: scale(1.2);
@@ -389,7 +395,8 @@ onMounted(() => {
     opacity: 1;
   }
 }
-/* 3. 文字叠层：居中并加阴影 */
+
+/* 3. Text overlay: Centered and with shadow */
 .hero-overlay {
   position: absolute;
   top: 50%;
@@ -398,27 +405,28 @@ onMounted(() => {
   text-align: center;
   color: #fff;
   text-shadow: 0 2px 8px rgba(0,0,0,0.6);
-  padding: 0 1rem; /* 小留白，防止超出 */
+  padding: 0 1rem; /* Small padding to prevent overflow */
 }
 
-/* 4. 标题：更大、更显眼的 Montserrat 粗体 */
+/* 4. Title: Larger and more prominent Montserrat bold font */
 .hero-title {
   font-family: 'Montserrat', sans-serif;
-  font-size: 4rem;       /* 原来 3rem -> 4rem */
+  font-size: 4rem; /* Changed from 3rem -> 4rem */
   font-weight: 700;
   margin-bottom: 0.5rem;
   line-height: 1.1;
   animation: fadeInUp 1s ease-out forwards;
 }
 
-/* 5. 副标题：舒适的 Open Sans 正文字体 */
+/* 5. Subtitle: Comfortable Open Sans body font */
 .hero-subtitle {
   font-family: 'Open Sans', sans-serif;
-  font-size: 2rem;       /* 原来 1.5rem -> 2rem */
+  font-size: 2rem; /* Changed from 1.5rem -> 2rem */
   font-weight: 400;
   line-height: 1.3;
   animation: fadeInUp 1.5s ease-out forwards;
 }
+
 @keyframes fadeInUp {
   0% {
     transform: translateY(20px);
@@ -489,7 +497,7 @@ onMounted(() => {
 .content-container {
   display: flex;
   width: 100%;
-  /* 改为 auto，让内容区根据实际高度展开 */
+  /* Change to auto to allow content area to expand based on actual height */
   height: auto;
 }
 
@@ -508,21 +516,24 @@ onMounted(() => {
   align-items: center;
 }
 
-/* 以下样式保持不变 */
+/* Styles below remain unchanged */
 .prescription-list {
   margin-bottom: 40px;
   display: flex;
   flex-direction: column;
 }
+
 .prescription-list h3 {
   margin-bottom: 20px;
   display: block;
 }
+
 .prescription-items-container {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
 }
+
 .prescription-item {
   padding: 6px 12px;
   box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0;
@@ -533,15 +544,18 @@ onMounted(() => {
   box-sizing: border-box;
   transition: box-shadow 0.3s ease;
 }
+
 .prescription-item:hover {
   box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
 }
+
 .herb-items-container {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 20px;
 }
+
 .herb-card {
   padding: 10px;
   box-shadow: 0 0 0 1px #d3d3d3, 0 0 0 4px #e0e0e0;
@@ -555,49 +569,58 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
 }
+
 .herb-card:hover {
   box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
 }
+
 .herb-image {
   width: 80px;
   height: 80px;
   object-fit: cover;
   margin-bottom: 10px;
 }
+
 ul {
   padding-left: 20px;
 }
+
 li {
   margin: 10px 0;
 }
-tiles{
-  padding:5%
+
+tiles {
+  padding: 5%;
 }
 
 /* About Us Section */
 .about-us {
   width: 100%;
   padding: 60px 20px;
-  background-color: #eceae4; /* 更柔和区分色 */
+  background-color: #eceae4; /* Softer distinguishing color */
   text-align: center;
   margin-top: 40px;
 }
+
 .about-us h2 {
   font-size: 2.5rem;
   margin-bottom: 20px;
 }
+
 .about-us-content p {
   max-width: 800px;
   margin: 0 auto 40px;
   line-height: 1.6;
   color: #555;
 }
+
 .about-us-images {
   display: flex;
   justify-content: center;
   gap: 20px;
   flex-wrap: wrap;
 }
+
 .about-us-images img {
   width: 200px;
   height: 200px;
@@ -620,12 +643,15 @@ tiles{
   border-radius: 4px;
   user-select: none;
 }
+
 .arrow-btn.left {
   left: 10px;
 }
+
 .arrow-btn.right {
   right: 10px;
 }
+
 .arrow-btn:hover {
   background-color: rgba(0,0,0,0.7);
 }
@@ -655,35 +681,42 @@ tiles{
   .herb-card:hover {
     box-shadow: 0 0 0 1px #4CAF50, 0 0 0 2px #4CAF50;
   }
+
   .hero-container::after {
     background: linear-gradient(
       rgba(18, 18, 18, 0) 0%,
       rgba(18, 18, 18, 1) 100%
     );
   }
+
   .about-us {
-    background-color: #1e1e1e; /* 深色背景 */
+    background-color: #1e1e1e; /* Dark background */
   }
+
   .about-us-content p {
     color: #ccc;
   }
+
   .about-us h2 {
     color: #fff;
   }
+
   .about-us-images img {
     box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
+
   .text-block p {
     color: rgba(204, 204, 204, 0.9);
   }
 }
 
-/* reveal 浮现动画样式 */
+/* Reveal animation styles */
 .reveal {
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.8s ease-out, transform 0.8s ease-out;
 }
+
 .revealed {
   opacity: 1;
   transform: translateY(0);
@@ -702,7 +735,7 @@ tiles{
     width: 0;
   }
   100% {
-    width:300px;
+    width: 300px;
   }
 }
 
