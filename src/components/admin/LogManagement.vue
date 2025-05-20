@@ -1,45 +1,50 @@
 <template>
-  <div class="log-management">
-    <h3>{{ t('admin.logManagement') }}</h3>
-    <button class="btn" @click="loadLogs">{{ t('admin.loadLogs') }}</button>
-    <button class="btn" @click="exportLogs" :disabled="!accessLogs.length && !errorLogs.length">
-      {{ t('admin.exportLogs') }}
-    </button>
-    <button class="btn" @click="loadStats">
-      {{ t('admin.loadLogStats') }}
-    </button>
+  <div class="log-management-container">
+    <h3 class="page-title">{{ t('admin.logManagement') }}</h3>
 
-    <!-- 数据可视化图表 -->
-    <LogStatsChart :stats="logStats" />
-
-    <div v-if="accessLogs.length">
-      <h4>{{ t('admin.accessLogs') }}</h4>
-      <ul class="log-list">
-        <li v-for="(line, idx) in accessLogs" :key="'a' + idx">{{ line }}</li>
-      </ul>
+    <div class="controls">
+      <button class="btn" @click="loadLogs">{{ t('admin.loadLogs') }}</button>
+      <button class="btn" @click="exportLogs" :disabled="!accessLogs.length && !errorLogs.length">
+        {{ t('admin.exportLogs') }}
+      </button>
+      <button class="btn" @click="loadStats">
+        {{ t('admin.loadLogStats') }}
+      </button>
     </div>
 
-    <div v-if="errorLogs.length">
-      <h4>{{ t('admin.errorLogs') }}</h4>
-      <ul class="log-list">
-        <li v-for="(line, idx) in errorLogs" :key="'e' + idx">{{ line }}</li>
-      </ul>
+    <div class="stats-card">
+      <LogStatsChart :stats="logStats" />
     </div>
 
-    <p v-if="!accessLogs.length && !errorLogs.length">{{ t('admin.noLogs') }}</p>
+    <div class="logs-grid">
+      <div class="log-card" v-if="accessLogs.length">
+        <h4>{{ t('admin.accessLogs') }}</h4>
+        <ul class="log-list">
+          <li v-for="(line, idx) in accessLogs" :key="'a' + idx">{{ line }}</li>
+        </ul>
+      </div>
 
+      <div class="log-card" v-if="errorLogs.length">
+        <h4>{{ t('admin.errorLogs') }}</h4>
+        <ul class="log-list">
+          <li v-for="(line, idx) in errorLogs" :key="'e' + idx">{{ line }}</li>
+        </ul>
+      </div>
+    </div>
 
+    <p v-if="!accessLogs.length && !errorLogs.length" class="no-logs-text">
+      {{ t('admin.noLogs') }}
+    </p>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { fetchLogs, fetchLogStats } from '@/api/admin/log.js';
 import LogStatsChart from '@/components/generalComponents/LogStatsChart.vue';
 
 const { t } = useI18n();
-
 const accessLogs = ref([]);
 const errorLogs = ref([]);
 const logStats = ref({});
@@ -74,31 +79,139 @@ const exportLogs = () => {
 const loadStats = async () => {
   logStats.value = await fetchLogStats();
 };
+
+onMounted(() => {
+  loadLogs();
+  loadStats();
+});
 </script>
 
 <style scoped>
-.log-management {
+/* Light mode */
+.log-management-container {
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #333;
+  background-color: #f9f9f9;
 }
+
+.page-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
 .btn {
-  margin-right: 10px;
-  padding: 8px 15px;
-  background: #ba5f39;
-  color: white;
+  padding: 10px 20px;
+  background-color: #ba5f39;
+  color: #fff;
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
 }
+
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: not-allowed;
 }
-.log-list {
-  margin-top: 15px;
-  padding-left: 20px;
+
+.btn:hover:not(:disabled) {
+  background-color: #a0492e;
 }
+
+.stats-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.logs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.log-card {
+  background: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.log-card h4 {
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+  color: #555;
+}
+
+.log-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
 .log-list li {
   line-height: 1.6;
   font-family: monospace;
+  font-size: 0.85rem;
+  border-bottom: 1px solid #eee;
+  padding: 4px 0;
+}
+
+.no-logs-text {
+  text-align: center;
+  color: #777;
+  font-style: italic;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .log-management-container {
+    color: #ddd;
+    background-color: #1e1e1e;
+  }
+  .page-title {
+    color: #fff;
+  }
+  .btn {
+    background-color: #5a350d;
+    color: #fff;
+  }
+  .btn:hover:not(:disabled) {
+    background-color: #7a3f12;
+  }
+  .stats-card,
+  .log-card {
+    background: #2a2a2a;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .log-card h4 {
+    color: #ccc;
+  }
+  .log-list li {
+    color: #ccc;
+    border-bottom: 1px solid #333;
+  }
+  .no-logs-text {
+    color: #aaa;
+  }
 }
 </style>
+

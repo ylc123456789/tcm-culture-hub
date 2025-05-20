@@ -207,7 +207,8 @@
     "exportLogs": "导出日志",
     "noLogs": "暂无日志",
     "accessLogs": "访问日志",
-    "errorLogs": "错误日志"
+    "errorLogs": "错误日志",
+    "loadLogStats": "log统计图"
   },
   "map": {
     "noData": "该药材没有产区数据或数据无效"
