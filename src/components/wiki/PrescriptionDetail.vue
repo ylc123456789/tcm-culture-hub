@@ -1,10 +1,9 @@
 <template>
   <div v-if="prescription">
     <div class="prescription-detail">
-      <!-- 标题 -->
+      <!-- Title -->
       <h1 class="detail-title">{{ prescription.name }}</h1>
-
-      <!-- 英文模式下的中文名与拼音 -->
+      <!-- Chinese name and pinyin in English mode -->
       <div v-if="route.params.lang === 'en'" class="cn-name-container">
         <div class="cn-label">
           <strong>{{ $t('prescription.cnName') }}：</strong>
@@ -23,8 +22,7 @@
           </div>
         </div>
       </div>
-
-      <!-- 药方组成 -->
+      <!-- Prescription composition -->
       <section class="detail-section section-constitute">
         <h2 class="section-title">{{ $t('prescription.constitute') }}</h2>
         <p class="section-content">
@@ -46,24 +44,21 @@
           </template>
         </p>
       </section>
-
-      <!-- 功效 -->
+      <!-- Effects -->
       <section class="detail-section section-action">
         <h2 class="section-title">{{ $t('prescription.action') }}</h2>
         <p class="section-content">
           {{ prescription.action || $t('prescription.noData') }}
         </p>
       </section>
-
-      <!-- 主治 -->
+      <!-- Indications -->
       <section class="detail-section section-indication">
         <h2 class="section-title">{{ $t('prescription.indication') }}</h2>
         <p class="section-content">
           {{ prescription.indication || $t('prescription.noData') }}
         </p>
       </section>
-
-      <!-- 返回 -->
+      <!-- Back button -->
       <div class="back-container">
         <router-link :to="`/${route.params.lang}/prescriptions`" class="back-btn">
           {{ $t('prescription.backToList') }}
@@ -128,7 +123,7 @@ export default {
 </script>
 
 <style scoped>
-/* 全局容器 */
+/* Global container */
 .prescription-detail {
   width: 1000px;
   margin: 0 auto;
@@ -146,7 +141,7 @@ export default {
   }
 }
 
-/* 标题 */
+/* Title */
 .detail-title {
   font-size: 2rem;
   margin-bottom: 16px;
@@ -154,7 +149,7 @@ export default {
   border-bottom: 2px solid var(--accent);
 }
 
-/* 拼音行 */
+/* Pinyin row */
 .cn-name-container {
   display: flex;
   align-items: flex-start;
@@ -171,7 +166,7 @@ export default {
 .pinyin-item { color: #3498db; font-weight: bold; }
 .speak-button { background: none; border: none; cursor: pointer; font-size: 1.2em; margin-left: 10px; }
 
-/* 详情区块基础 */
+/* Basic structure for detail sections */
 .detail-section {
   background: var(--card-bg);
   padding: 16px;
@@ -188,7 +183,7 @@ export default {
 }
 .section-content { font-size: 1rem; line-height: 1.6; }
 
-/* 不同区块的彩色条 & 图标 */
+/* Colored border & icons for different sections */
 .section-constitute { border-left-color: #27ae60; }
 .section-action { border-left-color: #e67e22; }
 .section-indication { border-left-color: #c0392b; }
@@ -205,11 +200,11 @@ export default {
   font-size: 1.2em;
 }
 
-/* 链接 */
+/* Links */
 .section-content a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
 .section-content a:hover { color: #9c4a2d; text-decoration: underline; }
 
-/* 返回按钮 */
+/* Back button */
 .back-container { text-align: center; margin-top: 32px; }
 .back-btn {
   display: inline-block;
@@ -224,6 +219,6 @@ export default {
 }
 .back-btn:hover { background: #9c4a2d; }
 
-/* 加载文案 */
+/* Loading text */
 .loading-text { text-align: center; margin-top: 50px; font-size: 1rem; color: var(--text); }
 </style>

@@ -1,42 +1,36 @@
 <template>
   <div class="story-container">
-    <!-- 人物立绘居中显示 -->
+    <!-- Character portrait displayed in the center -->
     <div class="character-portrait" v-if="currentStory.character_image?.length">
       <img :src="getImageUrl(currentStory.character_image[0])" alt="Character" />
     </div>
-    <!-- 返回主页按钮 -->
+    <!-- Button to return to the homepage -->
     <div class="back-button">
       <button @click="goBackHome">{{ $t('story.back_to_home') }}</button>
-
     </div>
 
-
-
-    <!-- 对话框（点击跳过打字或下一段） -->
+    <!-- Dialog box (click to skip typing or move to the next segment) -->
     <div class="story-dialog-box" @click="handleDialogClick">
       <p><strong>{{ currentStory.speaker }}</strong></p>
       <p class="typewriter">{{ displayedDialog }}</p>
     </div>
-
-    <!-- 选项按钮 -->
+    <!-- Option buttons -->
     <div
         class="choices"
-        v-if="!isTyping && currentStory.choices?.length && showChoicesNormally">
-
+        v-if="!isTyping && currentStory.choices?.length && showChoicesNormally"
+    >
       <button
           v-for="(choice, index) in currentStory.choices"
           :key="index"
-          @click="handleChoice(index)">
+          @click="handleChoice(index)"
+      >
         {{ choice }}
       </button>
     </div>
-
-    <!-- 播放音频 -->
+    <!-- Play audio -->
     <audio v-if="currentStory.audio" :src="currentStory.audio" autoplay></audio>
-
-    <!-- 加载提示 -->
-    <div v-if="isLoading">
-    </div>
+    <!-- Loading indicator -->
+    <div v-if="isLoading"></div>
   </div>
 </template>
 
@@ -59,18 +53,18 @@ export default {
     this.loadStory(this.currentStoryId);
   },
   watch: {
-    // 监听语言切换
+    // Watch for language switching
     '$i18n.locale'(newLang) {
       this.loadStory(this.currentStoryId);
     }
   },
   computed: {
-    // 用 i18n 的 locale 来控制语言逻辑
+    // Use i18n's locale to control language logic
     language() {
       return this.$i18n.locale;
     },
     showChoicesNormally() {
-      // 如果有选项，且至少有一个不是“继续”或“Continue”，就显示按钮
+      // If there are options, and at least one is not "继续" or "Continue", show the button
       return this.currentStory.choices?.some(
           text => text.trim().toLowerCase() !== '继续' && text.trim().toLowerCase() !== 'continue'
       );
@@ -97,7 +91,6 @@ export default {
         console.error('加载剧情失败');
       }
     },
-
     async handleChoice(optionIndex) {
       const nextStoryData = await handlePlayerChoice(this.currentStoryId, optionIndex);
       if (nextStoryData) {
@@ -105,23 +98,19 @@ export default {
         this.loadStory(this.currentStoryId);
       }
     },
-
     getImageUrl(imagePath) {
       const baseURL = window.location.origin.includes('localhost')
           ? 'http://localhost:5000'
           : window.location.origin;
       return `${baseURL}${imagePath}`;
     },
-
     setBackgroundImage(imageUrl) {
       document.documentElement.style.setProperty('--background-image', `url('${imageUrl}')`);
     },
-
     animateTypewriter(text) {
       clearInterval(this.typewriterTimer);
       this.displayedDialog = '';
       this.isTyping = true;
-
       let index = 0;
       this.typewriterTimer = setInterval(() => {
         if (index < text.length) {
@@ -132,7 +121,6 @@ export default {
         }
       }, 40);
     },
-
     handleDialogClick() {
       if (this.isTyping) {
         clearInterval(this.typewriterTimer);
@@ -140,16 +128,14 @@ export default {
         this.isTyping = false;
       } else if (
           !this.currentStory.choices?.length ||
-          !this.showChoicesNormally // 全是“继续”或“continue”时
+          !this.showChoicesNormally // When all options are "继续" or "continue"
       ) {
         this.handleChoice(0);
       }
     },
-
     goBackHome() {
       this.$router.push({ name: 'Story', params: { lang: this.language } });
     }
-
   }
 };
 </script>
@@ -159,7 +145,7 @@ export default {
 .typewriter {
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  caret-color: transparent; /* 屏蔽插入点光标显示 */
+  caret-color: transparent; /* Hide the cursor insertion point */
 }
 
 .story-container {
@@ -176,7 +162,7 @@ export default {
   z-index: 1;
 }
 
-/* 背景铺满屏幕 */
+/* Background fills the screen */
 .story-container::before {
   content: '';
   position: fixed;
@@ -192,7 +178,7 @@ export default {
   transition: background-image 0.3s ease;
 }
 
-/* 语言按钮 */
+/* Language buttons */
 .language-selector {
   position: fixed;
   top: 30px;
@@ -242,7 +228,7 @@ export default {
   overflow-wrap: break-word;
 }
 
-/* 选项容器靠近底部 */
+/* Option container positioned near the bottom */
 .choices {
   position: fixed;
   top: 50%;
@@ -255,12 +241,11 @@ export default {
   z-index: 2;
 }
 
-
-/* 选项按钮样式 */
+/* Option button styles */
 .choices button {
   padding: 12px 24px;
   font-size: 16px;
-  background-color: rgba(255, 165, 0, 0.7); /* 半透明橙色 */
+  background-color: rgba(255, 165, 0, 0.7); /* Semi-transparent orange */
   color: white;
   border: none;
   border-radius: 10px;
@@ -273,11 +258,11 @@ export default {
   background-color: rgba(255, 140, 0, 0.9);
 }
 
-/* 修改语言切换按钮样式 */
+/* Modify the language switch button styles */
 .language-selector button {
   padding: 10px 18px;
   font-size: 16px;
-  background-color: rgba(255, 165, 0, 0.7); /* 半透明橙色 */
+  background-color: rgba(255, 165, 0, 0.7); /* Semi-transparent orange */
   color: white;
   border: none;
   border-radius: 8px;
@@ -288,6 +273,7 @@ export default {
 .language-selector button:hover {
   background-color: rgba(255, 140, 0, 0.9);
 }
+
 .character-portrait {
   position: absolute;
   top: 50%;
@@ -298,10 +284,10 @@ export default {
   user-select: none;
   caret-color: transparent;
 }
+
 .character-portrait:focus {
   outline: none;
 }
-
 
 .character-portrait img {
   height: 60vh;
@@ -309,6 +295,7 @@ export default {
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
 }
+
 .back-button {
   position: fixed;
   top: 30px;
@@ -319,7 +306,7 @@ export default {
 .back-button button {
   padding: 10px 18px;
   font-size: 16px;
-  background-color: rgba(255, 165, 0, 0.7); /* 半透明橙色 */
+  background-color: rgba(255, 165, 0, 0.7); /* Semi-transparent orange */
   color: white;
   border: none;
   border-radius: 8px;

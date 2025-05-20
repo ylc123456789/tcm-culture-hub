@@ -1,8 +1,7 @@
 <template>
   <div class="prescription-list">
     <h1>{{ $t('prescriptions.title') }}</h1>
-
-    <!-- 搜索栏 -->
+    <!-- Search bar -->
     <div class="search-bar">
       <input
           type="text"
@@ -23,8 +22,7 @@
         {{ $t('prescriptions.searchButton') }}
       </button>
     </div>
-
-    <!-- 分组标题 + 卡片网格 -->
+    <!-- Group titles + Card grid -->
     <div v-if="Object.keys(groupedPrescriptions).length && prescriptionsToShow.length">
       <div
           v-for="(items, letter) in groupedPrescriptions"
@@ -50,11 +48,9 @@
         </div>
       </div>
     </div>
-
     <p v-else-if="searchPerformed">
       {{ $t('prescriptions.noResults') }}
     </p>
-
     <ChatBot />
   </div>
 </template>
@@ -62,12 +58,9 @@
 <script>
 import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import {
-  getPrescriptions,
-  searchPrescriptionsByName,
-} from '@/api/tcm/prewiki.js';
+import { getPrescriptions, searchPrescriptionsByName } from '@/api/tcm/prewiki.js';
 import ChatBot from '@/components/AI/ChatBot.vue';
-// ① 引入 pinyin
+// ① Import pinyin
 import { pinyin } from 'pinyin-pro';
 
 export default {
@@ -107,28 +100,28 @@ export default {
         searchPerformed.value ? searchResults.value : prescriptions.value
     );
 
-    // ② 按首字母分组：中文模式下取拼音首字母
+    // ② Group by first letter: use the first letter of the pinyin in Chinese mode
     const groupedPrescriptions = computed(() => {
       const map = {};
       prescriptionsToShow.value.forEach((p) => {
         let letter = '';
         if (route.params.lang === 'en') {
-          // 英文：直接用英文名第一位
+          // English: Directly use the first letter of the English name
           letter = p.name.charAt(0).toUpperCase();
         } else {
-          // 中文：取汉字第一个字的拼音，并使用第一个字母
+          // Chinese: Get the pinyin of the first character of the name, and use the first letter
           const pyArr = pinyin(p.name.charAt(0), {
             toneType: 'none',
             type: 'array',
           });
           letter = pyArr[0]
               ? pyArr[0].charAt(0).toUpperCase()
-              : '#'; // 如果取不到拼音，就归到 '#'
+              : '#'; // If pinyin cannot be retrieved, group under '#'
         }
         if (!map[letter]) map[letter] = [];
         map[letter].push(p);
       });
-      // 按字母排序返回
+      // Return sorted by letter
       return Object.keys(map)
           .sort()
           .reduce((obj, l) => {
@@ -161,37 +154,34 @@ export default {
       groupedPrescriptions,
       getHue,
       viewDetail,
-      clearSearch
+      clearSearch,
     };
   },
 };
 </script>
 <style scoped>
-/* 定义默认（明亮模式）变量 */
+/* Define default (light mode) variables */
 .prescription-list {
   padding: 20px;
   background: var(--bg, #faf5ee);
   color: var(--text, #5d5d5a);
-  width: 1000px;      /* 或者设成一个更大的值，比如 1400px */
+  width: 1000px;
+  /* Or set to a larger value, such as 1400px */
   margin: 0 auto;
-
-  /* 卡片背景默认白色 */
+  /* Default card background color is white */
   --card-bg: #ffffff;
 }
-
-/* 明/暗模式切换 */
+/* Light/Dark mode toggle */
 @media (prefers-color-scheme: dark) {
   .prescription-list {
-    /* 暗色模式背景&文字 */
+    /* Dark mode background & text colors */
     --bg: #121212;
     --text: #e0e0e0;
-
-    /* 卡片暗底 */
+    /* Dark mode card background */
     --card-bg: #1f1f1f;
   }
 }
-
-/* 搜索栏 */
+/* Search bar */
 .search-bar {
   display: flex;
   justify-content: center;
@@ -221,8 +211,7 @@ export default {
 .search-btn:hover {
   background-color: #9c4a2d;
 }
-
-/* 分组标题 */
+/* Group title */
 .group {
   margin-bottom: 32px;
 }
@@ -233,15 +222,13 @@ export default {
   padding-left: 8px;
   color: var(--text);
 }
-
-/* 卡片网格 */
+/* Card grid */
 .prescription-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 12px;
 }
-
-/* 单个卡片 */
+/* Individual card */
 .prescription-item {
   display: flex;
   align-items: center;
@@ -258,8 +245,7 @@ export default {
   transform: translateY(-2px);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
 }
-
-/* 字母徽标 */
+/* Letter badge */
 .icon {
   flex-shrink: 0;
   width: 36px;
@@ -272,8 +258,7 @@ export default {
   justify-content: center;
   color: #494949;
 }
-
-/* 名称文字 */
+/* Name text */
 .name {
   flex: 1;
   font-size: 0.95rem;
@@ -281,7 +266,6 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .clear-btn {
   background: transparent;
   border: none;
@@ -293,5 +277,4 @@ export default {
 .clear-btn:hover {
   color: #ba5f39;
 }
-
 </style>

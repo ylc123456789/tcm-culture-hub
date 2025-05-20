@@ -1,14 +1,13 @@
 <template>
   <div class="carousel-container">
-    <!-- 左右切换 -->
+    <!-- Left and right navigation -->
     <div class="click-zone left-zone" @click="prevSlide">
       <div class="arrow-indicator left-arrow">‹</div>
     </div>
-
     <div class="click-zone right-zone" @click="nextSlide">
       <div class="arrow-indicator right-arrow">›</div>
     </div>
-    <!-- 故事卡片容器 -->
+    <!-- Story card container -->
     <div class="carousel-track" :style="{ transform: `translateX(-${currentIndex * 100}%)` }">
       <div
           v-for="(story, idx) in stories"
@@ -24,8 +23,7 @@
         </div>
       </div>
     </div>
-
-    <!-- 圆点指示器 -->
+    <!-- Dot indicators -->
     <div class="dot-indicator">
       <span
           v-for="(story, idx) in stories"
@@ -34,10 +32,9 @@
           @click="goToSlide(idx)"
       ></span>
     </div>
-    <!-- 左右点击区域，隐藏按钮 UI，只保留点击功能 -->
+    <!-- Left and right click zones, hide button UI, retain click functionality -->
     <div class="click-zone left-zone" @click="prevSlide"></div>
     <div class="click-zone right-zone" @click="nextSlide"></div>
-
   </div>
 </template>
 <script>
@@ -178,7 +175,7 @@ export default {
   animation: fadeInUp 0.9s ease-out;
 }
 
-/* 更精细地控制标题与文字动画延迟 */
+/* More precise control over the animation delay for titles and text */
 .story-title {
   font-size: 2.5rem;
   margin-bottom: 1rem;
@@ -206,7 +203,7 @@ export default {
   animation: fadeInUp 0.9s ease-out 0.6s forwards;
 }
 
-/* 点击区域 */
+
 .click-zone {
   position: absolute;
   top: 0;
@@ -223,7 +220,7 @@ export default {
   right: 0;
 }
 
-/* 箭头提示 */
+
 .arrow-indicator {
   position: absolute;
   top: 50%;
@@ -231,7 +228,7 @@ export default {
   font-size: 2.5rem;
   color: rgba(255, 255, 255, 0.6);
   transition: color 0.3s ease;
-  pointer-events: none; /* 不影响点击区域 */
+  pointer-events: none; /* Does not affect the clickable area */
   user-select: none;
 }
 
@@ -247,7 +244,7 @@ export default {
   color: #fff;
 }
 
-/* 圆点指示器 */
+
 .dot-indicator {
   position: absolute;
   bottom: 30px;
