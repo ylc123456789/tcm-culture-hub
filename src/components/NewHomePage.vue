@@ -1,10 +1,11 @@
 <template>
     <div id="wrapper">
+      <!-- Header Section -->
       <header id="header" class="alt" v-animate-on-scroll="'fade-in'">
         <router-link to="/" class="logo"><strong>中药百科</strong> <span>中医学习平台</span></router-link>
         <nav><a href="#menu">Menu</a></nav>
       </header>
-
+      <!-- Menu Navigation -->
       <nav id="menu">
         <ul class="links">
           <li><router-link to="/">主页</router-link></li>
@@ -17,7 +18,7 @@
           <li><router-link to="/login" class="button fit">登录</router-link></li>
         </ul>
       </nav>
-
+      <!-- Banner Section -->
       <section id="banner" class="major">
         <div class="inner">
           <header class="major">
@@ -31,7 +32,7 @@
           </div>
         </div>
       </section>
-
+      <!-- Main Content Area -->
       <div id="main">
         <section id="one" class="tiles">
           <article v-for="item in herbs" :key="item.id">
@@ -68,7 +69,7 @@ const herbs = [
     image: '/images/herbs/huangqi.jpg',
     description: '益气固表，利尿托毒'
   }
-  // 可继续添加更多中药项
+  // Additional herb items can be added here
 ]
 </script>
 

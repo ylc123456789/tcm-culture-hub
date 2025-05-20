@@ -6,14 +6,14 @@
     <p>当前选中的日期: {{ selectedDate }}</p>
 
     <Calendar v-model:selectedDate="selectedDate" />
-    <RankingList /> <!-- 在地图下方添加排名组件 -->
+    <RankingList /> <!-- Add the ranking component below the map -->
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
-import Calendar from "@/components/generalComponents/Calendar.vue"; // 确保路径正确
-import RankingList from './ranking/RankingList.vue'; // 引入排名组件
+import {ref} from "vue";
+import Calendar from "@/components/generalComponents/Calendar.vue"; // Ensure the path is correct
+import RankingList from './ranking/RankingList.vue'; // Import the ranking component
 
-const selectedDate = ref(""); // 选中的日期
+const selectedDate = ref(""); // Selected Date
 </script>

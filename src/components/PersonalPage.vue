@@ -1,8 +1,7 @@
 <template>
   <div class="personal-page">
     <h2>{{ $t('personal.welcome', { username: authStore.user.username }) }}</h2>
-
-    <!-- 头像展示和上传 -->
+    <!-- Avatar display and upload -->
     <div class="avatar-section card">
       <img
           v-if="avatarPreview"
@@ -12,7 +11,7 @@
       />
       <p v-else class="no-avatar">{{ $t('personal.noAvatar') }}</p>
       <div class="upload-section">
-        <!-- 自定义文件选择按钮，只做预览 -->
+        <!-- Custom file selection button, only for preview -->
         <label class="file-btn">
           {{ $t('personal.selectFile') }}
           <input
@@ -31,8 +30,7 @@
         </button>
       </div>
     </div>
-
-    <!-- 身高、体重、年龄编辑区域 -->
+    <!-- Height, weight, age editing area -->
     <div class="info-section card">
       <p>
         <strong>{{ $t('personal.username') }}:</strong>
@@ -72,17 +70,14 @@
           />
         </label>
       </div>
-
       <button class="btn" @click="handleUpdate">
         {{ $t('personal.update') }}
       </button>
     </div>
-
     <button class="btn logout-btn" @click="handleLogout">
       {{ $t('personal.logout') }}
     </button>
-
-    <!-- AI 对话组件 -->
+    <!-- AI chat component -->
     <ChatBot></ChatBot>
   </div>
 </template>
@@ -104,7 +99,6 @@ const route = useRoute();
 
 const selectedFile = ref(null);
 const avatarPreview = ref('');
-
 const height = ref('');
 const weight = ref('');
 const age = ref('');
@@ -122,7 +116,7 @@ onMounted(async () => {
   age.value = authStore.user.age || '';
 });
 
-// 只做预览，不上传
+// Only for preview, not uploading
 const onFileChange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -134,7 +128,7 @@ const onFileChange = (e) => {
   reader.readAsDataURL(file);
 };
 
-// 点击按钮时才上传
+// Upload only when the button is clicked
 const handleAvatarUpload = async () => {
   if (!selectedFile.value) return;
   try {
