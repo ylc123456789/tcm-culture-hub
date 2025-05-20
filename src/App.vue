@@ -164,10 +164,14 @@ router.beforeEach((to, from, next) => {
 })
 
 router.afterEach(() => {
-  nextTick(() => {
-    isLoading.value = false
+  // 把关闭动作推到两帧之后，保证 loader 至少出现 1 帧
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      isLoading.value = false
+    })
   })
 })
+
 </script>
 
 <style scoped>
