@@ -45,22 +45,27 @@
 
       <div v-if="!selectedPrescriptionId" class="prescription-list">
         <div
-          v-for="(group, letter) in groupedPrescriptions"
-          :key="letter"
-          class="group"
-          :ref="'group-' + letter"
+            v-for="(group, letter) in groupedPrescriptions"
+            :key="letter"
+            class="group"
+            :ref="'group-' + letter"
         >
           <div class="group-title">{{ letter }}</div>
           <div class="prescription-grid">
-            <button
-              v-for="prescription in group"
-              :key="prescription.id"
-              :class="{ active: prescription.id === selectedPrescriptionId }"
-              @click="selectPrescriptionAndScroll(prescription.id)"
-              class="prescription-item"
+            <div
+                v-for="prescription in group"
+                :key="prescription.id"
+                :class="['prescription-item', { active: prescription.id === selectedPrescriptionId }]"
+                @click="selectPrescriptionAndScroll(prescription.id)"
             >
-              {{ prescription.name }}
-            </button>
+              <div
+                  class="icon"
+                  :style="{ backgroundColor: `hsl(${(letter.charCodeAt(0) - 65) * 35 % 360}, 60%, 80%)` }"
+              >
+                {{ letter }}
+              </div>
+              <div class="name">{{ prescription.name }}</div>
+            </div>
           </div>
         </div>
       </div>
@@ -498,42 +503,49 @@ export default {
   padding-bottom: 4px;
 }
 .prescription-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* 保证对齐 */
+  gap: 16px;
 }
+
 .prescription-item {
-  padding: 8px 15px;
-  background-color: var(--card-bg);
-  border: 1px solid var(--accent);
-  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--card-bg);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   cursor: pointer;
-  flex: 1 0 120px;
-  text-align: center;
-  font-size: 0.95em;
+  transition: transform 0.15s, box-shadow 0.15s;
   color: var(--text);
-  transition: background-color 0.2s ease, color 0.2s ease;
-  box-shadow: inset 0 0 0 1px #ba5f39;
+  min-height: 56px; /* 保证高度统一 */
+  overflow: hidden;
 }
-.prescription-item.active {
-  background-color: #ba5f39;
-  box-shadow: inset 0 0 0 1px #ba5f39;
+.prescription-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
 }
-.prescription-list button {
-  padding: 8px 15px;
-  margin-right: 10px;
-  background-color: var(--card-bg);
-  border: 1px solid var(--accent);
-  border-radius: 5px;
-  cursor: pointer;
-  color: var(--text);
-  font-size: 0.95em;
-  transition: background-color 0.2s ease, color 0.2s ease;
-  box-shadow: inset 0 0 0 1px #ba5f39;
+
+.icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-weight: bold;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #494949;
 }
-.prescription-list button.active {
-  background-color: var(--accent);
-  color: white;
+
+.name {
+  flex: 1;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .toggle-mode-btn {
   margin-bottom: 15px;
