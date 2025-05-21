@@ -272,7 +272,12 @@ export default {
           prescription.name.includes(searchQuery.value)
       );
       filtered.forEach(prescription => {
-        let firstLetter = pinyin(prescription.name[0], { pattern: 'first', type: 'array' })[0];
+        let firstLetter = pinyin(prescription.name[0], {
+          type: 'array',
+          pattern: 'first',
+          toneType: 'none'  // ✅ 关键设置：去除音调
+        })[0];
+
         if (!firstLetter) {
           firstLetter = prescription.name[0].toUpperCase();
         } else {
@@ -411,11 +416,15 @@ export default {
 
 .prescription-game {
   padding: 20px;
-  background: var(--bg);
+  width: 900px; /* ✅ 保持这个 */
+  max-width: 100%;
+  background-color: rgba(255, 255, 255, 0.85); /* 可读性蒙层 */
+  backdrop-filter: blur(4px);
+  border-radius: 12px;
   color: var(--text);
-  width: 900px;
-  margin: 0 auto;
+
 }
+
 
 /* Enable vertical scrolling for the prescription-herbs section */
 .prescription-herbs {
@@ -637,10 +646,12 @@ export default {
   width: 150px;
   height: 500px;
   overflow-y: auto;
-  background-color: var(--card-bg);
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
   border-radius: 8px;
   padding: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
 }
 .category-item {
   padding: 8px 12px;
@@ -687,7 +698,8 @@ export default {
   }
   .category-sidebar {
     scrollbar-color: #666 transparent;
-    background: var(--card-bg);
+    background-color: rgba(30, 30, 30, 0.85);
+    backdrop-filter: blur(4px);
     border-color: var(--category-accent);
     box-shadow: 0 2px 8px rgba(210, 166, 121, 0.12);
   }
@@ -700,7 +712,11 @@ export default {
     background: #ba5f39;
     color: #fff;
   }
-  .prescription-game,
+  .prescription-game {
+    background-color: rgba(30, 30, 30, 0.85);
+    backdrop-filter: blur(4px);
+    color: var(--text);
+  }
   .prescription-list button,
   .toggle-mode-btn,
   .categories button,
@@ -734,13 +750,21 @@ export default {
 /* Added: Flex layout to wrap the sidebar and main content */
 .category-wrapper {
   display: flex;
+  justify-content: center;   /* ✅ 水平居中内容 */
   align-items: flex-start;
   gap: 20px;
+
+  width: 100vw;
+  min-height: 100vh;
+  padding: 40px;
+  box-sizing: border-box;
+
+  background-image: url('/PrescriptionGame_background.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
-.prescription-game {
-  flex: 1;
-}
 /* Added: Selected information styles */
 .selected-info {
   margin-bottom: 12px;
@@ -769,7 +793,6 @@ export default {
   background-color: var(--accent);
   color: #1e1e1e;
 }
-
 </style>
 
 
