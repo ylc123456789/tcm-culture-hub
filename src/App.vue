@@ -163,14 +163,35 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
-router.afterEach(() => {
-  // 把关闭动作推到两帧之后，保证 loader 至少出现 1 帧
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      isLoading.value = false
-    })
-  })
-})
+
+/**
+ * Waits until all images in the document have finished loading.
+ * Returns a Promise that resolves when all images are complete.
+ */
+function waitForAllImagesToLoad() {
+  const images = Array.from(document.images);
+  // If no images, resolve immediately
+  if (images.length === 0) return Promise.resolve();
+  // Filter images that are not complete
+  const notLoadedImages = images.filter(img => !img.complete);
+  if (notLoadedImages.length === 0) return Promise.resolve();
+  return Promise.all(
+    notLoadedImages.map(
+      img =>
+        new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        })
+    )
+  );
+}
+
+router.afterEach(async () => {
+  // Ensure at least 1 frame for loader, then wait for images, then hide loader
+  await new Promise(resolve => requestAnimationFrame(resolve));
+  await waitForAllImagesToLoad();
+  isLoading.value = false;
+});
 
 </script>
 
