@@ -2,19 +2,18 @@
 import { ref, onMounted, watch } from 'vue';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { fetchHerbArea } from '/src/api/Map/map.js'; // 获取药材产区数据的 API 方法
+import { fetchHerbArea } from '/src/api/Map/map.js'; // API method to fetch herb production area data
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
 const route = useRoute();
 const { t } = useI18n();
-
 const errorMessage = ref('');
-const loading = ref(true); // 控制加载状态
+const loading = ref(true); // Controls loading state
 let map;
 let polygonLayers = [];
 
-// 通过 props 接收父组件传递的 herbId
+// Accepts `herbId` passed from the parent component via props
 const props = defineProps({
   herbId: {
     type: Number,
@@ -22,21 +21,21 @@ const props = defineProps({
   }
 });
 
-// 加载地图数据的方法
+// Method to load map data
 const loadHerbArea = async () => {
   loading.value = true;
   errorMessage.value = '';
 
-  // 如果地图已初始化，则清除已有的多边形图层
+  // If the map is already initialized, clear existing polygon layers
   polygonLayers.forEach(layer => map.removeLayer(layer));
   polygonLayers = [];
 
-  // 请求 API，获取药材产区数据
+  // Request API to fetch herb production area data
   const data = await fetchHerbArea(props.herbId, route.params.lang);
-  console.log("获取的产区数据：", data);
+  console.log("Fetched area data:", data);
 
   if (data && data.areas && data.areas.length > 0) {
-    // 用 featureGroup 收集所有多边形
+    // Use `featureGroup` to collect all polygons
     const group = L.featureGroup();
 
     data.areas.forEach(area => {
@@ -49,7 +48,7 @@ const loadHerbArea = async () => {
       group.addLayer(polygonLayer);
     });
 
-    // 一次性 fitBounds 到所有多边形的总体边界，带 padding 并限制最大放大级别
+    // FitBounds to the overall boundary of all polygons at once, with padding and a max zoom level
     map.fitBounds(group.getBounds(), {
       padding: [40, 40],
       maxZoom: 10
@@ -57,13 +56,13 @@ const loadHerbArea = async () => {
 
     errorMessage.value = '';
   } else {
-    errorMessage.value = t('map.noData'); // 支持国际化
+    errorMessage.value = t('map.noData'); // Support for internationalization
   }
 
   loading.value = false;
 };
 
-// 组件挂载后初始化地图
+// Initialize the map after the component is mounted
 onMounted(() => {
   map = L.map('herb-map').setView([39.8768, 116.4770], 5);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -73,7 +72,7 @@ onMounted(() => {
   loadHerbArea();
 });
 
-// 监听语言切换，重新加载地图数据
+// Watch for language changes and reload map data accordingly
 watch(() => route.params.lang, async () => {
   await loadHerbArea();
 });
@@ -81,7 +80,7 @@ watch(() => route.params.lang, async () => {
 
 <template>
   <div>
-    <!-- 地图容器 -->
+    <!-- Map Container -->
     <div id="herb-map-container">
       <div v-if="loading" class="loading-overlay">
         <div class="loading-spinner"></div>
@@ -89,8 +88,7 @@ watch(() => route.params.lang, async () => {
       </div>
       <div id="herb-map"></div>
     </div>
-
-    <!-- 错误信息展示 -->
+    <!-- Error message display -->
     <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
   </div>
 </template>
@@ -107,7 +105,7 @@ watch(() => route.params.lang, async () => {
   height: 100%;
 }
 
-/* 加载动画样式 */
+/* Loading animation styles */
 .loading-overlay {
   position: absolute;
   top: 0;
@@ -138,7 +136,7 @@ watch(() => route.params.lang, async () => {
   font-weight: bold;
 }
 
-/* 旋转动画 */
+/* Rotation animation */
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }

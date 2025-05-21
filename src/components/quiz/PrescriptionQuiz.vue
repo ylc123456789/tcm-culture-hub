@@ -13,7 +13,6 @@
         </li>
       </ul>
     </div>
-
     <div v-if="feedback" class="feedback-modal">
       <div class="feedback-content">
         <p>{{ feedback }}</p>
@@ -22,21 +21,18 @@
         </button>
       </div>
     </div>
-
     <div class="quiz-main">
       <button class="back-button" @click="goBack">
         {{ $t('quiz.backToMenu') }}
       </button>
-
       <div v-if="quizState === 'inProgress'" class="quiz-container">
         <h2>
           {{ $t('quiz.prescriptionTitle') }}: {{ currentQuestion.prescriptionName }}
         </h2>
         <div class="question-info">
-          {{ $t('quiz.questionId') }}: {{ currentQuestion.id }} &nbsp;
+          {{ $t('quiz.questionId') }}: {{ currentQuestion.id }}
           {{ $t('quiz.difficulty') }}: {{ currentQuestion.difficulty }}
         </div>
-
         <div class="selected-herbs">
           <strong>{{ $t('quiz.selectedHerbs') }}</strong>
           <span v-if="selectedHerbs.length">
@@ -49,7 +45,6 @@
             {{ $t('quiz.noneSelected') }}
           </span>
         </div>
-
         <div class="herb-selection">
           <div class="search-bar">
             <input
@@ -80,13 +75,11 @@
               {{ $t('quiz.submit') }}
             </button>
           </div>
-
-          <!-- 加载动画（全屏或局部） -->
+          <!-- Loading animation (fullscreen or partial) -->
           <div v-if="isLoading" class="loading-overlay">
             <div class="loading-spinner"></div>
             <p>Loading...</p>
           </div>
-
           <div v-if="searchPerformed">
             <div class="group">
               <h2 class="group-title">
@@ -114,7 +107,6 @@
               </div>
             </div>
           </div>
-
           <div v-else-if="groups.length">
             <div class="herb-grid-wrapper">
               <div class="herb-grid">
@@ -139,13 +131,11 @@
               </div>
             </div>
           </div>
-
           <p v-else-if="searchPerformed">
             {{ $t('herbs.noResults') }}
           </p>
         </div>
       </div>
-
       <div v-else-if="quizState === 'finished'" class="result-screen">
         <h2>{{ $t('quiz.resultTitle') }}</h2>
         <ul>
@@ -446,9 +436,8 @@ onMounted(startQuiz);
 
 
 <style scoped>
-
 /* Loading animation */
-/* 按钮内的小旋转动画 */
+/* Small spinning animation inside the button */
 .loading-spinner {
   display: inline-block;
   width: 16px;
@@ -460,7 +449,7 @@ onMounted(startQuiz);
   margin-left: 8px;
 }
 
-/* 全屏加载遮罩 */
+/* Full-screen loading overlay */
 .loading-overlay {
   position: fixed;
   top: 0;
@@ -474,23 +463,21 @@ onMounted(startQuiz);
   justify-content: center;
   z-index: 1000;
 }
-
 .loading-overlay .loading-spinner {
   width: 40px;
   height: 40px;
   border-width: 4px;
   margin-bottom: 16px;
 }
-
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
-
 .search-btn:disabled {
   opacity: 0.7;
   cursor: not-allowed;
 }
-
 .prescription-quiz {
   position: relative;
   height: 100%;
@@ -501,7 +488,7 @@ onMounted(startQuiz);
   transform: translate(-50%, -50%);
 }
 
-/* 固定在左上角的返回按钮 */
+/* Fixed back button at the top-left corner */
 .back-button {
   position: absolute;
   top: 20px;
@@ -514,7 +501,7 @@ onMounted(startQuiz);
   cursor: pointer;
 }
 
-/* 居中主要内容的容器 */
+/* Container to center the main content */
 .quiz-main {
   position: absolute;
   width: 1000px;
@@ -527,22 +514,19 @@ onMounted(startQuiz);
   padding-top: 20px;
 }
 
-/* 其余原有样式 */
+/* Remaining original styles */
 .start-screen,
 .result-screen {
   margin-top: 20px;
 }
-
 .question-info {
   margin-bottom: 10px;
   font-size: 14px;
   color: #555;
 }
-
 .herb-selection {
   margin: 20px;
 }
-
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
@@ -553,7 +537,6 @@ onMounted(startQuiz);
   cursor: pointer;
   font-size: 0.95rem;
 }
-
 .categories,
 .classifications {
   display: flex;
@@ -562,7 +545,6 @@ onMounted(startQuiz);
   margin-bottom: 20px;
   justify-content: center;
 }
-
 .categories button,
 .classifications button {
   padding: 8px 15px;
@@ -571,13 +553,11 @@ onMounted(startQuiz);
   border-radius: 5px;
   cursor: pointer;
 }
-
 .categories button.active,
 .classifications button.active {
   background-color: #4CAF50;
   color: white;
 }
-
 .herb-list {
   display: flex;
   flex-wrap: wrap;
@@ -585,7 +565,6 @@ onMounted(startQuiz);
   margin-bottom: 20px;
   justify-content: center;
 }
-
 .herb-list button {
   padding: 8px 15px;
   background-color: white;
@@ -593,24 +572,20 @@ onMounted(startQuiz);
   border-radius: 5px;
   cursor: pointer;
 }
-
 .herb-list button.selected {
   background-color: #4CAF50;
   color: white;
 }
-
 .feedback {
   margin-top: 10px;
   font-weight: bold;
 }
-
 .time-info {
   margin-top: 15px;
   font-size: 1.2em;
 }
 
 /* New styles for result screen */
-
 .result-screen button {
   margin-top: 20px;
   padding: 10px 24px;
@@ -623,12 +598,10 @@ onMounted(startQuiz);
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
-
 .result-screen button:hover {
   background-color: #9c4a2d;
   transform: translateY(-2px);
 }
-
 .result-screen ul {
   list-style: none;
   padding: 0;
@@ -636,7 +609,6 @@ onMounted(startQuiz);
   width: 80%;
   text-align: left;
 }
-
 .result-screen li {
   display: flex;
   justify-content: space-between;
@@ -644,32 +616,27 @@ onMounted(startQuiz);
   padding: 10px 12px;
   border-bottom: 1px solid #eee;
 }
-
 .result-screen li:last-child {
   border-bottom: none;
 }
-
 .result-screen .badge {
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 0.85em;
   font-weight: bold;
 }
-
 .result-screen .correct {
   background-color: #d4edda;
   color: #155724;
 }
-
 .result-screen .incorrect {
   background-color: #f8d7da;
   color: #721c24;
 }
 
-
 @import "../../assets/css/component.css";
 
-/* 定义默认（明亮模式）变量 */
+/* Define default (light mode) variables */
 .herb-list {
   padding: 20px;
   background: var(--bg, #faf5ee);
@@ -679,7 +646,7 @@ onMounted(startQuiz);
   --card-bg: #ffffff;
 }
 
-/* 明/暗模式切换 */
+/* Light/dark mode toggle */
 @media (prefers-color-scheme: dark) {
   .herb-list {
     --bg: #121212;
@@ -688,7 +655,7 @@ onMounted(startQuiz);
   }
 }
 
-/* 切换分类按钮 */
+/* Toggle category button */
 .toggle-mode-btn {
   padding: 8px 16px;
   background-color: #ffffff;
@@ -700,12 +667,11 @@ onMounted(startQuiz);
   transition: background 0.2s;
   transform: translateY(15px);
 }
-
 .toggle-mode-btn:hover {
   background-color: #e3e3e3;
 }
 
-/* 搜索栏 */
+/* Search bar */
 .search-bar {
   display: flex;
   justify-content: right;
@@ -736,7 +702,7 @@ onMounted(startQuiz);
   background-color: #e3e3e3;
 }
 
-/* 分组标题 */
+/* Group title */
 .group {
   margin-bottom: 32px;
 }
@@ -748,14 +714,14 @@ onMounted(startQuiz);
   color: var(--text);
 }
 
-/* 卡片网格 */
+/* Card grid */
 .herb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 12px;
 }
 
-/* 单个卡片 */
+/* Single card */
 .herb-item {
   display: flex;
   align-items: center;
@@ -778,7 +744,6 @@ onMounted(startQuiz);
   align-items: flex-end; /* Push text to bottom */
   padding: 12px;
 }
-
 .herb-image {
   position: absolute;
   top: 0;
@@ -793,14 +758,16 @@ onMounted(startQuiz);
 .herb-item:hover .herb-image {
   opacity: 1;
 }
-/* 只保留 position/z-index，移除背景相关 */
-.icon, .name {
+
+/* Only retain position/z-index, remove background-related properties */
+.icon,
+.name {
   position: relative;
   z-index: 1;
 }
 
-/* 首字母徽标 */
-/* 首字母徽标不加背景，保持原样 */
+/* Initial letter badge */
+/* No background for initial letter badge, keep original style */
 .icon {
   flex-shrink: 0;
   width: 36px;
@@ -814,8 +781,8 @@ onMounted(startQuiz);
   color: #494949;
 }
 
-/* 药材名称 */
-/* 药材名称，默认无背景 */
+/* Herb name */
+/* Herb name, default without background */
 .name {
   flex: 1;
   font-size: 0.95rem;
@@ -823,7 +790,6 @@ onMounted(startQuiz);
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .herb-item:hover .name {
   background: rgba(0, 0, 0, 0.7);
   border-radius: 4px;
@@ -901,7 +867,6 @@ onMounted(startQuiz);
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
-
 .submit-btn:hover {
   background-color: #9c4a2d;
   transform: translateY(-2px);
@@ -929,7 +894,6 @@ onMounted(startQuiz);
   justify-content: center;
   z-index: 999;
 }
-
 .feedback-content {
   background: var(--card-bg, #ffffff);
   color: var(--text, #333);
@@ -942,7 +906,6 @@ onMounted(startQuiz);
   width: 80%;
   text-align: center;
 }
-
 @media (prefers-color-scheme: dark) {
   .feedback-content {
     background: var(--card-bg, #1e1e1e);
@@ -950,7 +913,6 @@ onMounted(startQuiz);
     border: 1px solid #555;
   }
 }
-
 .next-btn {
   margin-top: 16px;
   padding: 8px 20px;
@@ -962,7 +924,6 @@ onMounted(startQuiz);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
-
 .next-btn:hover {
   background-color: #9c4a2d;
 }
@@ -974,22 +935,18 @@ onMounted(startQuiz);
   gap: 10px;
   width: 100%;
 }
-
 .result-left {
   flex: 1;
   text-align: left;
 }
-
 .result-center {
   flex: 2;
   text-align: center;
 }
-
 .result-right {
   flex: 1;
   text-align: right;
 }
-
 .clear-btn {
   background: transparent;
   border: none;
@@ -1001,5 +958,4 @@ onMounted(startQuiz);
 .clear-btn:hover {
   color: #ba5f39;
 }
-
 </style>

@@ -43,7 +43,7 @@ export default {
 </script>
 
 <style scoped>
-/* 默认（浅色模式） */
+/* Default (Light Mode) */
 .ranking-list {
   width: 100%;
   max-width: 400px;
@@ -51,10 +51,9 @@ export default {
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  background-color: rgba(172, 145, 94, 0.7); /* 默认透明 */
-  color: #333; /* 默认文字颜色 */
+  background-color: rgba(172, 145, 94, 0.7); /* Default transparency */
+  color: #333; /* Default text color */
 }
-
 .avatar {
   width: 32px;
   height: 32px;
@@ -62,19 +61,16 @@ export default {
   object-fit: cover;
   margin-right: 8px;
 }
-
-/* 深色模式 */
+/* Dark Mode */
 @media (prefers-color-scheme: dark) {
   .ranking-list {
-    background-color: rgba(172, 145, 94, 0.7); /* 深色模式透明 */
-    color: #fff; /* 让文字变白，提高对比度 */
+    background-color: rgba(172, 145, 94, 0.7); /* Transparency in dark mode */
+    color: #fff; /* Make text white to improve contrast */
   }
-
   li {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* 让分割线也更适合深色模式 */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* Adjust border color for dark mode */
   }
 }
-
 h2 {
   text-align: center;
   margin-bottom: 10px;

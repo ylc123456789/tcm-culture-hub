@@ -6,15 +6,13 @@
       <img src="/process3.png" />
     </div>
     <div class="herb-game-herbs">
-
-      <!-- 切换分类 / 性味模式按钮 -->
+      <!-- Toggle between Classification Mode / Category Mode -->
       <button @click="toggleDisplayMode" class="toggle-mode-btn">
         {{ isClassificationMode
           ? $t('herbs.ClassificationMode')
           : $t('herbs.CategoryMode') }}
       </button>
-
-      <!-- 性味分类模式下 -->
+      <!-- In Classification Mode -->
       <div v-if="isClassificationMode">
         <div class="classifications">
           <button
@@ -27,7 +25,7 @@
           </button>
         </div>
       </div>
-      <!-- 分类模式下 -->
+      <!-- In Category Mode -->
       <div v-else>
         <div class="categories">
           <button
@@ -40,9 +38,8 @@
           </button>
         </div>
       </div>
-
-      <!-- 药材列表 -->
-      <div class="herb-list" >
+      <!-- Herb List -->
+      <div class="herb-list">
         <button
             v-for="herb in paginatedHerbs"
             :key="herb.id"
@@ -65,33 +62,30 @@
         </div>
       </div>
     </div>
-
     <div class="herb-submit">
-      <!-- 显示已选择药材 -->
+      <!-- Display selected herbs -->
       <div class="selected-herbs">
         <div class="selected-herbs__content">
           <div class="selected-herb-list">
             <div
-              v-for="(herb, index) in selectedHerbs"
-              :key="herb.id"
-              class="herb-handwriting"
-              :style="{ animationDelay: `${index * 0.2}s` }"
-              @click="removeHerb(herb.id)"
+                v-for="(herb, index) in selectedHerbs"
+                :key="herb.id"
+                class="herb-handwriting"
+                :style="{ animationDelay: `${index * 0.2}s` }"
+                @click="removeHerb(herb.id)"
             >
               {{ herb.name }}
             </div>
           </div>
         </div>
       </div>
-
-      <!-- 炉子按钮 -->
+      <!-- Cauldron Button -->
       <div class="cauldron-wrapper">
         <button class="submit-btn" @click="startPharmacyProcess">
           {{ $t('game.submit') }}
         </button>
       </div>
-
-      <!-- 游戏结果弹窗 -->
+      <!-- Game Result Modal -->
       <div v-if="showResultModal" class="result-modal-overlay">
         <div class="result-modal">
           <h2>{{ $t('game.result') }}</h2>
@@ -107,7 +101,6 @@
                 </a>
               </li>
             </ul>
-
             <h3>{{ $t('game.guess') }}</h3>
             <ul>
               <li v-if="!herbGameResult || !herbGameResult.guessResult || herbGameResult.guessResult.length === 0">
@@ -126,18 +119,16 @@
         </div>
       </div>
     </div>
-    <!-- 流程图片浮层 -->
+    <!-- Process Images Overlay -->
     <div v-if="currentProcessStep > 0" class="process-images-overlay">
       <div class="process-images">
-        <img v-if="currentProcessStep === 1" src="/process1.png" alt="步骤1" />
-        <img v-if="currentProcessStep === 2" src="/process2.png" alt="步骤2" />
-        <img v-if="currentProcessStep === 3" src="/process3.png" alt="步骤3" />
+        <img v-if="currentProcessStep === 1" src="/process1.png" alt="Step 1" />
+        <img v-if="currentProcessStep === 2" src="/process2.png" alt="Step 2" />
+        <img v-if="currentProcessStep === 3" src="/process3.png" alt="Step 3" />
       </div>
     </div>
-
     <!-- Help Button and Modal -->
     <button class="help-btn" @click="showHelp = true">{{ $t('game.help') }}</button>
-
     <div v-if="showHelp" class="help-modal-overlay">
       <div class="help-modal">
         <h2>{{ $t('game.helpTitle') }}</h2>
@@ -147,8 +138,7 @@
         <button class="close-btn" @click="showHelp = false">{{ $t('game.close') }}</button>
       </div>
     </div>
-
-    <!-- 返回按钮 -->
+    <!-- Back Button -->
     <button class="back-btn" @click="$router.push({ name: 'GamePage', params: { lang: route.params.lang } })">
       {{ $t('game.back') }}
     </button>
@@ -169,8 +159,7 @@ import { getFuzzyPrescription } from '@/api/tcm/gameApi.js';
 import ChatBot from "@/components/AI/ChatBot.vue";
 
 const imageLoaded = ref({});
-
-// 动态生成药材的样式，避免重叠并按顺序排列
+// Dynamically generate styles for herbs to avoid overlap and arrange them sequentially
 const getHerbStyle = (index) => {
   // Calculate container width as 30% of window (right side ~50%)
   const containerWidth = window.innerWidth * 0.3;
@@ -186,7 +175,7 @@ const getHerbStyle = (index) => {
 
 export default {
   name: 'HerbGame',
-  components: {ChatBot},
+  components: { ChatBot },
   props: {
     lang: {
       type: String,
@@ -194,7 +183,7 @@ export default {
     }
   },
   setup() {
-    const {t} = useI18n();
+    const { t } = useI18n();
     const route = useRoute();
 
     const categories = ref([]);
@@ -214,10 +203,10 @@ export default {
 
     const showResultModal = ref(false);
 
-    // 新增: 控制是否已初始化
+    // Added: Control whether initialization is complete
     const initialized = ref(false);
 
-    // 缓存状态变量
+    // Cache state variables
     let cachedState = null;
 
     // --- Pagination ---
@@ -287,7 +276,7 @@ export default {
       if (exists) {
         selectedHerbs.value = selectedHerbs.value.filter(h => h.id !== id);
       } else {
-        selectedHerbs.value.push({id: herb.id, name: herb.name});
+        selectedHerbs.value.push({ id: herb.id, name: herb.name });
       }
     };
 
@@ -317,7 +306,7 @@ export default {
       showResultModal.value = true;
     };
 
-    // 恢复缓存状态
+    // Restore cached state
     onMounted(async () => {
       if (cachedState) {
         selectedHerbs.value = [...cachedState.selectedHerbs];
@@ -330,7 +319,8 @@ export default {
         initialized.value = true;
       }
     });
-    // 离开页面时缓存状态
+
+    // Cache state when leaving the page
     onBeforeRouteLeave((to, from, next) => {
       cachedState = {
         selectedHerbs: [...selectedHerbs.value],
@@ -340,7 +330,7 @@ export default {
       next();
     });
 
-    // 路由更新时恢复缓存状态
+    // Restore cached state when the route updates
     onBeforeRouteUpdate((to, from, next) => {
       if (cachedState) {
         selectedHerbs.value = [...cachedState.selectedHerbs];
@@ -359,23 +349,23 @@ export default {
       } else {
         await loadClassificationData();
       }
-
-      // ✅ 语言变化后，更新 selectedHerbs 的名称
+      // ✅ Update the names of selectedHerbs after the language changes
       if (selectedHerbs.value.length > 0) {
         const selectedIds = selectedHerbs.value.map(h => h.id);
         selectedHerbs.value = selectedIds
             .map(id => herbs.value.find(h => h.id === id))
-            .filter(Boolean); // 去掉 null 的情况
+            .filter(Boolean); // Remove null values
       }
       if (herbGameResult.value && selectedHerbs.value.length > 0) {
         await submitHerbGame();
       }
     });
 
-    // --- 新增流程步骤 ---
+    // --- New process step ---
     const currentProcessStep = ref(0);
     const showHelp = ref(false);
-    // 新流程: 每次只显示一张图片，3步后弹窗
+
+    // New process: Only show one image at a time, display modal after 3 steps
     const startPharmacyProcess = () => {
       if (selectedHerbs.value.length === 0) {
         alert(t('game.alertSelectHerb'));
@@ -391,7 +381,7 @@ export default {
         submitHerbGame();
       }, 3000);
     };
-    // --- end 新增 ---
+    // --- end new process ---
 
     return {
       categories,
@@ -439,27 +429,23 @@ export default {
   min-height: 100vh;
   width: 100%;
   display: flex;
-  flex-direction: row; /* 改为横向排列 */
+  flex-direction: row; /* Changed to horizontal alignment */
 }
-
 .herb-game-herbs {
   width: 50%;
   padding: 20px;
 }
-
 .herb-submit {
   width: 50%;
   padding: 20px;
 }
-
-/* 分类横向滚动（classifications） */
+/* Horizontal scrolling for classifications */
 .categories {
   display: flex;
   flex-wrap: wrap;
   gap: 15px;
   margin-bottom: 20px;
 }
-
 .classifications {
   display: flex;
   flex-wrap: wrap;
@@ -470,7 +456,6 @@ export default {
   scrollbar-width: thin;
   scrollbar-color: #ba5f39 transparent;
 }
-
 /* For Webkit browsers */
 .classifications::-webkit-scrollbar {
   height: 6px;
@@ -482,11 +467,8 @@ export default {
   background-color: #ba5f39;
   border-radius: 3px;
 }
-
 /* Shared button style for toggle-mode, classifications, categories */
-.toggle-mode-btn,
-.classifications button,
-.categories button {
+.toggle-mode-btn,.classifications button,.categories button {
   width: auto;
   padding: 0 16px;
   box-sizing: border-box;
@@ -503,34 +485,26 @@ export default {
   text-align: center;
   line-height: 30px;
 }
-
 .toggle-mode-btn {
   margin-bottom: 10px;
   background-image: url("/button1.png");
 }
-
 /* Active state for classification/category buttons */
-.classifications button.active,
-.categories button.active {
+.classifications button.active,.categories button.active {
   background-image: url('/button1.png');
   transform: scale(1.05);
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
   color: black;
 }
-
-.classifications button:hover,
-.categories button:hover{
+.classifications button:hover,.categories button:hover {
   transform: scale(1.05);
   filter: brightness(1.1);
 }
-
 .toggle-mode-btn:hover {
   transform: scale(1.05);
   filter: brightness(1.1);
 }
-
-
-/* 药材列表容器 */
+/* Herb list container */
 .herb-list {
   position: relative;
   overflow: visible;
@@ -541,17 +515,16 @@ export default {
   margin-left: auto;
   margin-right: auto;
   width: 80%;
-  /* 允许纵向滚动 -- removed overflow-y: auto */
+  /* Allow vertical scrolling -- removed overflow-y: auto */
   align-items: flex-start;
   align-content: flex-start;
   justify-content: center;
 }
-
-/* 方形药材按钮：固定比例、柜子背景 */
+/* Square-shaped herb buttons: fixed ratio, cabinet background */
 .herb-list button {
-  position: relative; /* 绝对定位子元素需要 */
-  width: 19%;        /* 按钮宽度 */
-  aspect-ratio: 1 / 1; /* 强制正方形 */
+  position: relative; /* Needed for absolutely positioned child elements */
+  width: 19%;        /* Button width */
+  aspect-ratio: 1 / 1; /* Force square shape */
   cursor: pointer;
   text-align: center;
   box-sizing: border-box;
@@ -561,30 +534,27 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: url('/cabinet.png') center center no-repeat; /* 默认柜子背景 */
+  background: url('/cabinet.png') center center no-repeat; /* Default cabinet background */
   background-size: 80% auto;
-  overflow: visible;  /* 允许放大的图片“溢出”到外面 */
+  overflow: visible;  /* Allow enlarged images to "overflow" outside */
   z-index: 1;
 }
-
 .herb-list button:hover {
   filter: brightness(1.05);
   z-index: 10;
 }
-
 .herb-list button span {
-  position: static;      /* 保持流式布局 */
-  margin-top: -2.75em;    /* 改成相对单位，0.5em 意味着“半个字体高度” */
-  color: #b8860b;        /* 深金色 (DarkGoldenRod)，看起来像中药方上的字色 */
-  font-weight: bold;     /* 加粗更有质感 */
-  background: none;      /* 保持无背景 */
+  position: static;      /* Maintain flow layout */
+  margin-top: -2.75em;    /* Changed to relative unit, 0.5em means "half of font height" */
+  color: #b8860b;        /* DarkGoldenRod for text color, resembling herb label */
+  font-weight: bold;     /* Bold for a more refined look */
+  background: none;      /* Keep background transparent */
   padding: 0;
 }
-
-/* 2. hover 时，将 span 绝对定位到图片下方 */
+/* Hover state: position span below image */
 .herb-list button:hover span {
   position: absolute;
-  bottom: 10px;           /* 距离按钮底部 10px，你可以调 */
+  bottom: 10px;           /* 10px from the bottom of the button, adjustable */
   left: 50%;
   transform: translateX(-50%);
   color: #ffffff;
@@ -594,9 +564,7 @@ export default {
   white-space: nowrap;
   z-index: 2;
 }
-
-
-/* 药材图片：默认隐藏，悬停时淡入 */
+/* Herb image: default hidden, fade in on hover */
 .herb-list button .herb-image {
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -609,17 +577,14 @@ export default {
   object-fit: cover;
   z-index: 1;
 }
-
 .herb-list button:hover .herb-image {
   opacity: 1;
 }
-
-/* 兼容旧选择器（仅作用于已加载的图片） */
+/* Compatibility with old selector (applies only to loaded images) */
 .herb-image {
   display: block;
   margin-bottom: 10px;
 }
-
 .selected-herbs {
   width: 57%;
   height: 47%;
@@ -627,7 +592,6 @@ export default {
   overflow: visible;
   margin-left: 10px;
 }
-
 .selected-herbs__content {
   width: 100%;
   height: 100%;
@@ -650,7 +614,6 @@ export default {
   border-radius: 4px;
 }
 
-
 .selected-herbs::after {
   content: '';
   position: absolute;
@@ -662,7 +625,6 @@ export default {
   border-right: 10px solid transparent;
   border-top: 10px solid #ccc;
 }
-
 .selected-herb-list {
   position: relative;
   width: auto;
@@ -671,8 +633,7 @@ export default {
   flex-direction: column;
   gap: 8px;
 }
-
-/* handwriting effect: reveal text using clip-path, width fits content */
+/* Handwriting effect: reveal text using clip-path, width fits content */
 .herb-handwriting {
   font-family: 'Patrick Hand', cursive;
   font-size: 25px;
@@ -688,7 +649,6 @@ export default {
   clip-path: inset(0 100% 0 0);
   animation: revealText 1s steps(20, end) forwards;
 }
-
 .herb-handwriting::after {
   content: '';
   position: absolute;
@@ -700,11 +660,9 @@ export default {
   transform: translateY(-50%);
   transition: width 0.4s ease;
 }
-
 .herb-handwriting:hover::after {
   width: calc(100% + 8px);
 }
-
 
 @keyframes revealText {
   to {

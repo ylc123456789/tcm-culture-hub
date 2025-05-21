@@ -8,8 +8,8 @@
 export default {
   data() {
     return {
-      language: '', // 初始化
-      backgroundPath: '', // 初始化为空
+      language: '', // Initialize
+      backgroundPath: '', // Initialize as empty
     };
   },
   methods: {

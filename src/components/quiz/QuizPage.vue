@@ -1,6 +1,6 @@
 <template>
   <div class="quiz-page">
-    <!-- 菜单状态：左右分栏布局 -->
+    <!-- Menu state: two-column layout -->
     <div v-if="!quizActive" class="quiz-menu" :class="quizMenuClass"
          @mouseleave="setHover('')">
       <div class="quiz-column left" @mouseenter="setHover('left')">
@@ -9,7 +9,7 @@
           <p class="quiz-description">{{ $t('quiz.imageHerbQuizDesc') }}</p>
           <RankingList />
           <button class="image-text-button" @click="startQuiz('imageHerb')">
-            <img src="/button1.png" alt="开始测试" />
+            <img src="/button1.png" alt="Start Quiz" />
             <span>{{ $t('quiz.startQuiz') }}</span>
           </button>
         </div>
@@ -20,20 +20,18 @@
           <p class="quiz-description">{{ $t('quiz.prescriptionQuizDesc') }}</p>
           <PrescriptionRankingList />
           <button class="image-text-button" @click="startQuiz('prescription')">
-            <img src="/button1.png" alt="开始测试" />
+            <img src="/button1.png" alt="Start Quiz" />
             <span>{{ $t('quiz.startQuiz') }}</span>
           </button>
         </div>
       </div>
     </div>
-
-    <!-- 开始 quiz 后显示对应组件，并监听返回事件 -->
+    <!-- After starting the quiz, display the corresponding component and listen for the back event -->
     <div v-else class="quiz-container">
       <component :is="activeQuizComponent"
                  :key="route.params.lang"
                  @back="handleBack" />
     </div>
-
   </div>
 </template>
 
@@ -57,9 +55,9 @@ export default {
   },
   setup() {
     const route = useRoute();
-    // 是否已经开始进入 quiz 的状态
+    // Whether the user has started the quiz state
     const quizActive = ref(false);
-    // 当前加载的 quiz 组件
+    // The currently loaded quiz component
     const activeQuizComponent = ref(null);
 
     const quizMenuClass = ref('');
@@ -67,7 +65,7 @@ export default {
       quizMenuClass.value = side ? `hover-${side}` : '';
     };
 
-    // 根据选择启动对应的 quiz
+    // Start the corresponding quiz based on the selection
     const startQuiz = (quizType) => {
       if (quizType === 'imageHerb') {
         activeQuizComponent.value = ImageHerbQuiz;
@@ -77,27 +75,35 @@ export default {
       quizActive.value = true;
     };
 
-    // 处理从子组件发来的返回事件
+    // Handle the "back" event sent from the child component
     const handleBack = () => {
       quizActive.value = false;
       activeQuizComponent.value = null;
     };
 
-    return { route, quizActive, activeQuizComponent, startQuiz, handleBack, quizMenuClass, setHover };
+    return {
+      route,
+      quizActive,
+      activeQuizComponent,
+      startQuiz,
+      handleBack,
+      quizMenuClass,
+      setHover
+    };
   }
 };
 </script>
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&display=swap');
-/* 设置页面占满整个屏幕 */
+/* Set the page to occupy the entire screen */
 .quiz-page {
   width: 100vw;
   height: 100vh;
   overflow: hidden;
 }
 
-/* 菜单页面左右分栏布局 */
+/* Menu page layout with two columns */
 .quiz-menu {
   display: flex;
   height: 100%;
@@ -109,16 +115,16 @@ export default {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 200%; /* 让它横向足够长 */
-  height: 2px; /* 变成一条横线 */
+  width: 200%; /* Make it horizontally long enough */
+  height: 2px; /* Transform it into a horizontal line */
   background: rgba(0, 0, 0, 0.3);
-  transform: rotate(20deg) translate(-50%, 0); /* 旋转并居中 */
+  transform: rotate(20deg) translate(-50%, 0); /* Rotate and center it */
   transform-origin: center;
   z-index: 2;
   pointer-events: none;
 }
 
-/* 每个分栏均分屏幕，并设置背景图片 */
+/* Each column takes up half the screen and sets a background image */
 .quiz-column {
   flex: 1;
   position: relative;
@@ -127,7 +133,7 @@ export default {
   transition: flex 0.4s ease, filter 0.4s ease, clip-path 0.4s ease;
 }
 
-/* 左侧背景图片（修改下面 URL 为你实际图片的地址） */
+/* Background image for the left column (change the URL below to your actual image address) */
 .quiz-column.left {
   background-image: url('/herbQuiz.png');
   z-index: 1;
@@ -135,7 +141,7 @@ export default {
   -webkit-mask-image: linear-gradient(to right, #ac915e 99%, transparent 100%);
 }
 
-/* 右侧背景图片（修改下面 URL 为你实际图片的地址） */
+/* Background image for the right column (change the URL below to your actual image address) */
 .quiz-column.right {
   background-image: url('/preQuiz.png');
   z-index: 1;
@@ -143,14 +149,14 @@ export default {
   -webkit-mask-image: linear-gradient(to left, #ac915e 99%, transparent 100%);
 }
 
-/* 内容叠加层，提升文本和按钮的可读性 */
+/* Content overlay layer to enhance text and button readability */
 .content-overlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(255, 255, 255, 0.2); /* 半透明的白色背景 */
+  background-color: rgba(255, 255, 255, 0.2); /* Semi-transparent white background */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -158,13 +164,13 @@ export default {
   padding: 20px;
 }
 
-/* 标题样式 */
+/* Title styling */
 .quiz-column h1 {
   margin-bottom: 20px;
   font-family: 'Zhi Mang Xing', cursive;
   font-size: 64px;
-  color: #fff8dc; /* 显眼且与棕黄色背景有较好对比的亮米色 */
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6); /* 增强可读性 */
+  color: #fff8dc; /* Bright beige for contrast with the brownish-yellow background */
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6); /* Enhance readability */
 }
 
 .quiz-description {
@@ -211,7 +217,7 @@ export default {
   transform: scale(1.05);
 }
 
-/* 测验状态下容器样式 */
+/* Container styling during quiz state */
 .quiz-container {
   height: 100%;
   overflow-y: auto;
@@ -221,14 +227,17 @@ export default {
   flex: 2;
   filter: brightness(1);
 }
+
 .quiz-menu.hover-left .right {
   flex: 1;
   filter: brightness(0.5);
 }
+
 .quiz-menu.hover-right .left {
   flex: 1;
   filter: brightness(0.5);
 }
+
 .quiz-menu.hover-right .right {
   flex: 2;
   filter: brightness(1);

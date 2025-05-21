@@ -1,16 +1,14 @@
 <template>
   <div class="image-herb-quiz">
-
-    <!-- 新增一个容器，用于居中主要内容 -->
+    <!-- Add a container to center the main content -->
     <div class="quiz-main">
       <button class="back-button" @click="goBack">{{ $t('quiz.backToMenu') }}</button>
 
-      <!-- 答题进行中 -->
+      <!-- Quiz in progress -->
       <div v-if="quizState === 'inProgress'" class="quiz-container">
         <div class="question" v-if="currentDetail">
 
-
-          <!-- 图片加载区域 -->
+          <!-- Image loading area -->
           <div class="image-wrapper">
             <h2>{{ $t('quiz.herbQuizTitle')}}</h2>
             <img
@@ -20,7 +18,7 @@
                 @load="imageLoading = false"
             />
             <div v-show="imageLoading" class="spinner">
-              <!-- 简单旋转动画，可以用 CSS 动画 -->
+              <!-- Simple rotating animation, can be implemented using CSS animations -->
               <div class="loader"></div>
             </div>
           </div>
@@ -36,8 +34,8 @@
           </div>
           <div class="progress-bar-container">
             <div
-              class="progress-bar"
-              :style="{ width: ((currentIndex + (feedback ? 1 : 0)) / 5 * 100) + '%' }"
+                class="progress-bar"
+                :style="{ width: ((currentIndex + (feedback ? 1 : 0)) / 5 * 100) + '%' }"
             ></div>
           </div>
           <div class="feedback" v-if="feedback">{{ feedback }}</div>
@@ -46,24 +44,25 @@
           {{ $t('quiz.loading') }}
         </div>
       </div>
-      <!-- 答题完成后显示结果 -->
+
+      <!-- Display results after the quiz is completed -->
       <div v-else-if="quizState === 'finished'" class="result-screen">
         <h2>{{ $t('quiz.resultTitle') }}</h2>
         <div class="result-card">
           <ul class="result-list">
             <li v-for="result in results" :key="result.id" class="result-item">
               <img
-                :src="result.imageUrl"
-                alt="herb"
-                class="result-herb-image"
-                v-if="result.imageUrl"
+                  :src="result.imageUrl"
+                  alt="herb"
+                  class="result-herb-image"
+                  v-if="result.imageUrl"
               />
               <div class="result-info">
                 <div>{{ $t('quiz.yourAnswer') }}: {{ result.selected }}</div>
                 <div>{{ $t('quiz.correctAnswer') }}: {{ result.correctAnswer }}</div>
               </div>
               <span
-                :class="['badge', result.correct ? 'correct' : 'incorrect']"
+                  :class="['badge', result.correct ? 'correct' : 'incorrect']"
               >
                 {{ result.correct ? $t('quiz.correct') : $t('quiz.incorrect') }}
               </span>
@@ -71,7 +70,7 @@
           </ul>
         </div>
         <div class="time-info">
-          <!-- 显示总耗时（单位：秒） -->
+          <!-- Display total time taken (unit: seconds) -->
           {{ $t('quiz.totalTime') }}: {{ totalTime }} {{ $t('quiz.seconds') }}
         </div>
         <button @click="resetQuiz">{{ $t('quiz.restart') }}</button>
@@ -92,26 +91,26 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 
-const quizState = ref('inProgress'); // 状态：'inProgress', 'finished'
+const quizState = ref('inProgress'); // Status: 'inProgress', 'finished'
 const herbIds = ref([]);
 const currentIndex = ref(0);
 const currentDetail = ref(null);
 const results = ref([]);
 const feedback = ref('');
-const imageLoading = ref(true); // 图片加载状态
-const answered = ref(false); // 新增，标记当前题目是否已作答
+const imageLoading = ref(true); // Image loading status
+const answered = ref(false); // New addition, marks whether the current question has been answered
 
-// 记录开始时间和总耗时（单位：秒）
+// Record start time and total elapsed time (unit: seconds)
 const quizStartTime = ref(0);
 const totalTime = ref(0);
 
-// 定义返回事件，父组件将会监听 'back' 事件
+// Define a back event, the parent component will listen for the 'back' event
 const emit = defineEmits(['back']);
-
 const goBack = () => {
   emit('back');
 };
 
+// Start the quiz
 const startQuiz = async () => {
   quizStartTime.value = Date.now();
   herbIds.value = await getHerbIds(route.params.lang);
@@ -125,6 +124,7 @@ const startQuiz = async () => {
   loadNextQuestion();
 };
 
+// Load the next question
 const loadNextQuestion = async () => {
   if (currentIndex.value >= herbIds.value.length) {
     totalTime.value = Math.floor((Date.now() - quizStartTime.value) / 1000);
@@ -149,6 +149,7 @@ const loadNextQuestion = async () => {
   }
 };
 
+// Handle answer selection
 const handleAnswer = (selectedOption) => {
   if (answered.value) return;
   answered.value = true;
@@ -169,6 +170,7 @@ const handleAnswer = (selectedOption) => {
   }, 2000);
 };
 
+// Reset the quiz
 const resetQuiz = () => {
   herbIds.value = [];
   currentIndex.value = 0;
@@ -179,6 +181,7 @@ const resetQuiz = () => {
   startQuiz();
 };
 
+// Watch for changes in the locale and update the current question's details
 watch(
     () => locale.value,
     async (newLang) => {
@@ -189,6 +192,7 @@ watch(
     }
 );
 
+// Start the quiz when the component is mounted
 onMounted(() => {
   startQuiz();
 });
@@ -199,11 +203,10 @@ onMounted(() => {
   position: relative;
   min-height: 100vh;
   padding: 20px;
-  /* 文本居中 */
+  /* Center text */
   text-align: center;
 }
-
-/* 返回按钮保持在左上角 */
+/* Keep the back button in the top-left corner */
 .back-button {
   position: absolute;
   top: 20px;
@@ -215,8 +218,7 @@ onMounted(() => {
   color: white;
   cursor: pointer;
 }
-
-/* 新增 .quiz-main 居中主要内容 */
+/* Center the main content */
 .quiz-main {
   position: absolute;
   top: 50%;
@@ -227,14 +229,12 @@ onMounted(() => {
   background: var(--bg, #faf5ee);
   color: var(--text, #5d5d5a);
 }
-
-/* 保持原有内容样式 */
+/* Retain the original content styles */
 .start-screen,
 .result-screen {
   margin-top: 7%;
 }
-
-/* 题目图片样式增强 */
+/* Enhance the styling for the question image */
 .image-wrapper img {
   width: 70%;
   height: auto;
@@ -242,15 +242,13 @@ onMounted(() => {
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
-
-/* 图片加载区域 */
+/* Image loading area */
 .image-wrapper {
   margin-top: 10%;
   position: relative;
   min-height: 200px;
 }
-
-/* Spinner 样式及动画 */
+/* Spinner styles and animation */
 .spinner {
   position: absolute;
   top: 0;
@@ -261,7 +259,6 @@ onMounted(() => {
   justify-content: center;
   align-items: center;
 }
-
 .loader {
   border: 6px solid #f3f3f3;
   border-top: 6px solid #3498db;
@@ -270,12 +267,14 @@ onMounted(() => {
   height: 40px;
   animation: spin 1s linear infinite;
 }
-
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
-
 .options {
   width: 65%;
   margin: 0 auto;
@@ -284,7 +283,6 @@ onMounted(() => {
   gap: 10px;
   padding: 20px;
 }
-
 .options button {
   flex: 1;
   max-width: 25%;
@@ -296,27 +294,22 @@ onMounted(() => {
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-
 .options button:hover {
   transform: translateY(-4px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
-
 .options button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
 .feedback {
   margin-top: 10px;
   font-weight: bold;
 }
-
 .time-info {
   margin-top: 20px;
   font-size: 1.2em;
 }
-
 .progress-bar-container {
   width: 60%;
   margin: 10px auto 0;
@@ -324,13 +317,11 @@ onMounted(() => {
   background-color: #ddd;
   overflow: hidden;
 }
-
 .progress-bar {
   height: 100%;
   background-color: #af6f4c;
   transition: width 0.3s ease;
 }
-
 .result-card {
   background-color: #fff;
   border: 1px solid #ccc;
@@ -342,20 +333,17 @@ onMounted(() => {
   text-align: left;
   width: 80%;
 }
-
 @media (prefers-color-scheme: dark) {
   .result-card {
     background-color: #2b2b2b;
     border: 1px solid #444;
   }
 }
-
 .result-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-
 /* Result item display: image, info, badge */
 .result-item {
   display: flex;
@@ -364,7 +352,6 @@ onMounted(() => {
   padding: 10px 12px;
   border-bottom: 1px solid #eee;
 }
-
 .result-herb-image {
   width: 80px;
   height: 80px;
@@ -372,22 +359,18 @@ onMounted(() => {
   border-radius: 8px;
   border: 2px solid #ccc;
 }
-
 .result-info {
   flex: 1;
 }
-
 .result-item:last-child {
   border-bottom: none;
 }
-
 .badge {
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 0.85em;
   font-weight: bold;
 }
-
 
 .result-screen button {
   margin-top: 20px;
@@ -401,18 +384,15 @@ onMounted(() => {
   cursor: pointer;
   transition: background-color 0.3s ease, transform 0.2s ease;
 }
-
 .result-screen button:hover {
   background-color: #9c4a2d;
   transform: translateY(-2px);
 }
 
-
 .correct {
   background-color: #d4edda;
   color: #155724;
 }
-
 .incorrect {
   background-color: #f8d7da;
   color: #721c24;

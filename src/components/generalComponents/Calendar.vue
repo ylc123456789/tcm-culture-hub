@@ -21,16 +21,14 @@
 <script setup>
 import { ref, computed } from "vue";
 
-// 父组件可传 `selectedDate`
+// Parent component can pass `selectedDate`
 const props = defineProps({
-  selectedDate: String, // 选中的日期
+  selectedDate: String, // Selected date
 });
-
 const emit = defineEmits(["update:selectedDate"]);
 
 const currentYear = ref(new Date().getFullYear());
 const currentMonth = ref(new Date().getMonth());
-
 const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
 
 const calendarDays = computed(() => {
@@ -39,41 +37,41 @@ const calendarDays = computed(() => {
   const days = [];
 
   for (let i = 0; i < firstDay; i++) {
-    days.push({ day: "", date: null });
+    days.push({ day: "", date: null }); // Fill in empty days for alignment
   }
   for (let i = 1; i <= totalDays; i++) {
-    days.push({ day: i, date: `${currentYear.value}-${currentMonth.value + 1}-${i}` });
+    days.push({ day: i, date: `${currentYear.value}-${currentMonth.value + 1}-${i}` }); // Populate days of the current month
   }
   return days;
 });
 
 const prevMonth = () => {
   if (currentMonth.value === 0) {
-    currentYear.value--;
-    currentMonth.value = 11;
+    currentYear.value--; // Decrement year when moving to previous December
+    currentMonth.value = 11; // Set month to December
   } else {
-    currentMonth.value--;
+    currentMonth.value--; // Move to the previous month
   }
 };
 
 const nextMonth = () => {
   if (currentMonth.value === 11) {
-    currentYear.value++;
-    currentMonth.value = 0;
+    currentYear.value++; // Increment year when moving to next January
+    currentMonth.value = 0; // Set month to January
   } else {
-    currentMonth.value++;
+    currentMonth.value++; // Move to the next month
   }
 };
 
 const selectDate = (date) => {
   if (date) {
-    emit("update:selectedDate", date); // 触发父组件更新
+    emit("update:selectedDate", date); // Trigger parent component update
   }
 };
 
 const isToday = (date) => {
   const today = new Date();
-  return date === `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+  return date === `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`; // Check if the date is today
 };
 </script>
 

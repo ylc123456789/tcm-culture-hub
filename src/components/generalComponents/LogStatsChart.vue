@@ -6,7 +6,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import 'chart.js/auto'      // 自动注册所有组件
+import 'chart.js/auto'      // Automatically register all components
 import { Bar } from 'vue-chartjs'
 
 const props = defineProps({

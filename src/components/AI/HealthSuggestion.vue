@@ -1,10 +1,10 @@
 <template>
   <div>
-    <!-- 未登录状态 -->
+    <!-- Not logged-in state -->
     <div v-if="!user">
       <p>{{ $t('suggestion.loginPrompt') }}</p>
     </div>
-    <!-- 登录状态，显示从后端获取的养生建议 -->
+    <!-- Logged-in state, displaying health suggestions retrieved from the backend -->
     <div v-else>
       <p>{{ $t('suggestion.healthSuggestionLabel') }}：{{ suggestion }}</p>
     </div>
@@ -21,20 +21,20 @@ import { useI18n } from 'vue-i18n';
 export default {
   name: 'HealthSuggestion',
   setup() {
-    // 从 Pinia 获取用户信息（注意需在组件内调用 useAuthStore）
+    // Get user information from Pinia (note that useAuthStore must be called within the component)
     const authStore = useAuthStore();
     const user = authStore.user;
     const suggestion = ref('');
 
-    // 获取路由及 i18n 信息
+    // Get route and i18n information
     const route = useRoute();
     const { t, locale } = useI18n();
 
-    // 从路由参数中获取 lang 参数，默认 'zh'
+    // Retrieve the lang parameter from the route, default to 'zh'
     const currentLang = ref(route.params.lang || 'zh');
     console.log('Initial language:', currentLang.value);
 
-    // 定义请求养生建议的函数
+    // Define the function to request health suggestions
     const fetchSuggestion = async () => {
       if (!user) return;
       const currentMonth = new Date().getMonth() + 1;
@@ -57,12 +57,12 @@ export default {
       }
     };
 
-    // 页面加载时调用接口
+    // Call the API when the page loads
     onMounted(() => {
       fetchSuggestion();
     });
 
-    // 监听语言变化，重新加载数据
+    // Watch for language changes and reload data
     watch(() => route.params.lang, async () => {
       currentLang.value = route.params.lang;
       console.log(currentLang.value);

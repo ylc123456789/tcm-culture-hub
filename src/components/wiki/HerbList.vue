@@ -2,8 +2,7 @@
   <ChatBot />
   <div class="herb-list">
     <h1>{{ $t('herbs.title') }}</h1>
-
-    <!-- 分类侧栏 -->
+    <!-- Category Sidebar -->
     <div class="category-sidebar">
       <ul>
         <li
@@ -16,15 +15,13 @@
         </li>
       </ul>
     </div>
-
-    <!-- 切换模式按钮 -->
+    <!-- Toggle Display Mode Button -->
     <button @click="toggleDisplayMode" class="toggle-mode-btn">
       {{ isClassificationMode
         ? $t('herbs.ClassificationMode')
         : $t('herbs.CategoryMode') }}
     </button>
-
-    <!-- 搜索栏 -->
+    <!-- Search Bar -->
     <div class="search-bar">
       <input
           type="text"
@@ -43,8 +40,7 @@
         {{ $t('herbs.search') }}
       </button>
     </div>
-
-    <!-- 搜索结果区域 -->
+    <!-- Search Results Section -->
     <div v-if="searchPerformed">
       <div class="group">
         <h2 class="group-title">{{ $t('herbs.searchResults') }}</h2>
@@ -74,8 +70,7 @@
         </div>
       </div>
     </div>
-
-    <!-- 分组懒加载区域 -->
+    <!-- Lazy Loading Section for Groups -->
     <div v-else>
       <div
           v-for="groupName in groupNames"
@@ -86,11 +81,9 @@
         <h2 class="group-title" :id="`group-${groupName}`">
           {{ groupName }}
         </h2>
-
         <div v-if="!herbsByGroup[groupName]" class="loading">
           加载中…
         </div>
-
         <div v-else class="herb-grid">
           <div
               v-for="herb in herbsByGroup[groupName]"
@@ -117,8 +110,7 @@
         </div>
       </div>
     </div>
-
-    <!-- 无结果提示 -->
+    <!-- No Results Hint -->
     <p v-if="groupNames.length === 0 && !searchPerformed">
       {{ $t('herbs.noResults') }}
     </p>
@@ -138,7 +130,7 @@ import {
 import ChatBot from '@/components/AI/ChatBot.vue';
 import router from '@/router.js';
 
-// Intersection Observer 指令
+// Intersection Observer directive
 const intersectDirective = {
   mounted(el, binding) {
     const loadFn = binding.value;
@@ -161,24 +153,25 @@ export default {
 
   setup() {
     const route = useRoute();
-
     const groupNames = ref([]);
     const herbsByGroup = reactive({});
     const loadedImages = reactive({});
     const isClassificationMode = ref(false);
 
-    // 搜索状态
+    // Search state
     const searchQuery = ref('');
     const searchResults = ref([]);
     const searchPerformed = ref(false);
 
-    // 切换分组/分类模式
+    // Toggle between group/classification mode
     const toggleDisplayMode = async () => {
       isClassificationMode.value = !isClassificationMode.value;
       groupNames.value = [];
       Object.keys(herbsByGroup).forEach(k => delete herbsByGroup[k]);
       await loadGroupNames();
     };
+
+    // Load group names
     const loadGroupNames = async () => {
       groupNames.value = isClassificationMode.value
           ? await getHerbClassifications(route.params.lang)
@@ -186,7 +179,7 @@ export default {
       await nextTick();
     };
 
-    // 懒加载单个分组
+    // Lazy load a single group
     const loadGroup = async (groupName) => {
       if (herbsByGroup[groupName]) return;
       const fetcher = isClassificationMode.value
@@ -198,7 +191,7 @@ export default {
       herbsByGroup[groupName] = herbs;
     };
 
-    // 生成固定分组色
+    // Generate fixed group colors
     const getGroupColor = (groupName) => {
       let hash = 0;
       for (let i = 0; i < groupName.length; i++) {
@@ -207,26 +200,26 @@ export default {
       return `hsl(${hash % 360},60%,80%)`;
     };
 
-    // hover 加载图片
+    // Load images on hover
     const loadImage = (id, url) => {
       if (!loadedImages[id]) loadedImages[id] = url;
     };
 
-    // 跳转详情 & 滚动
+    // Navigate to details & scroll
     const viewHerbDetail = id => router.push(`/${route.params.lang}/herbs/${id}`);
     const scrollToGroup = name => {
       const el = document.getElementById(`group-${name}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    // —— 搜索逻辑：先加载所有分组，再分配颜色 ——
+    // —— Search logic: Load all groups first, then assign colors ——
     const searchHerbs = async () => {
       if (!searchQuery.value.trim()) return;
-      // 1) 搜索结果
+      // 1) Search results
       const results = await searchHerbsByName(searchQuery.value, route.params.lang);
-      // 2) 确保所有分组都已加载
+      // 2) Ensure all groups are loaded
       await Promise.all(groupNames.value.map(g => loadGroup(g)));
-      // 3) 找到每条草药所属分组并分配颜色
+      // 3) Find the group each herb belongs to and assign color
       results.forEach(h => {
         const grp = Object.entries(herbsByGroup)
             .find(([_, herbs]) => herbs.some(x => x.id === h.id))?.[0];
@@ -235,6 +228,7 @@ export default {
       searchResults.value = results;
       searchPerformed.value = true;
     };
+
     const clearSearch = () => {
       searchQuery.value = '';
       searchResults.value = [];
@@ -272,7 +266,7 @@ export default {
 <style scoped>
 @import "../../assets/css/component.css";
 
-/* 定义默认（明亮模式）变量 */
+/* Define default (light mode) variables */
 .herb-list {
   padding: 20px;
   background: var(--bg, #faf5ee);
@@ -282,7 +276,7 @@ export default {
   --card-bg: #ffffff;
 }
 
-/* 明/暗模式切换 */
+/* Light/Dark mode switch */
 @media (prefers-color-scheme: dark) {
   .herb-list {
     --bg: #121212;
@@ -291,7 +285,7 @@ export default {
   }
 }
 
-/* 切换分类按钮 */
+/* Toggle category button */
 .toggle-mode-btn {
   margin-bottom: 15px;
   padding: 8px 15px;
@@ -302,11 +296,12 @@ export default {
   cursor: pointer;
   font-size: 0.95rem;
 }
+
 .toggle-mode-btn:hover {
   background-color: #9c4a2d;
 }
 
-/* 搜索栏 */
+/* Search bar */
 .search-bar {
   display: flex;
   justify-content: center;
@@ -314,6 +309,7 @@ export default {
   gap: 8px;
   margin-bottom: 24px;
 }
+
 .search-input {
   width: 280px;
   padding: 8px 12px;
@@ -323,6 +319,7 @@ export default {
   background: var(--card-bg);
   color: var(--text);
 }
+
 .search-btn {
   padding: 8px 16px;
   background-color: var(--accent, #ba5f39);
@@ -333,14 +330,16 @@ export default {
   font-size: 0.95rem;
   transition: background 0.2s;
 }
+
 .search-btn:hover {
   background-color: #9c4a2d;
 }
 
-/* 分组标题 */
+/* Group title */
 .group {
   margin-bottom: 32px;
 }
+
 .group-title {
   font-size: 1.3rem;
   margin: 16px 0 8px;
@@ -349,14 +348,14 @@ export default {
   color: var(--text);
 }
 
-/* 卡片网格 */
+/* Card grid */
 .herb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 12px;
 }
 
-/* 单个卡片 */
+/* Single card */
 .herb-item {
   display: flex;
   align-items: center;
@@ -372,6 +371,7 @@ export default {
   overflow: hidden;
   height: 60px; /* Set initial height */
 }
+
 .herb-item:hover {
   transform: translateY(-4px) scale(1.05);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
@@ -391,17 +391,19 @@ export default {
   transition: opacity 0.3s ease;
   border-radius: 8px;
 }
+
 .herb-item:hover .herb-image {
   opacity: 1;
 }
-/* 只保留 position/z-index，移除背景相关 */
+
+/* Keep only position/z-index, remove background-related styles */
 .icon, .name {
   position: relative;
   z-index: 1;
 }
 
-/* 首字母徽标 */
-/* 首字母徽标不加背景，保持原样 */
+/* Initial letter badge */
+/* Initial letter badge without background, remains unchanged */
 .icon {
   flex-shrink: 0;
   width: 36px;
@@ -415,8 +417,8 @@ export default {
   color: #494949;
 }
 
-/* 药材名称 */
-/* 药材名称，默认无背景 */
+/* Herb name */
+/* Herb name, default without background */
 .name {
   flex: 1;
   font-size: 0.95rem;
@@ -437,6 +439,7 @@ export default {
   color: #ffffff; /* Add this line to make text bright */
 }
 
+/* Category sidebar */
 .category-sidebar {
   position: fixed;
   top: 120px;
@@ -448,12 +451,15 @@ export default {
   border-radius: 8px;
   padding: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
 }
+
 .category-sidebar ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
 .category-item {
   padding: 8px 12px;
   margin-bottom: 8px;
@@ -464,27 +470,33 @@ export default {
   text-align: center;
   transition: background 0.2s;
 }
+
 .category-item:hover {
   background-color: #ba5f39;
   color: white;
 }
 
+/* Custom scrollbar styles for dark mode */
 @media (prefers-color-scheme: dark) {
   .category-sidebar::-webkit-scrollbar {
     width: 8px;
   }
+
   .category-sidebar::-webkit-scrollbar-track {
     background: transparent;
   }
+
   .category-sidebar::-webkit-scrollbar-thumb {
     background-color: #666;
     border-radius: 4px;
   }
+
   .category-sidebar {
     scrollbar-color: #666 transparent;
   }
 }
 
+/* Clear button */
 .clear-btn {
   background: transparent;
   border: none;
@@ -493,6 +505,7 @@ export default {
   color: var(--text);
   padding: 4px;
 }
+
 .clear-btn:hover {
   color: #ba5f39;
 }
