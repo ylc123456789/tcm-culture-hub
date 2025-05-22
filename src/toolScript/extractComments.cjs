@@ -2,11 +2,11 @@ const fs = require("fs");
 const path = require("path");
 const { Document, Packer, Paragraph, TextRun } = require("docx");
 
-// 只处理 src 文件夹
+// Only process the src folder
 const targetDir = path.resolve(__dirname, "../../src");
 const outputPath = path.resolve(__dirname, "output.docx");
 
-// 递归获取 src 下所有 .js 文件
+// Recursively get all .js files under src
 function getAllJSFiles(dir) {
     let results = [];
     const list = fs.readdirSync(dir);
@@ -22,23 +22,21 @@ function getAllJSFiles(dir) {
     return results;
 }
 
-// 提取所有 /** */ 或 /* */ 的注释块
+// Extract all /** */ or /* */ block comments
 function extractAllBlockComments(content) {
     const blockComments = content.match(/\/\*\*?[\s\S]*?\*\//g) || [];
     return blockComments;
 }
 
-// 主函数
 function main() {
     const files = getAllJSFiles(targetDir);
     const paragraphs = [];
-
     files.forEach((filePath) => {
         const content = fs.readFileSync(filePath, "utf8");
         const comments = extractAllBlockComments(content);
 
         comments.forEach((comment) => {
-            // 文件路径（相对于 src/）
+            // File path (relative to src/)
             const relativePath = path.relative(targetDir, filePath);
             paragraphs.push(new Paragraph({
                 children: [new TextRun({
@@ -49,7 +47,7 @@ function main() {
                 spacing: { after: 200 },
             }));
 
-            // 注释内容
+            // Comment content
             paragraphs.push(new Paragraph({
                 children: [new TextRun(comment)],
                 spacing: { after: 400 },
