@@ -5,6 +5,44 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000'
     : '';
 
+/**
+ * Fetch the geographic production areas of a specific herb
+ * Request method: GET
+ * Request URL: '${API_BASE_URL}/api/areas/herb/<herbId>?lang=<lang>'
+ * Request parameters:
+ * - herbId: <int> (Required) The unique ID of the herb
+ * - lang: <string> (Optional) Language preference ('zh' for Chinese, 'en' for English); defaults to 'zh'
+ * Example URL:
+ * - '${API_BASE_URL}/api/areas/herb/1?lang=zh'
+ *
+ * Example of backend response:
+ * {
+ *   "areas": [
+ *     {
+ *       "type": "Polygon",
+ *       "coordinates": [
+ *         [lat1, lon1],
+ *         [lat2, lon2],
+ *         ...
+ *       ]
+ *     },
+ *     {
+ *       "type": "MultiPolygon",
+ *       "coordinates": [
+ *         [
+ *           [lat1, lon1],
+ *           [lat2, lon2],
+ *           ...
+ *         ],
+ *         ...
+ *       ]
+ *     }
+ *   ]
+ * }
+ *
+ * Error responses:
+ * - HTTP status code 500: Server error, e.g., "几何类型不支持" (Unsupported geometry type)
+ */
 export async function fetchHerbArea(herbId, lang = 'zh') {
     try {
         const response = await fetch(`${API_BASE_URL}/api/areas/herb/${herbId}?lang=${lang}`);

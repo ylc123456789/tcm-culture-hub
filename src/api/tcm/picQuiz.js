@@ -1,4 +1,3 @@
-// picQuiz.js
 import axios from 'axios';
 
 // Automatically adapt to development and production environments
@@ -6,6 +5,23 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     ? 'http://127.0.0.1:5000/api'
     : '/api';
 
+/**
+ * Get an array of random herb IDs
+ * Request method: GET
+ * Request URL: '${API_BASE_URL}/tcm/herb-ids'
+ * Request parameters:
+ * {
+ *   "lang": <string>  // Language ('zh' for Chinese, 'en' for English); defaults to 'zh'
+ * }
+ * Example of backend response:
+ * {
+ *   "ids": [<int>, <int>, ...]  // Array of random herb IDs
+ * }
+ * Error responses:
+ * {
+ *   "error": "<string>"  // Error message if the request fails
+ * }
+ */
 /**
  * Get an array of herb IDs
  * @param {String} lang language (default 'zh')
@@ -24,6 +40,30 @@ export const getHerbIds = async (lang = 'zh') => {
 };
 
 /**
+ * Get herb details based on its ID
+ * Request method: GET
+ * Request URL: '${API_BASE_URL}/tcm/herb-detail/<id>'
+ * Request parameters:
+ * {
+ *   "id": <number>
+ *   "lang": <string>  // Language ('zh' for Chinese, 'en' for English); defaults to 'zh'
+ * }
+ * Example of backend response:
+ * {
+ *   "imageUrl": "<string>",  // URL of the herb image
+ *   "name": "<string>",      // Name of the herb
+ *   "options": [             // Multiple-choice options for the quiz
+ *     "<string>",
+ *     "<string>",
+ *     ...
+ *   ]
+ * }
+ * Error responses:
+ * {
+ *   "error": "<string>"  // Error message if the request fails
+ * }
+ */
+/**
  * Get herb details based on individual IDs
  * @param {Number} id Herb ID
  * @param {String} lang language (default 'zh')
@@ -41,6 +81,27 @@ export const getHerbDetail = async (id, lang = 'zh') => {
     }
 };
 
+
+/**
+ * Submit quiz test results
+ * Request method: POST
+ * Request URL: '${API_BASE_URL}/tcm/quiz-result'
+ * Content type: application/json
+ * Request body:
+ * {
+ *   "accuracy": <number>,    // Quiz accuracy percentage
+ *   "username": <string>,    // Username of the current user
+ *   "lang": <string>         // Language ('zh' for Chinese, 'en' for English); defaults to 'zh'
+ * }
+ * Example of backend response:
+ * {
+ *   "message": "Input succeed"  // Success message
+ * }
+ * Error responses:
+ * {
+ *   "error": "<string>"  // Error message if the request fails
+ * }
+ */
 /**
  * Submit Quiz test results
  * Only submit the correct rate of quiz and the username of the current user

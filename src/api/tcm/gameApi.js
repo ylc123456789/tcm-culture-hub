@@ -6,6 +6,31 @@ const API_BASE_URL = window.location.origin.includes('localhost')
 
 /**
  * Fuzzy matching of prescriptions based on the herbs selected by the user
+ * Request method: POST
+ * Request URL: '${API_BASE_URL}/tcm/getFuzzyPrescription'
+ * Content type: application/json
+ * Request body:
+ * {
+ *   "herbs": [<int>, <int>, ...],  // Array of herb IDs selected by the user
+ *   "lang": <string>               // Language ('zh' for Chinese, 'en' for English); defaults to 'zh'
+ * }
+ * Example of backend response:
+ * {
+ *   "precisionResult": [
+ *     { "id": <int>, "name": <string> },  // Exact match prescriptions
+ *     ...
+ *   ],
+ *   "guessResult": [
+ *     { "id": <int>, "name": <string> },  // Fuzzy match prescriptions
+ *     ...
+ *   ]
+ * }
+ * Error responses:
+ * {
+ *   "error": "<string>"  // Error message if the request fails
+ * }
+ /**
+ * Fuzzy matching of prescriptions based on the herbs selected by the user
  * @param {Array} herbs user-selected herb ID array
  * @param {String} lang language (default 'zh')
  */
@@ -19,6 +44,29 @@ export const getFuzzyPrescription = async (herbs, lang = 'zh') => {
     }
 };
 
+/**
+ * Check whether the herbs selected by the user meet the requirements of the specified prescription
+ * Request method: POST
+ * Request URL: '${API_BASE_URL}/tcm/checkHerbSelection'
+ * Content type: application/json
+ * Request body:
+ * {
+ *   "prescriptionId": <string>,    // ID of the prescription to check
+ *   "selectedHerbs": [<int>, ...], // Array of herb IDs selected by the user
+ *   "lang": <string>               // Language ('zh' for Chinese, 'en' for English); defaults to 'zh'
+ * }
+ * Example of backend response:
+ * {
+ *   "result": "success" | "failure",  // Indicates whether the selection is correct
+ *   "message": "<string>",            // Success or failure message
+ *   "lack": [<int>, ...],             // IDs of missing herbs (if any)
+ *   "extra": [<int>, ...]             // IDs of extra herbs (if any)
+ * }
+ * Error responses:
+ * {
+ *   "error": "<string>"  // Error message if the request fails
+ * }
+ */
 /**
  * Check whether the herbs selected by the user meet the requirements of the specified prescription
  * @param {String} prescriptionId prescription id
