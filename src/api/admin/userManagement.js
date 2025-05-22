@@ -1,4 +1,3 @@
-// userManagement.js
 import axios from 'axios';
 
 // Automatically adapt to the API root path for development and production environments
