@@ -229,7 +229,7 @@ const quizState = ref('inProgress');
 const currentIndex = ref(0);
 const totalQuestions = 5;
 const currentDifficulty = ref(1);
-const currentQuestion = ref({ id: '', prescriptionName: '', correctHerbIds: [], difficulty: 1 });
+const currentQuestion = ref({ id: '', prescriptionName: '', correctHerbIds: [], difficulty: 1, correctHerbNames: [] });
 const results = ref([]);
 const feedback = ref('');
 const accuracy = ref(0);
@@ -387,7 +387,7 @@ const loadNextQuestion = async () => {
   feedback.value = '';
   const doneIds = results.value.map(r => r.questionId);
   const q = await getPrescriptionQuestion(route.params.lang, currentDifficulty.value, doneIds);
-  if (q) currentQuestion.value = { id: q.id, prescriptionName: q.prescriptionName, correctHerbIds: q.correctHerbIds, difficulty: q.difficulty };
+  if (q) currentQuestion.value = { id: q.id, prescriptionName: q.prescriptionName, correctHerbIds: q.correctHerbIds, difficulty: q.difficulty, correctHerbNames: q.correctHerbNames };
   else quizState.value = 'finished';
 };
 
@@ -405,11 +405,13 @@ const submitAnswer = () => {
   if (!selectedHerbs.value.length) return alert(t('quiz.selectAtLeastOneHerb'));
   const userSet = new Set(selectedHerbs.value);
   const correctSet = new Set(currentQuestion.value.correctHerbIds);
+  console.log('correctSet', correctSet)
+  console.log('userSet', userSet)
   const correct = userSet.size === correctSet.size && [...correctSet].every(i => userSet.has(i));
   if (correct && currentDifficulty.value < 3) currentDifficulty.value++;
   if (!correct && currentDifficulty.value > 1) currentDifficulty.value--;
   results.value.push({ questionId: currentQuestion.value.id, prescriptionName: currentQuestion.value.prescriptionName, selectedHerbs: [...selectedHerbs.value], correctHerbIds: [...currentQuestion.value.correctHerbIds], correct });
-  feedback.value = correct ? t('quiz.answerCorrect') : t('quiz.answerIncorrect', { correctAnswer: currentQuestion.value.correctHerbIds.join(', ') });
+  feedback.value = correct ? t('quiz.answerCorrect') : t('quiz.answerIncorrect', { correctAnswer: currentQuestion.value.correctHerbNames.join(', ') });
 };
 
 const handleNextQuestion = () => { feedback.value = ''; currentIndex.value++; loadNextQuestion(); };
