@@ -28,6 +28,11 @@
                 :key="option"
                 @click="handleAnswer(option)"
                 :disabled="imageLoading || answered"
+                :class="[
+                  'quiz-option',
+                  answered && option === currentDetail.name ? 'correct-option' : '',
+                  answered && option === selectedOption ? (option === currentDetail.name ? 'correct-option' : 'incorrect-option') : ''
+                ]"
             >
               {{ option }}
             </button>
@@ -35,7 +40,7 @@
           <div class="progress-bar-container">
             <div
                 class="progress-bar"
-                :style="{ width: ((currentIndex + (feedback ? 1 : 0)) / 5 * 100) + '%' }"
+                :style="{ width: ((progressIndex) / 5 * 100) + '%' }"
             ></div>
           </div>
           <div class="feedback" v-if="feedback">{{ feedback }}</div>
@@ -99,6 +104,10 @@ const results = ref([]);
 const feedback = ref('');
 const imageLoading = ref(true); // Image loading status
 const answered = ref(false); // New addition, marks whether the current question has been answered
+const progressIndex = ref(0);
+
+// New ref to track the selected option
+const selectedOption = ref('');
 
 // Record start time and total elapsed time (unit: seconds)
 const quizStartTime = ref(0);
@@ -139,8 +148,10 @@ const loadNextQuestion = async () => {
   }
   imageLoading.value = true;
   answered.value = false;
+  selectedOption.value = '';
   const id = herbIds.value[currentIndex.value];
   currentDetail.value = await getHerbDetail(id, route.params.lang);
+  // progressIndex.value = currentIndex.value;
   feedback.value = '';
   if (!currentDetail.value) {
     results.value.push({ id: id, selected: '', correct: false });
@@ -150,13 +161,15 @@ const loadNextQuestion = async () => {
 };
 
 // Handle answer selection
-const handleAnswer = (selectedOption) => {
+const handleAnswer = (selectedOptionParam) => {
   if (answered.value) return;
+  selectedOption.value = selectedOptionParam;
   answered.value = true;
-  const correct = selectedOption === currentDetail.value.name;
+  progressIndex.value = currentIndex.value + 1;
+  const correct = selectedOptionParam === currentDetail.value.name;
   results.value.push({
     id: herbIds.value[currentIndex.value],
-    selected: selectedOption,
+    selected: selectedOptionParam,
     correctAnswer: currentDetail.value.name,
     imageUrl: currentDetail.value.imageUrl,
     correct: correct
@@ -396,5 +409,24 @@ onMounted(() => {
 .incorrect {
   background-color: #f8d7da;
   color: #721c24;
+}
+
+/* Added styles for feedback colors and bounce animation */
+.quiz-option.correct-option {
+  background-color: #d4edda;
+  color: #155724;
+  animation: bounce 0.4s ease;
+}
+.quiz-option.incorrect-option {
+  background-color: #f8d7da;
+  color: #721c24;
+  animation: bounce 0.4s ease;
+}
+
+@keyframes bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.1); }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); }
 }
 </style>

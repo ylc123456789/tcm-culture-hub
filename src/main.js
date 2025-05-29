@@ -3,13 +3,26 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia'; // Introducing Pinia
 import App from './App.vue';
 import router from './router';  // Ingestion routes
-import i18n from './i18n'
+import { createI18n } from 'vue-i18n'
 import animateOnScroll from '/src/assets/directives/animateOnScroll'
 import '@/assets/css/base.css';
 import '@/assets/css/layout.css';
 import '@/assets/css/component.css';
 import '@/assets/css/animation.css';
+import zhMessages from './locales/zh.json';
+import enMessages from './locales/en.json';
 
+const savedLang = localStorage.getItem('lang') || 'zh'
+
+const i18n = createI18n({
+    legacy: false,
+    locale: savedLang,
+    fallbackLocale: 'zh',
+    messages: {
+        zh: zhMessages,
+        en: enMessages
+    }
+})
 const app = createApp(App);
 const pinia = createPinia();
 

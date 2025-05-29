@@ -36,14 +36,18 @@
         <div class="selected-herbs">
           <strong>{{ $t('quiz.selectedHerbs') }}</strong>
           <span v-if="selectedHerbs.length">
-            {{ selectedHerbs.map(id => {
-            const herb = allHerbs.find(h => h.id === id);
-            return herb ? herb.name : id;
-          }).join(', ') }}
-          </span>
+    <span
+        v-for="id in selectedHerbs"
+        :key="id"
+        class="selected-herb"
+        @click="toggleHerb(id)"
+    >
+      {{ allHerbs.find(h => h.id === id)?.name || id }}
+    </span>
+  </span>
           <span v-else>
-            {{ $t('quiz.noneSelected') }}
-          </span>
+    {{ $t('quiz.noneSelected') }}
+  </span>
         </div>
         <div class="herb-selection">
           <div class="search-bar">
@@ -959,5 +963,48 @@ onMounted(startQuiz);
 }
 .clear-btn:hover {
   color: #ba5f39;
+}
+.selected-herbs strong {
+  font-size: 1.1em;
+}
+
+.selected-herb {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 4px 8px;
+  margin-top: 3px;
+  border-radius: 6px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+  font-size: 1.2em;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.selected-herb:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.05);
+}
+@media (prefers-color-scheme: dark) {
+  .selected-herbs strong {
+    font-size: 1.1em;
+  }
+
+  .selected-herb {
+    display: inline-block;
+    margin-right: 8px;
+    margin-top: 3px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: #f0f0f0;
+    color:#333;
+    cursor: pointer;
+    font-size: 1.2em;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .selected-herb:hover {
+    background-color: #e0e0e0;
+    transform: scale(1.05);
+  }
 }
 </style>

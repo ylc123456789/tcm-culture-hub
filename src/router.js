@@ -94,6 +94,7 @@ router.beforeEach(async (to, from, next) => {
 
     // Toggle the i18n language
     i18n.global.locale = lang
+    localStorage.setItem('lang', lang);
     console.log(`当前语言设置为: ${lang}`)
 
     // If the token exists but the user information is empty, then an attempt is made to load the user information

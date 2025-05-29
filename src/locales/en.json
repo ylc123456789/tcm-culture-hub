@@ -110,6 +110,20 @@
       "  - Search the database for exact matches;",
       "  - And list partial matches (fuzzy results) based on the selected herbs."
     ],
+    "helpContentPre": [
+      "Welcome to the Herbal Prescription Challenge Game.",
+      "In this game, you will try to recreate a classic TCM prescription by selecting herbs.",
+      "- First, choose a prescription from the list.",
+      "- Then, select herbs from the list based on your knowledge or guesses.",
+      "- You can switch herb browsing mode at the top: by category or classification.",
+      "- Selected herbs will be displayed below the prescription name.",
+      "- Click a selected herb again to remove it from your selection.",
+      "- After clicking the 'Submit' button, the system will:",
+      "  - Compare your selection with the actual prescription;",
+      "  - Show extra herbs that should not be included;",
+      "  - Show missing herbs that should be included;",
+      "  - And give a final result indicating success or failure."
+    ],
     "searchPrescription": "Search Prescription",
     "search": "Search",
     "selectedPrescription": "Selected Prescription",

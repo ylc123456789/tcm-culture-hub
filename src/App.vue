@@ -7,7 +7,7 @@
     </div>
   </div>
   <!-- Collapse status icon bar, only show when the sidebar is closed -->
-  <div :class="{ 'force-dark-nav': route.name === 'HerbGame' || route.name === 'GamePage' }">
+  <div :class="{ 'force-dark-nav': route.name === 'HerbGame' || route.name === 'GamePage' || route.name === 'PrescriptionGame' || route.name === 'story1' }">
   <aside
       class="sidebar-collapsed"
       v-if="!isSidebarOpen"
@@ -153,6 +153,7 @@ const handleLogout = () => {
 const switchLanguage = () => {
   const newLang = locale.value === 'zh' ? 'en' : 'zh'
   locale.value = newLang
+  localStorage.setItem('lang', newLang) // 保存语言选择
   router.push({ path: `/${newLang}${route.path.substring(3)}` })
 }
 

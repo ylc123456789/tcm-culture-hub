@@ -126,6 +126,20 @@
         </div>
       </div>
     </div>
+    <!-- Help Button and Modal -->
+    <button class="help-btn" @click="showHelp = true">{{ $t('game.help') }}</button>
+    <div v-if="showHelp" class="help-modal-overlay">
+      <div class="help-modal">
+        <h2>{{ $t('game.helpTitle') }}</h2>
+        <div v-for="(line, idx) in $tm('game.helpContentPre')" :key="idx" class="help-line">
+          {{ line }}
+        </div>
+        <button class="close-btn" @click="showHelp = false">{{ $t('game.close') }}</button>
+      </div>
+    </div>
+    <button class="back-btn1" @click="$router.push({ name: 'GamePage', params: { lang: route.params.lang } })">
+      {{ $t('game.back') }}
+    </button>
   </div>
 </template>
 
@@ -169,6 +183,8 @@ export default {
     const isClassificationMode = ref(false);
     const classifications = ref([]);
     const selectedClassification = ref('');
+
+    const showHelp = ref(false);
 
     const extraNames = computed(() => {
       const msg = prescriptionGameResult.value?.message || '';
@@ -373,6 +389,8 @@ export default {
 
     return {
       t,
+      route,
+      showHelp,
       searchQuery,
       prescriptions,
       groupedPrescriptions,
@@ -418,6 +436,7 @@ export default {
   padding: 20px;
   width: 900px; /* ✅ 保持这个 */
   max-width: 100%;
+  height: 100%;
   background-color: rgba(255, 255, 255, 0.85); /* 可读性蒙层 */
   backdrop-filter: blur(4px);
   border-radius: 12px;
@@ -428,7 +447,7 @@ export default {
 
 /* Enable vertical scrolling for the prescription-herbs section */
 .prescription-herbs {
-  max-height: 600px;
+  max-height: 100%;
   overflow-y: auto;
   padding-right: 8px; /* prevent content hiding under scrollbar */
   scrollbar-color: #999 transparent;
@@ -471,7 +490,7 @@ export default {
 }
 .prescription-list {
   margin-bottom: 20px;
-  max-height: 600px;
+  max-height: 580px;
   overflow-y: auto;
   border: 1px solid var(--accent);
   border-radius: 5px;
@@ -676,6 +695,24 @@ export default {
   margin: 0;
 }
 
+.back-btn {
+  margin-bottom: 12px;
+  width: fit-content;
+  padding: 14px 24px;
+  background-color: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: background-color 0.2s;
+}
+.back-btn:hover {
+  background-color: var(--accent);
+  color: #1e1e1e;
+}
+
 /* night mode */
 @media (prefers-color-scheme: dark) {
   :root {
@@ -745,26 +782,31 @@ export default {
   .detail {
     color: #aaa;
   }
+  .back-btn:hover{
+    color:#aaaaaa;
+  }
 }
+
+
 
 /* Added: Flex layout to wrap the sidebar and main content */
 .category-wrapper {
   display: flex;
-  justify-content: center;   /* ✅ 水平居中内容 */
+  justify-content: center;     /* ✅ 水平居中内容 */
   align-items: flex-start;
   gap: 20px;
 
   width: 100vw;
-  min-height: 100vh;
+  height: 100vh;                /* ✅ 固定高度为视口高度 */
+  overflow: hidden;            /* ✅ 防止内容撑高或溢出 */
   padding: 40px;
   box-sizing: border-box;
 
   background-image: url('/PrescriptionGame_background.png');
-  background-size: cover;
+  background-size: cover;      /* ✅ 背景图覆盖整个容器 */
   background-position: center;
   background-repeat: no-repeat;
 }
-
 /* Added: Selected information styles */
 .selected-info {
   margin-bottom: 12px;
@@ -776,23 +818,79 @@ export default {
   margin: 6px 0;
 }
 
-.back-btn {
-  margin-bottom: 12px;
-  width: fit-content;
-  padding: 14px 24px;
-  background-color: transparent;
-  border: 1px solid var(--accent);
+
+.back-btn1 {
+  position: fixed;
+  bottom: 20px;
+  left: 100px;
+  background-color: #ba5f39;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  z-index: 1001;
+}
+
+.back-btn1:hover {
+  background-color: #a44e2f;
+}
+.help-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background-color: #ba5f39;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  z-index: 1001;
+}
+
+.help-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.help-modal {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  max-width: 500px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  text-align: left;
+}
+
+.help-modal h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+  color: #2a2a2a;
+}
+
+.help-line {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+}
+.close-btn {
+  margin-top: 20px;
+  padding: 8px 20px;
+  background-color: #ba5f39;
+  color: white;
+  border: none;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
-  transition: background-color 0.2s;
-}
-.back-btn:hover {
-  background-color: var(--accent);
-  color: #1e1e1e;
 }
 </style>
-
-
