@@ -903,6 +903,21 @@ export default {
   color: #333;
   line-height: 1.6;
 }
+
+@media (prefers-color-scheme: dark) {
+  .help-modal {
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+
+  .help-modal h2 {
+    color: #e0e0e0;
+  }
+
+  .help-line {
+    color: #cccccc;
+  }
+}
 .close-btn {
   margin-top: 20px;
   padding: 8px 20px;

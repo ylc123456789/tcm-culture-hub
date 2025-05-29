@@ -933,6 +933,21 @@ export default {
   line-height: 1.6;
 }
 
+@media (prefers-color-scheme: dark) {
+  .help-modal {
+    background: #2a2a2a;
+    color: #e0e0e0;
+  }
+
+  .help-modal h2 {
+    color: #e0e0e0;
+  }
+
+  .help-line {
+    color: #cccccc;
+  }
+}
+
 .back-btn {
   position: fixed;
   bottom: 20px;
