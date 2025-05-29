@@ -3,7 +3,7 @@
     <div class="loader-overlay"></div>
     <div class="loader-content">
       <div class="spinner"></div>
-      <p>加载中...</p>
+      <p>loading...</p>
     </div>
   </div>
   <!-- Collapse status icon bar, only show when the sidebar is closed -->
@@ -153,7 +153,7 @@ const handleLogout = () => {
 const switchLanguage = () => {
   const newLang = locale.value === 'zh' ? 'en' : 'zh'
   locale.value = newLang
-  localStorage.setItem('lang', newLang) // 保存语言选择
+  localStorage.setItem('lang', newLang) // save The Language Selection
   router.push({ path: `/${newLang}${route.path.substring(3)}` })
 }
 

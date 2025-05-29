@@ -88,7 +88,7 @@ router.beforeEach(async (to, from, next) => {
 
     // Only 'zh' and 'en' are allowed as languages
     if (!['zh', 'en'].includes(lang)) {
-        console.log(`不允许的语言 ${lang}，重定向到 /zh/home`)
+        console.log(`Languages ${lang} are not allowed, redirecting to /zh/home`)
         return next('/zh/home')
     }
 
@@ -102,19 +102,19 @@ router.beforeEach(async (to, from, next) => {
         try {
             await authStore.fetchUserInfo();
         } catch (error) {
-            console.error('加载用户信息失败', error);
+            console.error('failed To Load User Information', error);
         }
     }
 
     // Check if you need to sign in
     if (to.meta.requiresAuth && !authStore.token) {
-        console.log('需要登录，但没有 token，重定向到登录页面')
+        console.log('Login required, but no token, redirects to the login page')
         return next(`/${lang}/login`)
     }
 
     // Check if administrator privileges are required
     if (to.meta.requiresAdmin && (!authStore.user || authStore.user.role !== 'admin')) {
-        console.log('没有管理员权限，重定向到主页')
+        console.log('Without admin privileges, redirect to the home page')
         return next(`/${lang}/home`)
     }
 
