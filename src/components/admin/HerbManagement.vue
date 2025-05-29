@@ -313,21 +313,26 @@ export default {
 
     // Save edit or add operation
     const saveEdit = async () => {
+      // 新增校验：要求必须填写中英文名称
+      if (!editData.value.name_zh || !editData.value.name_en) {
+        alert(t('herbs.nameRequired') || '请填写药材的中文和英文名称');
+        return;
+      }
       let result = null;
       if (isAdding.value) {
-        // Add operation, action=1, id implicitly passed (not passed or empty)
+        // Add operation
         result = await addHerbDetailAdmin(editData.value, route.params.lang);
       } else {
-        // Edit operation, action=0, id implicitly passed from the edit data
+        // Edit operation
         result = await updateHerbDetailAdmin(editData.value, route.params.lang);
       }
-      if (result && result.code === 0) {
-        alert(result.message || (isAdding.value ? '添加成功' : '更新成功'));
+      if (result.message == 'Success!') {
         if (isAdding.value) {
-          // Refresh the current group list after adding
-          await selectGroup(selectedGroup.value);
+          alert(result.message || 'Success!');
+          window.location.reload();
         } else {
-          herbDetail.value = { ...editData.value };
+          alert(result.message || 'Success!');
+          window.location.reload();
         }
         editMode.value = false;
         isAdding.value = false;
@@ -342,8 +347,7 @@ export default {
         const result = await deleteHerbDetailAdmin({ id: herbDetail.value.id }, route.params.lang);
         if (result && result.code === 0) {
           alert(result.message || 'Deleted successfully');
-          closeDetailModal();
-          await selectGroup(selectedGroup.value);
+          window.location.reload(); // 刷新整个页面
         } else {
           alert(result ? result.message : 'Deletion failed');
         }

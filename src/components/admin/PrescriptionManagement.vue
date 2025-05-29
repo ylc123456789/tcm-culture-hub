@@ -191,16 +191,20 @@ export default {
 
     // Save edit or add operation
     const saveEdit = async () => {
+      // 新增校验：要求必须填写中英文名称
+      if (!editData.value.name_zh || !editData.value.name_en) {
+        alert(t('prescriptions.nameRequired') || '请填写处方的中文和英文名称');
+        return;
+      }
       let result
       if (isAdding.value) {
         result = await addPrescription(editData.value, lang)
       } else {
         result = await updatePrescription(editData.value, lang)
       }
-      if (result && result.code === 0) {
+      if (result.message == 'Success!') {
         alert(result.message || '操作成功')
-        showModal.value = false
-        await fetchList()
+        window.location.reload()
       } else {
         alert(result ? result.message : '操作失败')
       }
@@ -210,10 +214,10 @@ export default {
     const handleDelete = async (id) => {
       if (confirm(t('prescriptions.confirmDelete'))) {
         const result = await deletePrescription(id, lang)
-        if (result && result.code === 0) {
+        console.log('Delete result:', result)
+        if (result.message == "Prescription group and related herb links deleted successfully!") {
           alert(result.message || '删除成功')
-          showModal.value = false
-          await fetchList()
+          window.location.reload()
         } else {
           alert(result ? result.message : '删除失败')
         }
@@ -331,12 +335,14 @@ export default {
   position: relative;
 }
 
+/* Light mode modal styles */
 @media (prefers-color-scheme: light) {
   .modal {
     background-color: rgba(255, 255, 255, 0.5);
   }
   .modal-content {
-    background-color: #d5edae;
+    /* 与HerbManagement一致，使用beige色 */
+    background-color: #faf0e6;
   }
 }
 
