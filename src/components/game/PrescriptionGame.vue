@@ -151,7 +151,9 @@ import {
   getHerbCategories,
   getHerbsByCategory,
   getHerbClassifications,
-  getHerbsByClassification
+  getHerbsByClassification,
+  getHerbDetail,
+  getHerbNamesBatch
 } from '@/api/tcm/herbwiki.js';
 import { getPrescriptions } from '@/api/tcm/prewiki.js';
 import { checkHerbSelection } from '@/api/tcm/gameApi.js';
@@ -341,12 +343,13 @@ export default {
 
     watch(
         () => route.params.lang,
-        async () => {
+        async (newLang) => {
           if (!isClassificationMode.value) {
             await loadGameData();
           } else {
             await loadClassificationData();
           }
+
           if (
               prescriptionGameResult.value &&
               selectedPrescriptionId.value &&
@@ -354,8 +357,24 @@ export default {
           ) {
             await submitPrescriptionGame();
           }
+
+          // 新改写，批量请求药材名字
+          const ids = selectedPrescriptionHerbs.value.map(h => h.id);
+          if (ids.length > 0) {
+            const herbsData = await getHerbNamesBatch(ids, newLang);
+            // 用返回数据替换名字
+            const updatedHerbs = selectedPrescriptionHerbs.value.map(h => {
+              const found = herbsData.find(item => item.id === h.id);
+              return {
+                ...h,
+                name: found?.name || h.name
+              };
+            });
+            selectedPrescriptionHerbs.value = updatedHerbs;
+          }
         }
     );
+
 
     // Scroll to group (used when clicking on category in sidebar)
     const scrollToGroup = (cat) => {
@@ -415,7 +434,9 @@ export default {
       scrollToGroup,
       getPrescriptionName,
       getSelectedHerbNames,
-      deselectPrescription
+      deselectPrescription,
+      getHerbDetail,
+      getHerbNamesBatch
     };
   }
 };
@@ -786,8 +807,6 @@ export default {
     color:#aaaaaa;
   }
 }
-
-
 
 /* Added: Flex layout to wrap the sidebar and main content */
 .category-wrapper {

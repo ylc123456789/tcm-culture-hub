@@ -205,6 +205,40 @@ export const getHerbDetail = async (id, lang = 'zh') => {
     }
 };
 
+/**
+ * Batch Get Herb Names by IDs
+ *
+ * Request method: POST
+ * Request URL: `${API_BASE_URL}/herbs/batchNames`
+ * Request body:
+ *  {
+ *    ids: [1, 2, 3],
+ *    lang: "zh"
+ *  }
+ *
+ * Response example:
+ *  [
+ *    { id: 1, name: "黄芪" },
+ *    { id: 2, name: "当归" },
+ *    { id: 3, name: "白术" }
+ *  ]
+ *
+ * Errors:
+ *  返回 null 并打印错误信息
+ */
+export const getHerbNamesBatch = async (ids, lang = 'zh') => {
+    try {
+        const response = await axios.post(`${API_BASE_URL}/herbs/batchNames`, {
+            ids,
+            lang
+        });
+        return response.data;  // 假设返回直接是数组
+    } catch (error) {
+        console.error(`批量获取药材名称失败: ${error.message}`);
+        return null;
+    }
+};
+
 // Search for herbs (vague matching based on name)
 /**
  * Search for Herbs by Name (Fuzzy Match)
