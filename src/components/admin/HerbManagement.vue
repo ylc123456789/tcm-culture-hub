@@ -345,7 +345,8 @@ export default {
     const deleteHerb = async () => {
       if (confirm(t('herbs.confirmDelete'))) {
         const result = await deleteHerbDetailAdmin({ id: herbDetail.value.id }, route.params.lang);
-        if (result && result.code === 0) {
+        console.log('Delete result:', result);
+        if (result.code === 0) {
           alert(result.message || 'Deleted successfully');
           window.location.reload(); // 刷新整个页面
         } else {

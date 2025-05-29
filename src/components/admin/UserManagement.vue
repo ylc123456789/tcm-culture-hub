@@ -208,7 +208,8 @@ const saveUser = async () => {
   } else {
     result = await createUser(editData.value)
   }
-  if (result && result.code === 0) {
+  console.log('👤 saveUser result:', result)
+  if (result.message == "User updated successfully!") {
     alert(result.message || t('userManagement.success'))
     showModal.value = false
     await fetchUsers()
