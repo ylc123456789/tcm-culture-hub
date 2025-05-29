@@ -161,7 +161,8 @@
     "accuracy": "Accuracy: ",
     "question": "Question",
     "imageHerbQuizDesc": "Select the name of the herb corresponding to the picture",
-    "prescriptionQuizDesc": "Select all the materials included in the prescription"
+    "prescriptionQuizDesc": "Select all the materials included in the prescription",
+    "languageChangeHint": "Switching languages halfway through quiz will start over"
   },
   "story": {
     "title": "Story Mode",

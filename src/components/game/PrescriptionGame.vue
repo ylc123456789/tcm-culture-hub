@@ -293,7 +293,7 @@ export default {
         let firstLetter = pinyin(prescription.name[0], {
           type: 'array',
           pattern: 'first',
-          toneType: 'none'  // ✅ 关键设置：去除音调
+          toneType: 'none'  // key Setting， Remove Tones
         })[0];
 
         if (!firstLetter) {
@@ -811,18 +811,18 @@ export default {
 /* Added: Flex layout to wrap the sidebar and main content */
 .category-wrapper {
   display: flex;
-  justify-content: center;     /* ✅ 水平居中内容 */
+  justify-content: center;     /* horizontally CenteredContent */
   align-items: flex-start;
   gap: 20px;
 
   width: 100vw;
-  height: 100vh;                /* ✅ 固定高度为视口高度 */
-  overflow: hidden;            /* ✅ 防止内容撑高或溢出 */
+  height: 100vh;                /* the Fixed Height Is The Viewport Height */
+  overflow: hidden;            /* prevent Content From Stretching Up Or Overflowing */
   padding: 40px;
   box-sizing: border-box;
 
   background-image: url('/PrescriptionGame_background.png');
-  background-size: cover;      /* ✅ 背景图覆盖整个容器 */
+  background-size: cover;      /* the Background Image Covers The Entire Container */
   background-position: center;
   background-repeat: no-repeat;
 }

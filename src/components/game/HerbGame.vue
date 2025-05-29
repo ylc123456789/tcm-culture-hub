@@ -349,7 +349,7 @@ export default {
       } else {
         await loadClassificationData();
       }
-      // ✅ Update the names of selectedHerbs after the language changes
+      // Update the names of selectedHerbs after the language changes
       if (selectedHerbs.value.length > 0) {
         const selectedIds = selectedHerbs.value.map(h => h.id);
         selectedHerbs.value = selectedIds

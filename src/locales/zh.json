@@ -162,7 +162,8 @@
     "accuracy": "正确率：",
     "question": "问题",
     "imageHerbQuizDesc": "选择图片对应的药材名称",
-    "prescriptionQuizDesc": "选择药方包含的所有药材"
+    "prescriptionQuizDesc": "选择药方包含的所有药材",
+    "languageChangeHint": "quiz中途切换语言会重新开始"
   },
   "story": {
     "title": "故事模式",

@@ -25,6 +25,10 @@
           </button>
         </div>
       </div>
+      <!-- Language change hint -->
+      <div class="language-hint">
+        <small>{{ $t('quiz.languageChangeHint') }}</small>
+      </div>
     </div>
     <!-- After starting the quiz, display the corresponding component and listen for the back event -->
     <div v-else class="quiz-container">
@@ -241,5 +245,14 @@ export default {
 .quiz-menu.hover-right .right {
   flex: 2;
   filter: brightness(1);
+}
+.language-hint {
+  position: absolute;
+  bottom: 16px;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  z-index: 1;
 }
 </style>
