@@ -39,10 +39,9 @@ export const getAllUsers = async (lang = 'zh') => {
  * Request parameter: language parameter (e.g. ?lang=zh)
  * Request body format (example):
  * {
- * "id": 1, // passed implicitly
+ * "id": 1,
  *   "username": "newUsername",
  *   "role": "user"
- * // Other fields that need to be updated
  * }
  * Example of backend response:
  * {

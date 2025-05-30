@@ -313,7 +313,7 @@ export default {
 
     // Save edit or add operation
     const saveEdit = async () => {
-      // 新增校验：要求必须填写中英文名称
+      /// Add validation: both Chinese and English names must be provided
       if (!editData.value.name_zh || !editData.value.name_en) {
         alert(t('herbs.nameRequired') || '请填写药材的中文和英文名称');
         return;
@@ -348,7 +348,7 @@ export default {
         console.log('Delete result:', result);
         if (result.code === 0) {
           alert(result.message || 'Deleted successfully');
-          window.location.reload(); // 刷新整个页面
+          window.location.reload(); // Refresh the entire page
         } else {
           alert(result ? result.message : 'Deletion failed');
         }

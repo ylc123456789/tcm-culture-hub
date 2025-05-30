@@ -358,11 +358,11 @@ export default {
             await submitPrescriptionGame();
           }
 
-          // 新改写，批量请求药材名字
+          // batch request for herb names
           const ids = selectedPrescriptionHerbs.value.map(h => h.id);
           if (ids.length > 0) {
             const herbsData = await getHerbNamesBatch(ids, newLang);
-            // 用返回数据替换名字
+            // Use returned data to replace names
             const updatedHerbs = selectedPrescriptionHerbs.value.map(h => {
               const found = herbsData.find(item => item.id === h.id);
               return {
@@ -455,10 +455,10 @@ export default {
 
 .prescription-game {
   padding: 20px;
-  width: 900px; /* ✅ 保持这个 */
+  width: 900px;
   max-width: 100%;
   height: 100%;
-  background-color: rgba(255, 255, 255, 0.85); /* 可读性蒙层 */
+  background-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(4px);
   border-radius: 12px;
   color: var(--text);

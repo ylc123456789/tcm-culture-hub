@@ -144,7 +144,7 @@ const fetchUsers = async () => {
   const res = await getAllUsers()
   if (res && res.code === 0) {
     users.value = res.data
-    console.log('👀 fetched avatar URLs:', users.value.map(u => u.avatar))
+    console.log('fetched avatar URLs:', users.value.map(u => u.avatar))
   } else {
     console.error('Failed to fetch user information')
   }
@@ -167,12 +167,12 @@ const onAvatarChange = async (e, userId) => {
 
 // Image loaded successfully
 const onImgLoad = (user) => {
-  console.log(`✅ avatar loaded for user ${user.id}:`, user.avatar)
+  console.log(`avatar loaded for user ${user.id}:`, user.avatar)
 }
 
 // Image loading failed
 const onImgError = (user) => {
-  console.error(`❌ avatar failed to load for user ${user.id}:`, user.avatar)
+  console.error(`avatar failed to load for user ${user.id}:`, user.avatar)
 }
 
 // Edit user
@@ -208,7 +208,7 @@ const saveUser = async () => {
   } else {
     result = await createUser(editData.value)
   }
-  console.log('👤 saveUser result:', result)
+  console.log('saveUser result:', result)
   if (result.message == "User updated successfully!") {
     alert(result.message || t('userManagement.success'))
     showModal.value = false

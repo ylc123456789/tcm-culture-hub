@@ -79,7 +79,7 @@ const routes = [
     path: '/:lang/document',
     name: 'Document',
     component: Document,
-    meta: { public: true } // 可选：标记为公开页面
+    meta: { public: true } // Optional: Mark as a public page
   }
 ]
 

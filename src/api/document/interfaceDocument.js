@@ -1,12 +1,12 @@
 import axios from 'axios';
 
-// 自动适配开发和生产环境的API根路径
+// Automatically adapt API base URL for development and production environments
 const API_BASE_URL = window.location.origin.includes('localhost')
   ? 'http://127.0.0.1:5000/api'
   : '/api';
 
 /**
- * 获取接口文档PDF的URL（用于iframe或a标签）
+ * Get the URL of the API documentation PDF (for iframe or a tag)
  * @returns {string}
  */
 export function getInterfaceDocumentUrl() {
@@ -14,7 +14,7 @@ export function getInterfaceDocumentUrl() {
 }
 
 /**
- * 获取接口文档PDF的二进制流（用于下载等场景）
+ * Get the binary stream of the API documentation PDF (for download or etc.)
  * @returns {Promise<Blob|null>}
  */
 export async function fetchInterfaceDocumentBlob() {

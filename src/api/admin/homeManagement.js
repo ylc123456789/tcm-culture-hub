@@ -6,7 +6,7 @@ const API_BASE_URL = window.location.origin.includes('localhost')
     : '/api';
 
 /**
- * Get homepage image (// for admins)
+ * Get homepage image (for admins)
  * Request method: GET
  * Request URL: '${API_BASE_URL}/banner'
  * Request parameter: language parameter (e.g. ?lang=zh)

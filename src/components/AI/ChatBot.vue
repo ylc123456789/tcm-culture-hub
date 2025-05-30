@@ -48,9 +48,9 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { sendUserMessage } from '@/api/ai/chatApi.js';
 import { useRoute } from "vue-router";
-import { useI18n } from 'vue-i18n'   // 新增
+import { useI18n } from 'vue-i18n'
 
-const { locale } = useI18n()         // 新增
+const { locale } = useI18n()
 
 // User input and message storage
 const userInput = ref('');
@@ -71,17 +71,17 @@ const handleSend = async () => {
   messages.value.push({ type: 'user', content: inputMessage });
   userInput.value = '';
 
-  messages.value.push({ type: 'loading', content: locale.value === 'zh' ? '正在加载...' : 'Loading...' }); // 修改
+  messages.value.push({ type: 'loading', content: locale.value === 'zh' ? '正在加载...' : 'Loading...' });
   const loadingIndex = messages.value.length - 1;
 
   try {
-    const response = await sendUserMessage(locale.value, inputMessage); // 修改
+    const response = await sendUserMessage(locale.value, inputMessage);
     if (response.data && response.data.message) {
       messages.value[loadingIndex] = { type: 'ai', content: response.data.message };
     }
   } catch (error) {
     console.error('发送消息失败：', error);
-    messages.value[loadingIndex] = { type: 'ai', content: locale.value === 'zh' ? '回复失败，请重试' : 'Failed to respond, please try again' }; // 修改
+    messages.value[loadingIndex] = { type: 'ai', content: locale.value === 'zh' ? '回复失败，请重试' : 'Failed to respond, please try again' };
   }
 };
 

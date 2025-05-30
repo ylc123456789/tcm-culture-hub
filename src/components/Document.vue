@@ -14,11 +14,10 @@
 
 <script>
 import { getInterfaceDocumentUrl } from '@/api/document/interfaceDocument.js';
-
 export default {
   data() {
     return {
-      pdfUrl: '', // 存储PDF的完整URL
+      pdfUrl: '', // Store the complete URL of the PDF
       isLoading: true
     };
   },
@@ -27,7 +26,7 @@ export default {
   },
   methods: {
     loadPdf() {
-      // 直接获取拼接好的PDF URL
+      // Directly retrieve the concatenated PDF URL
       this.pdfUrl = getInterfaceDocumentUrl();
       this.isLoading = false;
     }
