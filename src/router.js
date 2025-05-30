@@ -25,6 +25,7 @@ import LogManagement from './components/admin/LogManagement.vue'
 import HerbGame from "@/components/game/HerbGame.vue";
 import PrescriptionGame from "@/components/game/PrescriptionGame.vue";
 import storyUncompletePage from "@/components/story/storyUncompletePage.vue";
+import Document from '@/components/Document.vue'
 
 const routes = [
     { path: '/:lang/home', name: 'Home', component: HomePage },
@@ -73,6 +74,13 @@ const routes = [
             { path: 'homepage', name: 'HomepageManagement', component: HomepageManagement, props: true }
         ]
     },
+    // Doucment page routing
+    {
+    path: '/:lang/document',
+    name: 'Document',
+    component: Document,
+    meta: { public: true } // 可选：标记为公开页面
+  }
 ]
 
 const router = createRouter({
