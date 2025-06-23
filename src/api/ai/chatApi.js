@@ -11,24 +11,25 @@ const api = axios.create({
         : '/api/chat'                       // 生产时走同域
 })
 
-// 2. 添加响应拦截器，捕获 401 + need_reauthorize 错误
+// 添加响应拦截器，捕获所有 401 错误
 api.interceptors.response.use(
     response => response,
     error => {
-        const res = error.response
-        if (
-            res &&
-            res.status === 401 &&
-            res.data.error === 'need_reauthorize'
-        ) {
-            // 拿到后端给的授权链接，直接跳转浏览器去授权
-            window.location.href = res.data.auth_url
-            // 返回一个永远 pending 的 promise，阻止后续 then/catch
-            return new Promise(() => {})
+        const res = error.response;
+        // 当后端返回 401（需要重新授权）时，跳转到后端发起授权
+        if (res && res.status === 401) {
+            // 根据当前环境，拼出后端授权链接地址
+            const backendBase = window.location.origin.includes('localhost')
+                ? 'http://127.0.0.1:5000'
+                : '';
+            window.location.href = `${backendBase}/api/chat/auth-url`;
+            // 返回一个永远 pending 的 Promise，阻止后续 then/catch
+            return new Promise(() => {});
         }
-        return Promise.reject(error)
+        return Promise.reject(error);
     }
-)
+);
+
 
 /**
  * 发送聊天请求
