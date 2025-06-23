@@ -1,19 +1,18 @@
-<template>
-  <div>
-    <h1>这是新页面</h1>
-    <p>欢迎来到新页面！</p>
-
-    <p>当前选中的日期: {{ selectedDate }}</p>
-
-    <Calendar v-model:selectedDate="selectedDate" />
-    <RankingList /> <!-- Add the ranking component below the map -->
-  </div>
-</template>
-
+<!-- NewPage.vue -->
 <script setup>
-import {ref} from "vue";
-import Calendar from "@/components/generalComponents/Calendar.vue"; // Ensure the path is correct
-import RankingList from './ranking/RankingList.vue'; // Import the ranking component
+import { onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import axios from 'axios'
 
-const selectedDate = ref(""); // Selected Date
+const route = useRoute()
+const router = useRouter()
+
+onMounted(async () => {
+  const code = route.query.code
+  if (code) {
+    await axios.get(`/api/chat/oauth/callback?code=${encodeURIComponent(code)}`)
+    router.push({ name: 'ChatPage' })
+  }
+})
 </script>
+

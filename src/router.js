@@ -41,7 +41,8 @@ const routes = [
     { path: '/:lang/quiz', name: 'QuizPage', component: QuizPage },
     { path: '/:lang/story', name: 'Story', component: StoryHome },
     { path: '/:lang/game/herbGame', name: 'HerbGame', component: HerbGame },
-{ path: '/:lang/game/prescriptionGame', name: 'PrescriptionGame', component: PrescriptionGame },
+    { path: '/:lang/game/prescriptionGame', name: 'PrescriptionGame', component: PrescriptionGame },
+
 
 
     // New: Dynamic routing to load story pages
