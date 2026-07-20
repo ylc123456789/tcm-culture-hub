@@ -103,6 +103,27 @@
       <router-view />
     </keep-alive>
   </main>
+
+  <!-- —— 备案信息 —— -->
+  <footer class="site-footer">
+    <div class="beian-info">
+      <img
+          class="beian-logo"
+          src="/webInfo/policeBadge.png"
+          alt="公安备案徽标"
+      />
+      <a
+          class="beian-text"
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+      >
+        京公网安备 11011202101146 号
+      </a>
+    </div>
+  </footer>
+
+
 </template>
 
 <script setup>
@@ -474,5 +495,35 @@ html, body, #app {
     background: rgba(255, 255, 255, 0.1) !important;
   }
 
+/* 整个 footer 固定在页面底部 */
+.site-footer {
+  width: 100%;
+  /* 如果你想让它一直固定，可改为 position: fixed; bottom: 0; */
+  position: relative;
+  text-align: center;
+  padding: 8px 0;
+  background-color: var(#f4f4f4);
+  box-shadow: 0 -1px 4px rgba(0,0,0,0.1);
+  font-size: 14px;
+  color: #666;
+}
+
+/* 内容水平居中，图标和文字左右对齐 */
+.beian-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 徽标高度可根据实际需求微调 */
+.beian-logo {
+  height: 20px;
+  display: block;
+}
+
+/* 备案号文字 */
+.beian-text {
+  line-height: 1;
+}
 
 </style>

@@ -11,24 +11,24 @@ const api = axios.create({
         : '/api/chat'                       // 生产时走同域
 })
 
-// 添加响应拦截器，捕获所有 401 错误
-api.interceptors.response.use(
-    response => response,
-    error => {
-        const res = error.response;
-        // 当后端返回 401（需要重新授权）时，跳转到后端发起授权
-        if (res && res.status === 401) {
-            // 根据当前环境，拼出后端授权链接地址
-            const backendBase = window.location.origin.includes('localhost')
-                ? 'http://127.0.0.1:5000'
-                : '';
-            window.location.href = `${backendBase}/api/chat/auth-url`;
-            // 返回一个永远 pending 的 Promise，阻止后续 then/catch
-            return new Promise(() => {});
-        }
-        return Promise.reject(error);
-    }
-);
+// // 添加响应拦截器，捕获所有 401 错误，用于前端的0auth鉴权
+// api.interceptors.response.use(
+//     response => response,
+//     error => {
+//         const res = error.response;
+//         // 当后端返回 401（需要重新授权）时，跳转到后端发起授权
+//         if (res && res.status === 401) {
+//             // 根据当前环境，拼出后端授权链接地址
+//             const backendBase = window.location.origin.includes('localhost')
+//                 ? 'http://127.0.0.1:5000'
+//                 : '';
+//             window.location.href = `${backendBase}/api/chat/auth-url`;
+//             // 返回一个永远 pending 的 Promise，阻止后续 then/catch
+//             return new Promise(() => {});
+//         }
+//         return Promise.reject(error);
+//     }
+// );
 
 
 /**
